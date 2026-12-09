@@ -24,7 +24,7 @@ const Stage = ({ s, i, onGo }) => (
     onClick={() => onGo(s.tab)}
     whileHover={{ y: -3 }}
     transition={{ duration: 0.25, ease }}
-    className={`group relative flex min-h-[164px] min-w-0 flex-col rounded-xl border p-5 text-left transition-colors duration-200 ${s.key === "delivered" ? "border-emerald-200 bg-gradient-to-b from-emerald-50/80 to-white" : "border-slate-200 bg-white hover:border-slate-300"}`}
+    className={`group relative flex min-h-[156px] ${s.key === "delivered" ? "col-span-2 lg:col-span-1" : ""} min-w-0 flex-col rounded-xl border p-4 text-left sm:p-5 transition-colors duration-200 ${s.key === "delivered" ? "border-emerald-200 bg-gradient-to-b from-emerald-50/80 to-white" : "border-slate-200 bg-white hover:border-slate-300"}`}
   >
     <div className="flex items-center gap-2">
       <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold ${s.key === "delivered" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}>{s.n}</span>
@@ -83,7 +83,7 @@ const Pipeline = ({ onGo }) => (
         <div><div className="font-display text-base font-semibold">42%</div><div className="text-xs text-slate-500">266 of 637 POs grouped</div></div>
       </div>
     </div>
-    <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:px-7 md:grid-cols-3 xl:grid-cols-5">
+    <div className="grid grid-cols-1 gap-3 p-5 grid-cols-2 sm:px-7 lg:grid-cols-5">
       {PIPELINE.map((s, i) => <Stage key={s.key} s={s} i={i} onGo={onGo} />)}
     </div>
     <StatusBar onGo={onGo} />

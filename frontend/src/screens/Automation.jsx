@@ -98,7 +98,7 @@ export default function Automation() {
           {RULES.map((r, i) => <RuleRow key={r.id} r={r} i={i} on={state[r.id]} onToggle={(v) => toggle(r.id, v)} />)}
         </Panel>
       </Reveal>
-      <div className="space-y-6">
+      <div className="grid content-start gap-6 md:grid-cols-2 xl:grid-cols-1">
         <Reveal delay={0.06}><GroupingRules /></Reveal>
         <Reveal delay={0.12}><Activity /></Reveal>
       </div>

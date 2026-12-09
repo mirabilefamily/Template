@@ -66,21 +66,21 @@ export const GROUP_STAGES = [
 ];
 
 export const GROUPS = [
-  { id: "GRP-1042", stage: "draft", supplier: "ASI Global Limited (Vietnam)", lane: "Hai Phong → Long Beach", pos: 6, cbm: 3.1, box: "LCL", date: "Ready Dec 18", owner: "RM" },
-  { id: "GRP-1040", stage: "packing", supplier: "U-Jump (Indonesia)", lane: "Jakarta → Oakland", pos: 189, cbm: 28.2, box: "40'", date: "Requested Dec 04", owner: "RM", flag: "Overdue" },
-  { id: "GRP-1039", stage: "packing", supplier: "ASI Global Limited (China)", lane: "Ningbo → Long Beach", pos: 44, cbm: 22.8, box: "40'", date: "Confirmed today", owner: "JL" },
-  { id: "GRP-1038", stage: "quoting", supplier: "ASI Global Limited (Vietnam)", lane: "Hai Phong → Long Beach", pos: 198, cbm: 54.5, box: "40' HC", date: "4 bids · due Dec 12", owner: "RM" },
-  { id: "GRP-1041", stage: "quoting", supplier: "U-Jump (China)", lane: "Shenzhen → Oakland", pos: 31, cbm: 18.6, box: "20'", date: "3 bids · due Dec 13", owner: "JL" },
-  { id: "GRP-1037", stage: "quoting", supplier: "Baoding Huayihats", lane: "Tianjin → HQ", pos: 2, cbm: 0.4, box: "Air", date: "4 bids · due Dec 11", owner: "RM" },
-  { id: "GRP-1036", stage: "booked", supplier: "ASI Global Limited (China)", lane: "Ningbo → Long Beach", pos: 88, cbm: 51.0, box: "40'", date: "ETD Dec 16 · MSC Aurora", owner: "JL" },
-  { id: "GRP-1033", stage: "transit", supplier: "U-Jump (Indonesia)", lane: "Jakarta → Oakland", pos: 120, cbm: 55.9, box: "40' HC", date: "ETA Jan 06", owner: "RM" },
-  { id: "GRP-1029", stage: "delivered", supplier: "ASI Global Limited (Vietnam)", lane: "Hai Phong → Long Beach", pos: 140, cbm: 57.2, box: "40' HC", date: "Received Nov 28", owner: "RM" },
+  { id: "GRP-1042", units: 1240, ready: "2026-12-18", fill: 21, updated: "2h 10m ago", stage: "draft", supplier: "ASI Global Limited (Vietnam)", lane: "Hai Phong → Long Beach", pos: 6, cbm: 3.1, box: "LCL", date: "Ready Dec 18", owner: "RM" },
+  { id: "GRP-1040", units: 25883, ready: "2026-12-14", fill: 49, updated: "5d ago", stage: "packing", supplier: "U-Jump (Indonesia)", lane: "Jakarta → Oakland", pos: 189, cbm: 28.2, box: "40'", date: "Requested Dec 04", owner: "RM", flag: "Overdue" },
+  { id: "GRP-1039", units: 8420, ready: "2026-12-16", fill: 39, updated: "3h 02m ago", stage: "packing", supplier: "ASI Global Limited (China)", lane: "Ningbo → Long Beach", pos: 44, cbm: 22.8, box: "40'", date: "Confirmed today", owner: "JL" },
+  { id: "GRP-1038", units: 37881, ready: "2026-12-11", fill: 94, updated: "42m ago", stage: "quoting", supplier: "ASI Global Limited (Vietnam)", lane: "Hai Phong → Long Beach", pos: 198, cbm: 54.5, box: "40' HC", date: "4 bids · due Dec 12", owner: "RM" },
+  { id: "GRP-1041", units: 6120, ready: "2026-12-15", fill: 66, updated: "1d ago", stage: "quoting", supplier: "U-Jump (China)", lane: "Shenzhen → Oakland", pos: 31, cbm: 18.6, box: "20'", date: "3 bids · due Dec 13", owner: "JL" },
+  { id: "GRP-1037", units: 21, ready: "2026-12-15", fill: 20, updated: "6h 15m ago", stage: "quoting", supplier: "Baoding Huayihats", lane: "Tianjin → HQ", pos: 2, cbm: 0.4, box: "Air", date: "4 bids · due Dec 11", owner: "RM" },
+  { id: "GRP-1036", units: 16940, ready: "2026-12-12", fill: 88, updated: "1d ago", stage: "booked", supplier: "ASI Global Limited (China)", lane: "Ningbo → Long Beach", pos: 88, cbm: 51.0, box: "40'", date: "ETD Dec 16 · MSC Aurora", owner: "JL" },
+  { id: "GRP-1033", units: 24310, ready: "2026-11-20", fill: 96, updated: "3d ago", stage: "transit", supplier: "U-Jump (Indonesia)", lane: "Jakarta → Oakland", pos: 120, cbm: 55.9, box: "40' HC", date: "ETA Jan 06", owner: "RM" },
+  { id: "GRP-1029", units: 27650, ready: "2026-10-22", fill: 99, updated: "11d ago", stage: "delivered", supplier: "ASI Global Limited (Vietnam)", lane: "Hai Phong → Long Beach", pos: 140, cbm: 57.2, box: "40' HC", date: "Received Nov 28", owner: "RM" },
 ];
 
 export const RFQS = [
-  { id: "GRP-1038", supplier: "ASI Global Limited (Vietnam)", lane: "Hai Phong → Long Beach → I3PL", box: "1 × 40' HC", cbm: 54.5, arrive: "2027-01-15", due: "Dec 12", bids: 4 },
-  { id: "GRP-1041", supplier: "U-Jump (China)", lane: "Shenzhen → Oakland → I3PL", box: "1 × 20'", cbm: 18.6, arrive: "2027-03-01", due: "Dec 13", bids: 3 },
-  { id: "GRP-1037", supplier: "Baoding Huayihats", lane: "Tianjin → LAX → HQ - 583", box: "Air · 62 kg", cbm: 0.4, arrive: "2026-12-28", due: "Dec 11", bids: 4 },
+  { id: "GRP-1038", units: 37881, ready: "2026-12-11", fill: 94, updated: "42m ago", supplier: "ASI Global Limited (Vietnam)", lane: "Hai Phong → Long Beach → I3PL", box: "1 × 40' HC", cbm: 54.5, arrive: "2027-01-15", due: "Dec 12", bids: 4 },
+  { id: "GRP-1041", units: 6120, ready: "2026-12-15", fill: 66, updated: "1d ago", supplier: "U-Jump (China)", lane: "Shenzhen → Oakland → I3PL", box: "1 × 20'", cbm: 18.6, arrive: "2027-03-01", due: "Dec 13", bids: 3 },
+  { id: "GRP-1037", units: 21, ready: "2026-12-15", fill: 20, updated: "6h 15m ago", supplier: "Baoding Huayihats", lane: "Tianjin → LAX → HQ - 583", box: "Air · 62 kg", cbm: 0.4, arrive: "2026-12-28", due: "Dec 11", bids: 4 },
 ];
 
 export const QUOTES = {

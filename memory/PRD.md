@@ -44,3 +44,9 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 - Removed the Goorin OS sidebar/top bar replica (Shell.jsx deleted): user only needs the inner page.
 - Fixed cramped Overview at mid widths: pipeline cards now 1/2/3/5 columns (5 only at xl), labels truncate instead of clipping, number badges no longer squash, header actions drop under the title below xl.
 - Screenshot-checked Overview at 1920, 1100 and 760px. Other tabs not re-checked at mid widths.
+
+## Refinement v3.2 (Dec 2026)
+- Groups: kanban board replaced by a table matching the user's reference (stage filter tabs with counts inside the panel; columns Group, Stage, Next step, Supplier and lane, Cargo-ready, CBM, Updated; inbox status + "Start from packing list" above). Clicking a row moves the group to its next stage (sample behaviour).
+- Bid & award: four quote cards replaced by one side-by-side comparison table (best transit / free time highlighted, awarded column tinted).
+- Overview pipeline: 5 across from lg, 2 across below (last card full width). Header actions inline from lg. Automation side panels sit side by side at mid widths.
+- Screenshot-checked at 1920 and ~1100px: Overview, Groups, Bid & award, Automation. Bid table also at 390px (scrolls sideways). Final Groups column-width tweak not re-shot.

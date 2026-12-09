@@ -1,100 +1,117 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { ChevronRight, Plus, LayoutGrid, List } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronRight, FileUp, Mail, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { GROUPS, GROUP_STAGES } from "../data/mock";
-import { Panel, Pill, ease } from "../components/planner/ui";
+import { Panel, fmt, ease } from "../components/planner/ui";
 
-const GroupCard = ({ g, onAdvance, last }) => (
-  <motion.div layout layoutId={g.id} transition={{ duration: 0.5, ease }} whileHover={{ y: -2 }} data-testid={`group-card-${g.id}`} className="group rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(24,24,27,0.04)] transition-shadow hover:shadow-[0_12px_28px_-14px_rgba(24,24,27,0.22)]">
-    <div className="flex items-center justify-between">
-      <span className="font-mono text-xs font-semibold text-slate-900">{g.id}</span>
-      <span className="rounded-md bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-white">{g.box}</span>
-    </div>
-    <div className="mt-2 text-sm font-medium leading-snug text-slate-900">{g.supplier}</div>
-    <div className="mt-0.5 text-xs text-slate-500">{g.lane}</div>
-    <div className="mt-3 flex items-center gap-3 font-mono text-[11px] text-slate-500"><span>{g.pos} POs</span><span>{g.cbm} CBM</span></div>
-    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
-      <span className="flex items-center gap-2 text-xs text-slate-600">{g.flag && <Pill tone="risk" className="!px-1.5 !text-[10px]">{g.flag}</Pill>}{g.date}</span>
-      {!last && (
-        <button data-testid={`group-advance-${g.id}`} onClick={() => onAdvance(g.id)} className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-900 hover:text-white" aria-label="Move to next stage"><ChevronRight size={15} /></button>
-      )}
-    </div>
-  </motion.div>
-);
+const NEXT = {
+  draft: "Ask the factory for a packing list",
+  packing: "Confirm the packing list",
+  quoting: "Compare bids and award",
+  booked: "Confirm departure with forwarder",
+  transit: "Receive at warehouse",
+  delivered: "Nothing left to do",
+};
 
-const Board = ({ groups, onAdvance }) => (
-  <div className="ip-noscroll -mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-    <div className="grid min-w-[1180px] grid-cols-6 gap-4">
-      {GROUP_STAGES.map((s, si) => {
-        const items = groups.filter((g) => g.stage === s.key);
+const STAGE_CLS = {
+  draft: "bg-amber-50 text-amber-800",
+  packing: "bg-indigo-50 text-indigo-700",
+  quoting: "bg-orange-50 text-orange-700",
+  booked: "bg-pink-50 text-pink-700",
+  transit: "bg-blue-50 text-blue-700",
+  delivered: "bg-emerald-50 text-emerald-700",
+};
+
+const HEAD = [["Group", ""], ["Stage", ""], ["Next step", ""], ["Supplier and lane", ""], ["Cargo-ready", "text-right"], ["CBM", "text-right"], ["Updated", "text-right"]];
+
+const StageFilter = ({ groups, active, onChange }) => (
+  <div className="ip-noscroll overflow-x-auto px-4 py-4 sm:px-6" data-testid="groups-stage-filter">
+    <div className="inline-flex min-w-max gap-1 rounded-xl bg-slate-100 p-1">
+      {[{ key: "all", label: "All" }, ...GROUP_STAGES].map((s) => {
+        const on = active === s.key;
+        const n = s.key === "all" ? groups.length : groups.filter((g) => g.stage === s.key).length;
         return (
-          <div key={s.key} className="rounded-2xl bg-slate-100/60 p-2.5" data-testid={`group-column-${s.key}`}>
-            <div className="flex items-center gap-2 px-1.5 pb-3 pt-1">
-              <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
-              <span className="text-sm font-semibold text-slate-800">{s.label}</span>
-              <span className="ml-auto font-mono text-xs text-slate-400">{items.length}</span>
-            </div>
-            <div className="space-y-2.5">
-              {items.map((g) => <GroupCard key={g.id} g={g} onAdvance={onAdvance} last={si === GROUP_STAGES.length - 1} />)}
-              {items.length === 0 && <div className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-400">Nothing here</div>}
-            </div>
-          </div>
+          <button key={s.key} data-testid={`groups-filter-${s.key}`} onClick={() => onChange(s.key)} className={`relative rounded-lg px-3 py-1.5 text-sm transition-colors ${on ? "font-medium text-slate-950" : "text-slate-600 hover:text-slate-900"}`}>
+            {on && <motion.span layoutId="groups-filter-pill" className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.08)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+            <span className="relative">{s.label}<span className="ml-1.5 font-mono text-xs text-slate-400">{n}</span></span>
+          </button>
         );
       })}
     </div>
   </div>
 );
 
-const Table = ({ groups }) => (
-  <Panel className="overflow-x-auto" data-testid="groups-table">
-    <table className="w-full min-w-[720px] text-sm">
-      <thead><tr className="text-left text-[11px] uppercase tracking-[0.12em] text-slate-500">{["Group", "Supplier", "Lane", "Stage", "POs", "CBM", "Next"].map((h) => <th key={h} className="px-5 py-3 font-semibold">{h}</th>)}</tr></thead>
-      <tbody>
-        {groups.map((g) => {
-          const st = GROUP_STAGES.find((s) => s.key === g.stage);
-          return (
-            <tr key={g.id} className="border-t border-slate-100 hover:bg-slate-50/70">
-              <td className="px-5 py-3.5 font-mono text-xs font-semibold">{g.id}</td>
-              <td className="px-5 py-3.5 text-slate-900">{g.supplier}</td>
-              <td className="px-5 py-3.5 text-slate-500">{g.lane}</td>
-              <td className="px-5 py-3.5"><span className="inline-flex items-center gap-2 text-slate-700"><span className="h-2 w-2 rounded-full" style={{ background: st.color }} />{st.label}</span></td>
-              <td className="px-5 py-3.5 font-mono">{g.pos}</td>
-              <td className="px-5 py-3.5 font-mono">{g.cbm}</td>
-              <td className="px-5 py-3.5 text-slate-500">{g.date}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </Panel>
-);
+const GroupRow = ({ g, onAdvance }) => {
+  const st = GROUP_STAGES.find((s) => s.key === g.stage);
+  const done = g.stage === "delivered";
+  return (
+    <motion.tr layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease }} data-testid={`group-row-${g.id}`} onClick={() => !done && onAdvance(g.id)} className={`group border-t border-slate-100 align-top transition-colors hover:bg-slate-50 ${done ? "" : "cursor-pointer"}`}>
+      <td className="py-4 pl-4 pr-4 sm:pl-6">
+        <div className="whitespace-nowrap font-medium text-slate-950">{g.id}</div>
+        <div className="mt-0.5 whitespace-nowrap text-[13px] font-light text-slate-500">{g.pos} POs · {fmt(g.units)} units</div>
+      </td>
+      <td className="px-4 py-4"><span data-testid={`group-stage-${g.id}`} className={`inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-medium ${STAGE_CLS[g.stage]}`}>{st.label}</span></td>
+      <td className="min-w-[230px] px-4 py-4">
+        <div className={`font-medium ${done ? "text-slate-400" : "text-slate-950"}`}>{NEXT[g.stage]}</div>
+        <div className="mt-0.5 text-[13px] font-light text-slate-500">{g.flag && <span className="mr-1.5 font-medium text-rose-600">{g.flag}</span>}{g.date}</div>
+      </td>
+      <td className="max-w-[280px] px-4 py-4">
+        <div className="truncate text-slate-950">{g.supplier}</div>
+        <div className="mt-0.5 truncate text-[13px] font-light text-slate-500">{g.lane}</div>
+      </td>
+      <td className="whitespace-nowrap px-4 py-4 text-right font-medium text-slate-950">{g.ready}</td>
+      <td className="whitespace-nowrap px-4 py-4 text-right">
+        <div className="text-slate-950">{g.cbm}</div>
+        <div className="mt-0.5 text-[13px] font-light text-slate-500">{g.box} · {g.fill}%</div>
+      </td>
+      <td className="whitespace-nowrap py-4 pl-4 pr-4 text-right sm:pr-6">
+        <span className="inline-flex items-center gap-2 text-slate-700">{g.updated}
+          <ChevronRight size={15} className={`text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-slate-900 ${done ? "invisible" : ""}`} />
+        </span>
+      </td>
+    </motion.tr>
+  );
+};
 
 export default function Groups() {
   const [groups, setGroups] = useState(GROUPS);
-  const [view, setView] = useState("board");
+  const [filter, setFilter] = useState("all");
   const advance = (id) => {
-    setGroups((p) => p.map((g) => {
-      if (g.id !== id) return g;
-      const next = GROUP_STAGES[GROUP_STAGES.findIndex((s) => s.key === g.stage) + 1];
-      toast.success(`${id} moved to ${next.label}`);
-      return { ...g, stage: next.key, flag: undefined };
-    }));
+    const g = groups.find((x) => x.id === id);
+    const next = GROUP_STAGES[GROUP_STAGES.findIndex((s) => s.key === g.stage) + 1];
+    setGroups((p) => p.map((x) => (x.id === id ? { ...x, stage: next.key, flag: undefined, updated: "just now" } : x)));
+    toast.success(`${id} moved to ${next.label}`);
   };
+  const list = groups.filter((g) => filter === "all" || g.stage === filter);
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-600"><span className="font-semibold text-slate-900">9 groups</span> moving from draft to delivered. Use the arrow on a card to move it forward.</p>
-        <div className="flex items-center gap-2">
-          <div className="flex rounded-xl bg-slate-100 p-1">
-            {[["board", LayoutGrid], ["table", List]].map(([k, I]) => (
-              <button key={k} data-testid={`groups-view-${k}`} onClick={() => setView(k)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium capitalize transition-colors ${view === k ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}><I size={14} />{k}</button>
-            ))}
-          </div>
-          <button data-testid="new-group-btn" onClick={() => toast("New draft group started")} className="ip-btn-ink"><Plus size={15} />New group</button>
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <p className="max-w-xl text-sm font-light text-slate-600">Consolidation groups. Open a group to take its next step; draft groups stay internal until the factory is asked.</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span data-testid="groups-inbox-status" className="inline-flex items-center gap-2 text-sm font-light text-slate-500"><Mail size={15} />Replies to <span className="font-medium text-slate-900">quotes-dev@goorin.io</span>· checked 3m ago</span>
+          <button data-testid="check-inbox-btn" onClick={() => toast("Inbox checked · no new replies")} className="inline-flex items-center gap-2 text-sm text-slate-600 transition-colors hover:text-slate-950"><RefreshCw size={14} />Check inbox</button>
+          <button data-testid="start-packing-list-btn" onClick={() => toast("Upload a packing list to start a group")} className="ip-btn-ghost"><FileUp size={15} />Start from packing list</button>
         </div>
       </div>
-      {view === "board" ? <Board groups={groups} onAdvance={advance} /> : <Table groups={groups} />}
+      <Panel className="overflow-hidden" data-testid="groups-table">
+        <StageFilter groups={groups} active={filter} onChange={setFilter} />
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[1040px] text-sm">
+            <thead>
+              <tr className="border-y border-slate-100 bg-slate-50 text-[11px] uppercase tracking-[0.1em] text-slate-500">
+                {HEAD.map(([h, cls], i) => <th key={h} className={`whitespace-nowrap px-4 py-3 font-semibold ${cls || "text-left"} ${i === 0 ? "sm:pl-6" : ""} ${i === HEAD.length - 1 ? "sm:pr-6" : ""}`}>{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              <AnimatePresence initial={false}>
+                {list.map((g) => <GroupRow key={g.id} g={g} onAdvance={advance} />)}
+              </AnimatePresence>
+            </tbody>
+          </table>
+        </div>
+        {list.length === 0 && <div data-testid="groups-empty" className="border-t border-slate-100 px-6 py-12 text-center text-sm font-light text-slate-500">No groups at this stage.</div>}
+      </Panel>
     </div>
   );
 }
