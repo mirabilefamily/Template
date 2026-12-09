@@ -18,10 +18,6 @@ const GROUPS = [
   { id: "dev", label: "Development details", locked: true, color: "#52525B", tint: "#F7F7F8", cols: [
     { key: "sku", label: "SKU", icon: Lock, sort: (r) => r.cw.sku, render: (r) => <span className="font-mono text-[13px] text-slate-600">{r.cw.sku || "Not assigned"}</span> },
   ] },
-  { id: "item", label: "Item", locked: true, color: "#A1A1AA", tint: "#F7F7F8", cols: [
-    { key: "style", label: "Style", icon: Lock, sort: (r) => r.style.name, render: (r) => r.style.name },
-    { key: "colorway", label: "Colorway", icon: Lock, sort: (r) => r.cw.name, render: (r) => <span className="flex items-center gap-2"><span className="h-3.5 w-3.5 rounded-[4px] ring-1 ring-inset ring-black/10" style={{ background: r.cw.hex }} />{r.cw.name}</span> },
-  ] },
   { id: "merch", label: "Merchandising", color: "#2563EB", tint: "#EFF5FF", cols: [
     { key: "retail", label: "Retail price", icon: Hash, right: true, sort: (r) => r.line.retail, render: (r) => money(r.line.retail) },
     { key: "wholesale", label: "Wholesale price", icon: Hash, right: true, sort: (r) => r.line.wholesale, render: (r) => money(r.line.wholesale) },
@@ -43,7 +39,8 @@ const GROUPS = [
   ] },
 ];
 
-const VIEWS = { master: ["dev", "item", "merch", "sales", "ops"], sales: ["dev", "item", "merch", "sales"], ops: ["dev", "item", "ops"] };
+const VIEWS = { master: ["dev", "merch", "sales", "ops"], sales: ["dev", "merch", "sales"], ops: ["dev", "ops"] };
+const GROUP_BY = { none: "None", collection: "Collection", window: "Delivery window", origin: "Country of origin" };
 const VIEW_LABEL = { master: "Master Line", sales: "Sales", ops: "Operations" };
 
 const FILTERS = [
@@ -67,6 +64,7 @@ export default function LineSheet({ cws, line, onOpen }) {
   const [hidden, setHidden] = useState({});
   const all = cws.filter((c) => c.stage === "approved").map((cw) => ({ cw, style: STYLES.find((s) => s.id === cw.styleId), line: line[cw.id] || {} }));
   const [sort, setSort] = useState(null);
+  const [groupBy, setGroupBy] = useState("none");
   const sortBy = (key) => setSort((p) => (p?.key !== key ? { key, dir: 1 } : p.dir === 1 ? { key, dir: -1 } : null));
   const active = FILTERS.flatMap((f) => (picked[f.key] || []).map((v) => ({ key: f.key, label: f.label, v })));
   const toggle = (key, v) => setPicked((p) => { const cur = p[key] || []; return { ...p, [key]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; });
@@ -75,9 +73,11 @@ export default function LineSheet({ cws, line, onOpen }) {
     && (!missingOnly || doneOf(r) < 6)
     && FILTERS.every((f) => !(picked[f.key] || []).length || f.get(r).some((v) => picked[f.key].includes(v))));
   if (sort) {
-    const get = sort.key === "ready" ? doneOf : GROUPS.flatMap((g) => g.cols).find((c) => c.key === sort.key).sort;
+    const get = sort.key === "ready" ? doneOf : sort.key === "item" ? (r) => r.style.name + r.cw.name : GROUPS.flatMap((g) => g.cols).find((c) => c.key === sort.key).sort;
     rows.sort((a, b) => { const [x, y] = [get(a), get(b)]; if (x == null || x === "") return 1; if (y == null || y === "") return -1; return (x > y ? 1 : x < y ? -1 : 0) * sort.dir; });
   }
+  const sections = groupBy === "none" ? [{ label: null, rows }] : [...new Set(rows.map((r) => r.line[groupBy] || ""))].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : groupBy === "window" ? winKey(a) - winKey(b) : a.localeCompare(b))).map((label) => ({ label: label || `No ${GROUP_BY[groupBy].toLowerCase()} yet`, rows: rows.filter((r) => (r.line[groupBy] || "") === label) }));
+  const ordered = sections.flatMap((x) => x.rows);
   const groups = GROUPS.filter((g) => VIEWS[view].includes(g.id)).map((g) => ({ ...g, cols: g.cols.filter((c) => !hidden[c.key]) })).filter((g) => g.cols.length);
   const hiddenN = Object.values(hidden).filter(Boolean).length;
   const filterN = active.length + (missingOnly ? 1 : 0);
@@ -120,6 +120,10 @@ export default function LineSheet({ cws, line, onOpen }) {
               <button data-testid="linesheet-clear-filters" disabled={!filterN} onClick={clear} className="text-[13px] font-medium text-slate-600 hover:text-slate-950 disabled:text-slate-300">Clear all filters</button>
             </PopoverContent>
           </Popover>
+          <Select value={groupBy} onValueChange={setGroupBy}>
+            <SelectTrigger data-testid="linesheet-groupby" className="h-10 w-auto min-w-[150px] rounded-lg border-slate-200 bg-white text-sm"><span className="mr-1.5 text-slate-500">Group</span><SelectValue /></SelectTrigger>
+            <SelectContent>{Object.entries(GROUP_BY).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
+          </Select>
           <Select value={view} onValueChange={setView}>
             <SelectTrigger data-testid="linesheet-view" className="h-10 w-auto min-w-[170px] rounded-lg border-slate-200 bg-white text-sm"><span className="mr-1.5 text-slate-500">View</span><SelectValue /></SelectTrigger>
             <SelectContent>{Object.entries(VIEW_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
@@ -157,19 +161,21 @@ export default function LineSheet({ cws, line, onOpen }) {
           <table className="w-full min-w-max text-sm" data-testid="linesheet-table">
             <thead>
               <tr>
-                <th colSpan={2} className="border-t-[3px] border-slate-300 bg-slate-50" />
+                <th className="border-t-[3px] border-slate-300 bg-slate-50 md:sticky md:left-0 md:z-10 md:shadow-[1px_0_0_#ECECEF]" />
+                <th className="border-t-[3px] border-slate-300 bg-slate-50" />
                 {groups.map((g) => (
                   <th key={g.id} colSpan={g.cols.length} data-testid={`linesheet-group-${g.id}`} className="whitespace-nowrap border-t-[3px] px-4 py-2.5 text-left" style={{ borderTopColor: g.color, background: g.tint }}>
                     <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-800">
                       <span className="h-2 w-2 rounded-full" style={{ background: g.color }} />{g.label}
-                      {g.locked && <span className="font-light normal-case tracking-normal text-slate-500">from Development · read-only</span>}
+                      {g.locked && <span className="font-light normal-case tracking-normal text-slate-500">read-only</span>}
                     </span>
                   </th>
                 ))}
+                <th className="border-t-[3px] border-slate-300 bg-slate-50" />
               </tr>
               <tr className="border-y border-slate-100 bg-slate-50 text-[11px] uppercase tracking-[0.1em] text-slate-500">
-                <th className="w-[76px]" />
-                <th className="px-2 py-3 text-left font-semibold"><button data-testid="linesheet-sort-ready" onClick={() => sortBy("ready")} className="inline-flex items-center gap-1 uppercase tracking-[0.1em] hover:text-slate-950">Ready{sort?.key === "ready" && (sort.dir === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}</button></th>
+                <th className="bg-slate-50 py-3 pl-5 pr-4 text-left font-semibold md:sticky md:left-0 md:z-10 md:shadow-[1px_0_0_#ECECEF]"><button data-testid="linesheet-sort-item" onClick={() => sortBy("item")} className={`inline-flex items-center gap-1.5 uppercase tracking-[0.1em] hover:text-slate-950 ${sort?.key === "item" ? "text-slate-950" : ""}`}>Item{sort?.key === "item" && (sort.dir === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}</button></th>
+                <th className="px-3 py-3 text-left font-semibold"><button data-testid="linesheet-sort-ready" onClick={() => sortBy("ready")} className={`inline-flex items-center gap-1 uppercase tracking-[0.1em] hover:text-slate-950 ${sort?.key === "ready" ? "text-slate-950" : ""}`}>Ready{sort?.key === "ready" && (sort.dir === 1 ? <ArrowUp size={12} /> : <ArrowDown size={12} />)}</button></th>
                 {groups.flatMap((g) => g.cols.map(({ key, label, icon: Icon, right }) => (
                   <th key={key} className={`whitespace-nowrap px-4 py-3 font-semibold ${right ? "text-right" : "text-left"}`}>
                     <button data-testid={`linesheet-sort-${key}`} onClick={() => sortBy(key)} className={`inline-flex items-center gap-1.5 uppercase tracking-[0.1em] transition-colors hover:text-slate-950 ${right ? "flex-row-reverse" : ""} ${sort?.key === key ? "text-slate-950" : ""}`}>
@@ -180,18 +186,31 @@ export default function LineSheet({ cws, line, onOpen }) {
                 <th className="w-10" />
               </tr>
             </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.cw.id} data-testid={`linesheet-row-${r.cw.id}`} onClick={() => onOpen(r.cw, rows.map((x) => x.cw.id))} className="group cursor-pointer border-t border-slate-100 transition-colors hover:bg-slate-50">
-                  <td className="py-2.5 pl-5 pr-3"><Hat color={r.cw.hex} shape={r.style.shape} className="h-11 w-11 rounded-lg" /></td>
-                  <td className="px-2 py-2.5"><span data-testid={`linesheet-ready-${r.cw.id}`} className={`inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-medium ${doneOf(r) === 6 ? "bg-emerald-50 text-emerald-700" : "bg-[#FFF1EE] text-[#C2412D]"}`}>{doneOf(r)}/6</span></td>
-                  {groups.flatMap((g) => g.cols.map((c) => (
-                    <td key={c.key} className={`whitespace-nowrap px-4 py-2.5 text-slate-950 ${c.right ? "text-right" : ""}`}>{c.render(r) || <Empty />}</td>
-                  )))}
-                  <td className="pr-4"><ChevronRight size={15} className="text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-slate-900" /></td>
-                </tr>
-              ))}
-            </tbody>
+            {sections.map((sec) => (
+              <tbody key={sec.label || "all"}>
+                {sec.label && (
+                  <tr className="border-t border-slate-200 bg-slate-50/80" data-testid={`linesheet-section-${slug(sec.label)}`}>
+                    <td className="whitespace-nowrap bg-slate-50 py-2 pl-5 pr-4 text-sm md:sticky md:left-0 md:z-10 md:shadow-[1px_0_0_#ECECEF]"><span className="font-semibold text-slate-950">{sec.label}</span><span className="ml-2 font-light text-slate-500">{sec.rows.length} {sec.rows.length === 1 ? "item" : "items"}</span></td>
+                    <td colSpan={groups.reduce((a, g) => a + g.cols.length, 0) + 2} />
+                  </tr>
+                )}
+                {sec.rows.map((r) => (
+                  <tr key={r.cw.id} data-testid={`linesheet-row-${r.cw.id}`} onClick={() => onOpen(r.cw, ordered.map((x) => x.cw.id))} className="group cursor-pointer border-t border-slate-100 transition-colors hover:bg-slate-50">
+                    <td className="bg-white py-2.5 pl-5 pr-4 transition-colors group-hover:bg-slate-50 md:sticky md:left-0 md:z-10 md:shadow-[1px_0_0_#ECECEF]">
+                      <span className="flex items-center gap-3">
+                        <Hat color={r.cw.hex} shape={r.style.shape} className="h-11 w-11 shrink-0 rounded-lg" />
+                        <span className="min-w-0"><span className="block whitespace-nowrap font-medium text-slate-950">{r.style.name}</span><span className="flex items-center gap-1.5 whitespace-nowrap text-[13px] font-light text-slate-500"><span className="h-2.5 w-2.5 rounded-[3px] ring-1 ring-inset ring-black/10" style={{ background: r.cw.hex }} />{r.cw.name}</span></span>
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5"><span data-testid={`linesheet-ready-${r.cw.id}`} className={`inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-medium ${doneOf(r) === 6 ? "bg-emerald-50 text-emerald-700" : "bg-[#FFF1EE] text-[#C2412D]"}`}>{doneOf(r)}/6</span></td>
+                    {groups.flatMap((g) => g.cols.map((c) => (
+                      <td key={c.key} className={`whitespace-nowrap px-4 py-2.5 text-slate-950 ${c.right ? "text-right" : ""}`}>{c.render(r) || <Empty />}</td>
+                    )))}
+                    <td className="pr-4"><ChevronRight size={15} className="text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-slate-900" /></td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
           </table>
         </div>
         {rows.length === 0 && <div data-testid="linesheet-empty" className={`border-t border-slate-100 px-5 py-12 text-center ${META}`}>No items match. Try clearing a filter.</div>}

@@ -5,7 +5,7 @@ import { StageCard } from "../../components/dev/shared";
 import { Messages } from "../../components/dev/Messages";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "../../components/ui/sheet";
 
-export default function StyleDrawer({ open, cws, onClose, onPick, onMove, onProduct, onTechPack }) {
+export default function StyleDrawer({ open, cws, onClose, onPick, onMove, onProduct, onTechPack, onMessages }) {
   const cw = open && cws.find((c) => c.id === open);
   const style = cw && STYLES.find((s) => s.id === cw.styleId);
   const siblings = cw ? cws.filter((c) => c.styleId === cw.styleId) : [];
@@ -32,7 +32,7 @@ export default function StyleDrawer({ open, cws, onClose, onPick, onMove, onProd
                 </div>
               </div>
               <StageCard cw={cw} style={style} onMove={onMove} compact />
-              <Messages style={style} idPrefix="drawer-msg" />
+              <Messages style={style} idPrefix="drawer-msg" onOpenAll={onMessages} />
             </div>
             <div className="grid grid-cols-2 gap-3 border-t border-slate-200 bg-white p-4">
               <button data-testid="drawer-product-btn" onClick={() => onProduct(style.id, cw.id)} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-left transition-colors hover:border-slate-400">

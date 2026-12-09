@@ -69,7 +69,7 @@ export default function ProductPage({ styleId, cwId, cws, nav, onMove }) {
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[200px_minmax(0,1fr)_320px]">
         <SideNav items={items} active={section} onChange={pick} testPrefix="product" />
         <motion.div key={section} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }} className="min-w-0 space-y-4" data-testid={`product-section-${section}`}>
-          {section === "overview" && <><StageCard cw={cw} style={style} onMove={onMove} /><Messages style={style} idPrefix="product-msg" /></>}
+          {section === "overview" && <><StageCard cw={cw} style={style} onMove={onMove} /><Messages style={style} idPrefix="product-msg" onOpenAll={nav.messages} /></>}
           {section === "details" && <KeyFacts style={style} cw={cw} />}
           {section === "images" && <Images style={style} siblings={siblings} />}
           {section === "samples" && <Samples cw={cw} />}

@@ -14,9 +14,11 @@ const Stat = ({ label, value, id, i }) => (
   </div>
 );
 
-const Group = ({ id, title, color, i, children }) => (
+const Group = ({ id, title, color, i, done, of, children }) => (
   <div data-testid={`lineitem-${id}`} className={`border-slate-100 px-5 py-5 ${i ? "max-lg:border-t lg:border-l" : ""}`}>
-    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-800"><span className="h-2 w-2 rounded-full" style={{ background: color }} />{title}</div>
+    <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-800"><span className="h-2 w-2 rounded-full" style={{ background: color }} />{title}
+      <span data-testid={`lineitem-${id}-progress`} className={`ml-auto flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium normal-case tracking-normal ${done === of ? "bg-emerald-50 text-emerald-700" : "bg-[#FFF1EE] text-[#C2412D]"}`}>{done === of && <Check size={11} strokeWidth={3} />}{done} of {of}</span>
+    </div>
     <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2">{children}</div>
   </div>
 );
@@ -26,7 +28,7 @@ const Edit = ({ id, label, value, onChange, prefix, wide, ...rest }) => (
     <span className={LABEL}>{label}</span>
     <span className="relative block">
       {prefix && value !== "" && value != null && <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-950">{prefix}</span>}
-      <input data-testid={`lineitem-edit-${id}`} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder="Add" className={`${INPUT} ${prefix && value !== "" && value != null ? "pl-[18px]" : ""}`} {...rest} />
+      <input data-testid={`lineitem-edit-${id}`} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder="Add" className={`${INPUT} ${value === "" || value == null ? "!border-dashed !border-[#F3B5A9] bg-[#FFF8F6]" : ""} ${prefix && value !== "" && value != null ? "pl-[18px]" : ""}`} {...rest} />
     </span>
   </label>
 );
@@ -35,7 +37,7 @@ const Read = ({ label, value }) => (
   <div className="min-w-0"><div className={LABEL}>{label}</div><div className="mt-1 truncate text-sm font-medium text-slate-950">{value}</div></div>
 );
 
-export default function LineItem({ cwId, ids, cws, line, onEdit, onBack, onPick }) {
+export default function LineItem({ cwId, ids, cws, line, lines, onEdit, onBack, onPick }) {
   const approved = cws.filter((c) => c.stage === "approved");
   const items = ids ? ids.map((id) => approved.find((c) => c.id === id)).filter(Boolean) : approved;
   const idx = items.findIndex((c) => c.id === cwId);
@@ -48,6 +50,7 @@ export default function LineItem({ cwId, ids, cws, line, onEdit, onBack, onPick 
   const doneN = todo.length - missing.length;
   const price = (k) => (v) => onEdit({ [k]: v === "" ? undefined : Number(v) });
   const channels = line.channels || [];
+  const more = approved.filter((c) => c.id !== cw.id && (line.collection ? (lines[c.id] || {}).collection === line.collection : true));
   const pager = "flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-slate-700 transition-colors hover:bg-slate-50 disabled:text-slate-300 disabled:hover:bg-transparent";
   return (
     <div className="mx-auto max-w-[1180px] space-y-4" data-testid="lineitem-page">
@@ -109,13 +112,13 @@ export default function LineItem({ cwId, ids, cws, line, onEdit, onBack, onPick 
       <Panel className="overflow-hidden" data-testid="lineitem-details">
         <div className={`flex items-center justify-between border-b border-slate-100 px-5 py-3 ${META}`}><span className="text-base font-semibold text-slate-950">Department details</span>Click a value to edit</div>
         <div className="grid grid-cols-1 lg:grid-cols-3">
-          <Group i={0} id="merch" title="Merchandising" color="#2563EB">
+          <Group i={0} id="merch" title="Merchandising" color="#2563EB" of={4} done={[line.retail > 0, line.wholesale > 0, line.collection, line.window].filter(Boolean).length}>
             <Edit id="retail" label="Retail price" value={line.retail} onChange={price("retail")} prefix="$" type="number" min="0" step="0.5" />
             <Edit id="wholesale" label="Wholesale price" value={line.wholesale} onChange={price("wholesale")} prefix="$" type="number" min="0" step="0.5" />
             <Edit id="collection" label="Collection" value={line.collection} onChange={(v) => onEdit({ collection: v })} />
             <Edit id="window" label="Delivery window" value={line.window} onChange={(v) => onEdit({ window: v })} />
           </Group>
-          <Group i={1} id="sales" title="Sales" color="#7C3AED">
+          <Group i={1} id="sales" title="Sales" color="#7C3AED" of={1} done={channels.length ? 1 : 0}>
             <div className="col-span-2">
               <div className={LABEL}>Channel availability</div>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -127,7 +130,7 @@ export default function LineItem({ cwId, ids, cws, line, onEdit, onBack, onPick 
               <div className={`mt-2 ${META}`}>{channels.length ? `Sold in ${channels.length} of ${CHANNELS.length} channels` : "Pick at least one channel"}</div>
             </div>
           </Group>
-          <Group i={2} id="ops" title="Operations" color="#3FA878">
+          <Group i={2} id="ops" title="Operations" color="#3FA878" of={3} done={[line.hts, line.origin, line.upc].filter(Boolean).length}>
             <Edit id="hts" label="HTS code" value={line.hts} onChange={(v) => onEdit({ hts: v })} />
             <Edit id="origin" label="Country of origin" value={line.origin} onChange={(v) => onEdit({ origin: v })} />
             <Edit id="upc" label="UPC" value={line.upc} onChange={(v) => onEdit({ upc: v })} wide inputMode="numeric" />
@@ -143,6 +146,27 @@ export default function LineItem({ cwId, ids, cws, line, onEdit, onBack, onPick 
           </div>
         </div>
       </Panel>
+
+      {more.length > 0 && (
+        <div data-testid="lineitem-more">
+          <div className="mb-3 flex items-baseline justify-between"><h2 className="text-base font-semibold text-slate-950">{line.collection ? `More from ${line.collection}` : "More on the sheet"}</h2><span className={META}>{more.length} {more.length === 1 ? "item" : "items"}</span></div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {more.slice(0, 4).map((c) => {
+              const st = STYLES.find((x) => x.id === c.styleId);
+              const l = lines[c.id] || {};
+              return (
+                <button key={c.id} data-testid={`lineitem-more-${c.id}`} onClick={() => { onPick(c.id); window.scrollTo({ top: 0 }); }} className="overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_12px_24px_-16px_rgba(24,24,27,0.3)]">
+                  <div className="flex justify-center bg-[#EDEBE6]"><Hat color={c.hex} shape={st.shape} className="h-28 w-28" /></div>
+                  <div className="p-3">
+                    <div className="truncate text-sm font-medium text-slate-950">{st.name}</div>
+                    <div className={`flex items-center justify-between gap-2 ${META}`}><span className="truncate">{c.name}</span><span className="shrink-0 font-normal text-slate-800">{money(l.retail) || "No price"}</span></div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

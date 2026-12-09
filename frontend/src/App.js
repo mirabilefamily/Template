@@ -40,6 +40,7 @@ function App() {
   const top = () => window.scrollTo({ top: 0 });
   const nav = {
     home: () => { setPage({ name: "home" }); setTab("devlist"); top(); },
+    messages: () => { setDrawer(null); setPage({ name: "home" }); setTab("messages"); top(); },
     product: (styleId, cwId) => { setDrawer(null); setPage({ name: "product", styleId, cwId: cwId || firstCw(cws, styleId) }); top(); },
     techpack: (styleId, cwId) => { setDrawer(null); setPage({ name: "techpack", styleId, cwId: cwId || firstCw(cws, styleId) }); top(); },
   };
@@ -78,7 +79,7 @@ function App() {
           <>
             <div className="py-4" data-testid="dev-tabs"><Segmented items={TABS.map((t) => (t.id === "messages" ? { ...t, count: convs.filter((c) => c.unread).length || undefined } : t))} active={tab} onChange={setTab} layoutId="dev-tab-pill" testPrefix="tab" /></div>
             <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid={`screen-${tab}`} className="space-y-4">
-              {["dashboard", "devlist"].includes(tab) && <StatStrip stats={stats} />}
+              {tab === "dashboard" && <StatStrip stats={stats} />}
               {tab === "dashboard" && <Dashboard cws={cws} onStage={toStage} onOpen={(c) => setDrawer(c.id)} onLineSheet={toLineSheet} />}
               {tab === "devlist" && <DevList cws={cws} stage={stage} setStage={setStage} onOpen={(c) => setDrawer(c.id)} onProduct={nav.product} />}
               {tab === "libraries" && <Libraries cws={cws} />}
@@ -93,11 +94,11 @@ function App() {
             <LineSheet cws={cws} line={line} onOpen={(c, ids) => { setPage({ name: "lineitem", cwId: c.id, ids }); top(); }} />
           </motion.main>
         )}
-        {page.name === "lineitem" && <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }}><LineItem cwId={page.cwId} ids={page.ids} cws={cws} line={line[page.cwId] || {}} onEdit={(patch) => setLine((p) => ({ ...p, [page.cwId]: { ...p[page.cwId], ...patch } }))} onBack={toLineSheet} onPick={(id) => setPage((p) => ({ ...p, cwId: id }))} /></motion.div>}
+        {page.name === "lineitem" && <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }}><LineItem cwId={page.cwId} ids={page.ids} cws={cws} line={line[page.cwId] || {}} lines={line} onEdit={(patch) => setLine((p) => ({ ...p, [page.cwId]: { ...p[page.cwId], ...patch } }))} onBack={toLineSheet} onPick={(id) => setPage((p) => ({ ...p, cwId: id }))} /></motion.div>}
         {page.name === "product" && <motion.div key={`p-${page.styleId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}><ProductPage styleId={page.styleId} cwId={page.cwId} cws={cws} nav={nav} onMove={move} /></motion.div>}
         {page.name === "techpack" && <motion.div key={`t-${page.styleId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}><TechPack styleId={page.styleId} cwId={page.cwId} cws={cws} nav={nav} /></motion.div>}
       </div>
-      <StyleDrawer open={drawer} cws={cws} onClose={() => setDrawer(null)} onPick={setDrawer} onMove={move} onProduct={nav.product} onTechPack={nav.techpack} />
+      <StyleDrawer open={drawer} cws={cws} onClose={() => setDrawer(null)} onPick={setDrawer} onMove={move} onProduct={nav.product} onTechPack={nav.techpack} onMessages={nav.messages} />
       <Toaster position="bottom-right" toastOptions={{ className: "ip-toast" }} />
     </div>
   );

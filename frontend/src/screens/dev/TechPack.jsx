@@ -97,6 +97,18 @@ export default function TechPack({ styleId, cwId, cws, nav }) {
           <Section id="notes" title="Factory notes" sub="Anything the factory should know before sampling.">
             <textarea data-testid="tp-factory-notes" value={notes.notes} onChange={(e) => setNotes((p) => ({ ...p, notes: e.target.value }))} rows={3} placeholder="Notes for the factory" className={`${FIELD} h-auto py-2.5`} />
           </Section>
+          <Section id="revisions" title="Revisions" sub="Each issued revision is kept as its own copy for the factory.">
+            {rev ? (
+              <div className="overflow-hidden rounded-xl border border-slate-200">
+                {Array.from({ length: rev }, (_, i) => rev - i).map((n) => (
+                  <div key={n} data-testid={`tp-rev-${n}`} className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm first:border-t-0">
+                    <span className="font-medium text-slate-950">Rev {n}{n === rev && <span className="ml-2 rounded-md bg-emerald-50 px-2 py-0.5 text-[13px] font-medium text-emerald-700">Current</span>}</span>
+                    <span className={META}>Issued to {style.factory} · Dec 9 · Ryan Mirabile</span>
+                  </div>
+                ))}
+              </div>
+            ) : <p className={META} data-testid="tp-rev-empty">Nothing issued yet. Issue Rev 1 once the checklist is ready.</p>}
+          </Section>
         </div>
       </div>
     </div>
