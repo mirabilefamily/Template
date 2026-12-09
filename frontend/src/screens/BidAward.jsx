@@ -10,7 +10,7 @@ const RfqList = ({ active, onPick, awarded }) => (
     {RFQS.map((r) => {
       const on = active === r.id;
       return (
-        <button key={r.id} data-testid={`rfq-${r.id}`} onClick={() => onPick(r.id)} className={`w-full rounded-2xl border p-4 text-left transition-all duration-200 ${on ? "border-slate-900 bg-white shadow-[0_14px_30px_-18px_rgba(15,23,42,0.35)]" : "border-slate-200 bg-white/60 hover:border-slate-300"}`}>
+        <button key={r.id} data-testid={`rfq-${r.id}`} onClick={() => onPick(r.id)} className={`w-full rounded-2xl border p-4 text-left transition-all duration-200 ${on ? "border-slate-900 bg-white shadow-[0_14px_30px_-18px_rgba(26,46,38,0.35)]" : "border-slate-200 bg-white/60 hover:border-slate-300"}`}>
           <div className="flex items-center justify-between">
             <span className="font-mono text-xs font-semibold">{r.id}</span>
             {awarded[r.id] ? <Pill tone="ok"><Check size={12} />Awarded</Pill> : <Pill tone="warn">Due {r.due}</Pill>}
@@ -86,7 +86,7 @@ export default function BidAward() {
         <Panel className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6" data-testid="rfq-summary">
           <div>
             <div className="flex items-center gap-2"><span className="font-mono text-xs font-semibold text-slate-500">{rfq.id}</span><Pill tone="muted">{rfq.box}</Pill></div>
-            <h2 className="mt-1 font-display text-xl font-semibold tracking-tight">{rfq.supplier}</h2>
+            <h2 className="mt-1 font-display text-[28px] font-semibold leading-tight tracking-tight">{rfq.supplier}</h2>
             <p className="text-sm text-slate-500">{rfq.lane} · arrive by <span className="font-mono text-slate-700">{rfq.arrive}</span></p>
           </div>
           <button data-testid="request-more-quotes-btn" onClick={() => toast("RFQ re-sent to forwarder panel")} className="ip-btn-ghost self-start sm:self-auto"><Send size={15} />Request more quotes</button>

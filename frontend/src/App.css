@@ -1,46 +1,57 @@
-.ip-root {
-  background: #F7F7F5;
-  color: #0F172A;
-  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  background-image: radial-gradient(1200px 500px at 85% -10%, rgba(16, 185, 129, 0.06), transparent 60%),
-    radial-gradient(900px 400px at -10% 0%, rgba(99, 102, 241, 0.05), transparent 60%);
+:root {
+  --primary: 156 28% 14%;
+  --primary-foreground: 40 43% 97%;
+  --ring: 156 28% 14%;
+  --border: 40 30% 85%;
+  --input: 40 30% 85%;
+  --popover: 40 60% 99%;
+  --accent: 40 33% 92%;
+  --secondary: 40 33% 90%;
 }
-.font-display { font-family: "Outfit", ui-sans-serif, system-ui, sans-serif; }
+
+body { background: #FBF9F5; }
+
+.ip-root {
+  background: #FBF9F5;
+  color: #1A2E26;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  background-image: radial-gradient(1100px 480px at 88% -12%, rgba(191, 161, 95, 0.13), transparent 62%),
+    radial-gradient(900px 420px at -8% 0%, rgba(26, 46, 38, 0.05), transparent 60%);
+}
+.font-display {
+  font-family: "Cormorant Garamond", "Times New Roman", serif;
+  font-variant-numeric: lining-nums;
+  letter-spacing: -0.01em;
+}
 .font-mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
 
 .ip-panel {
-  background: #fff;
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  border-radius: 20px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.08);
+  background: #FFFEFB;
+  border: 1px solid rgba(26, 46, 38, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 2px rgba(26, 46, 38, 0.04), 0 18px 40px -28px rgba(26, 46, 38, 0.22);
 }
+
+.ip-rule { height: 1px; background: linear-gradient(90deg, #1A2E26 0, #1A2E26 56px, rgba(26, 46, 38, 0.14) 56px); }
 
 .ip-btn-ink, .ip-btn-ghost, .ip-btn-emerald {
   display: inline-flex; align-items: center; gap: 0.5rem;
-  height: 40px; padding: 0 16px; border-radius: 12px;
-  font-size: 14px; font-weight: 600; white-space: nowrap;
-  transition: background-color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  height: 40px; padding: 0 18px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 600; white-space: nowrap; letter-spacing: 0.01em;
+  transition: background-color 0.25s, border-color 0.25s, transform 0.25s, box-shadow 0.25s;
 }
-.ip-btn-ink { background: #0B1220; color: #fff; box-shadow: 0 6px 16px -8px rgba(11, 18, 32, 0.6); }
-.ip-btn-ink:hover { background: #1E293B; transform: translateY(-1px); }
-.ip-btn-emerald { background: #059669; color: #fff; }
-.ip-btn-ghost { background: #fff; color: #0F172A; border: 1px solid #E2E8F0; }
-.ip-btn-ghost:hover { border-color: #94A3B8; transform: translateY(-1px); }
+.ip-btn-ink { background: #1A2E26; color: #FBF9F5; box-shadow: 0 0 0 1px rgba(191, 161, 95, 0.55) inset, 0 8px 18px -10px rgba(26, 46, 38, 0.7); }
+.ip-btn-ink:hover { background: #26352C; transform: translateY(-1px); box-shadow: 0 0 0 1px #BFA15F inset, 0 12px 22px -10px rgba(26, 46, 38, 0.7); }
+.ip-btn-emerald { background: #2F6B4C; color: #fff; }
+.ip-btn-ghost { background: #FFFEFB; color: #1A2E26; border: 1px solid #DCD3C0; }
+.ip-btn-ghost:hover { border-color: #BFA15F; transform: translateY(-1px); }
 
 .ip-noscroll::-webkit-scrollbar { display: none; }
 .ip-noscroll { scrollbar-width: none; }
 
-.ip-marquee { animation: ip-marquee 60s linear infinite; }
-.ip-marquee:hover { animation-play-state: paused; }
-@keyframes ip-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ip-toast { font-family: "Plus Jakarta Sans", sans-serif; border-radius: 12px !important; background: #FFFEFB !important; border-color: #E3DBCB !important; color: #1A2E26 !important; }
 
-.ip-toast { font-family: "Plus Jakarta Sans", sans-serif; border-radius: 14px !important; }
-
-::selection { background: #0B1220; color: #fff; }
+::selection { background: #1A2E26; color: #F7F0DF; }
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-
-@media (prefers-reduced-motion: reduce) {
-  .ip-marquee { animation: none; }
-}

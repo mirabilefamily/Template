@@ -11,7 +11,7 @@ export const TABS = [
 
 export const Tabs = ({ active, onChange }) => (
   <nav className="ip-noscroll -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0" data-testid="planner-tabs">
-    <div className="inline-flex min-w-max items-center gap-1 rounded-2xl border border-slate-200/80 bg-white/70 p-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)] backdrop-blur">
+    <div className="inline-flex min-w-max items-center gap-1 rounded-full border border-slate-200 bg-[#FFFEFB]/80 p-1 shadow-[0_1px_2px_rgba(26,46,38,0.04)] backdrop-blur">
       {TABS.map(({ id, label, icon: Icon, count }) => {
         const on = active === id;
         return (
@@ -19,9 +19,9 @@ export const Tabs = ({ active, onChange }) => (
             key={id}
             data-testid={`tab-${id}`}
             onClick={() => onChange(id)}
-            className={`relative flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${on ? "text-white" : "text-slate-600 hover:text-slate-900"}`}
+            className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${on ? "text-white" : "text-slate-600 hover:text-slate-900"}`}
           >
-            {on && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-xl bg-slate-900" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+            {on && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-slate-900 ring-1 ring-inset ring-[#BFA15F]/60" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
             <Icon size={15} className="relative" />
             <span className="relative">{label}</span>
             {count != null && (

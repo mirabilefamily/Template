@@ -14,10 +14,10 @@ export const PIPELINE = [
 ];
 
 export const STATUS_MIX = [
-  { label: "Draft", count: 1, color: "#94A3B8" },
-  { label: "Packing list", count: 1, color: "#6366F1" },
-  { label: "Quoting", count: 3, color: "#F59E0B" },
-  { label: "Booked", count: 1, color: "#0EA5A4" },
+  { label: "Draft", count: 1, color: "#B5AD9A" },
+  { label: "Packing list", count: 1, color: "#BFA15F" },
+  { label: "Quoting", count: 3, color: "#C98A3B" },
+  { label: "Booked", count: 1, color: "#5E8C7B" },
 ];
 
 export const ATTENTION = [
@@ -57,12 +57,12 @@ export const RECOMMENDATIONS = [
 ];
 
 export const GROUP_STAGES = [
-  { key: "draft", label: "Draft", color: "#94A3B8" },
-  { key: "packing", label: "Packing list", color: "#6366F1" },
-  { key: "quoting", label: "Freight quotes", color: "#F59E0B" },
-  { key: "booked", label: "Booked", color: "#0EA5A4" },
-  { key: "transit", label: "In transit", color: "#2563EB" },
-  { key: "delivered", label: "Delivered", color: "#059669" },
+  { key: "draft", label: "Draft", color: "#B5AD9A" },
+  { key: "packing", label: "Packing list", color: "#BFA15F" },
+  { key: "quoting", label: "Freight quotes", color: "#C98A3B" },
+  { key: "booked", label: "Booked", color: "#5E8C7B" },
+  { key: "transit", label: "In transit", color: "#3D5A6C" },
+  { key: "delivered", label: "Delivered", color: "#2F6B4C" },
 ];
 
 export const GROUPS = [

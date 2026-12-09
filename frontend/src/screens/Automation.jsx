@@ -43,7 +43,7 @@ const GroupingRules = () => {
   const [boxes, setBoxes] = useState({ "20'": true, "40'": true, "40' HC": true, LCL: true, Air: false });
   return (
     <Panel className="p-5 sm:p-6" data-testid="grouping-rules">
-      <h2 className="font-display text-lg font-semibold tracking-tight">Grouping rules</h2>
+      <h2 className="font-display text-2xl font-semibold leading-tight tracking-tight">Grouping rules</h2>
       <p className="text-sm text-slate-500">How POs are combined into recommendations.</p>
       <div className="mt-2 divide-y divide-slate-100">
         <Setting label="Cargo-ready window" value={`± ${win[0]} days`}><Slider data-testid="window-slider" value={win} onValueChange={setWin} min={1} max={21} step={1} /></Setting>
@@ -67,7 +67,7 @@ const GroupingRules = () => {
 
 const Activity = () => (
   <Panel className="p-5 sm:p-6" data-testid="automation-activity">
-    <div className="flex items-center gap-2"><Bot size={16} className="text-slate-500" /><h2 className="font-display text-lg font-semibold tracking-tight">Recent automation</h2></div>
+    <div className="flex items-center gap-2"><Bot size={16} className="text-slate-500" /><h2 className="font-display text-2xl font-semibold leading-tight tracking-tight">Recent automation</h2></div>
     <ol className="relative mt-5 space-y-5 border-l border-slate-200 pl-5">
       {ACTIVITY.map((a, i) => (
         <li key={i} className="relative">
@@ -91,7 +91,7 @@ export default function Automation() {
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6">
             <div>
               <Eyebrow>Automation</Eyebrow>
-              <h2 className="mt-1 font-display text-xl font-semibold tracking-tight">{activeCount} of {RULES.length} rules running</h2>
+              <h2 className="mt-1 font-display text-[28px] font-semibold leading-tight tracking-tight">{activeCount} of {RULES.length} rules running</h2>
             </div>
             <button data-testid="new-rule-btn" onClick={() => toast("Rule builder opened")} className="ip-btn-ink"><Plus size={15} />New rule</button>
           </div>

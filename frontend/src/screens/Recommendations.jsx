@@ -17,11 +17,11 @@ const Stat = ({ label, value }) => (
 );
 
 const RecCard = ({ r, status, onSet }) => (
-  <Panel className={`relative flex h-full flex-col p-5 transition-shadow duration-300 hover:shadow-[0_18px_40px_-18px_rgba(15,23,42,0.18)] sm:p-6 ${status ? "opacity-95" : ""}`} data-testid={`rec-card-${r.id}`}>
+  <Panel className={`relative flex h-full flex-col p-5 transition-shadow duration-300 hover:shadow-[0_18px_40px_-18px_rgba(26,46,38,0.18)] sm:p-6 ${status ? "opacity-95" : ""}`} data-testid={`rec-card-${r.id}`}>
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-display text-lg font-semibold tracking-tight text-slate-950">{r.supplier}</h3>
+          <h3 className="font-display text-2xl font-semibold leading-tight tracking-tight text-slate-950">{r.supplier}</h3>
           {r.risk && <Pill tone="risk">At risk</Pill>}
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">

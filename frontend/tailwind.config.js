@@ -15,6 +15,11 @@ module.exports = {
         sm: 'calc(var(--radius) - 4px)'
       },
       colors: {
+        slate: { 50:'#F6F2EA',100:'#EFE9DD',200:'#E3DBCB',300:'#CFC5B1',400:'#A39B88',500:'#7A7566',600:'#575649',700:'#3C4238',800:'#26352C',900:'#1A2E26',950:'#12211B' },
+        indigo: { 50:'#F7F0DF',200:'#E3D2A4',600:'#9A7B34',700:'#7D6226' },
+        emerald: { 50:'#EDF3EC',200:'#C9DCCB',500:'#3F7D5C',600:'#2F6B4C',700:'#245540' },
+        rose: { 50:'#FAEEE9',200:'#EBC7BA',600:'#B0492F',700:'#93391F' },
+        amber: { 50:'#FAF3E0',200:'#EBD9A8',400:'#D4A93F',500:'#C4962C',600:'#A87C1E',800:'#6F5212' },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

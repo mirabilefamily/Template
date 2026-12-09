@@ -25,3 +25,10 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 ## Backlog
 - P1: PO review drawer, packing-list upload screen, rule builder modal
 - P2: Dark mode variant, drag-and-drop on board
+
+## Redesign v2 (Dec 2026): "Kayden" warm editorial luxury
+- New look: ivory paper (#FBF9F5), deep forest green (#1A2E26), brass (#BFA15F), Cormorant Garamond serif headings, Plus Jakarta Sans body, JetBrains Mono figures.
+- Palette applied by overriding slate/indigo/emerald/rose/amber in tailwind.config.js plus tokens in App.css.
+- Removed at user request: large hero headline, intro paragraph and activity marquee (Ticker.jsx deleted). Replaced by a compact brand bar and a serif page title per tab.
+- Top pill tabs kept. New logo mark + favicon.svg. Still a static clickable mockup with sample data, no backend.
+- Verified by screenshot: Overview, Recommendations, Bid & award (desktop). Groups, Automation and mobile not re-checked after the re-skin.

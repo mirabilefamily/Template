@@ -21,7 +21,7 @@ const TONES = {
 };
 
 export const Pill = ({ tone = "muted", children, className = "", ...rest }) => (
-  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${TONES[tone]} ${className}`} {...rest}>
+  <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${TONES[tone]} ${className}`} {...rest}>
     {children}
   </span>
 );
@@ -58,10 +58,9 @@ export const fmt = (n) => n.toLocaleString("en-US");
 
 export const Mark = ({ size = 28 }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-    <rect width="32" height="32" rx="9" fill="#0B1220" />
-    <rect x="7" y="9" width="11" height="3.2" rx="1.6" fill="#fff" opacity="0.45" />
-    <rect x="7" y="14.4" width="15" height="3.2" rx="1.6" fill="#fff" opacity="0.75" />
-    <rect x="7" y="19.8" width="11" height="3.2" rx="1.6" fill="#fff" opacity="0.45" />
-    <circle cx="25" cy="16" r="2.4" fill="#34D399" />
+    <rect width="32" height="32" rx="7" fill="#1A2E26" />
+    <rect x="8" y="7" width="5" height="18" fill="#FBF9F5" />
+    <rect x="19" y="7" width="5" height="18" fill="#FBF9F5" opacity="0.55" />
+    <rect x="8" y="14.5" width="16" height="3" fill="#BFA15F" />
   </svg>
 );
