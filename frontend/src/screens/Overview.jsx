@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronRight, AlertTriangle, Gavel, FileText } from "lucide-react";
 import { toast } from "sonner";
-import { KPIS_COMPACT, PIPELINE, ATTENTION, CARGO_DATES } from "../data/mock";
+import { KPIS_COMPACT, PIPELINE, ATTENTION, CARGO_DATES, RECOMMENDATIONS, ACTIVITY } from "../data/mock";
 import { Panel, Pill, Reveal, CountUp, fmt, ease } from "../components/planner/ui";
 
 /* One type scale for the whole page */
@@ -34,7 +34,7 @@ const Today = ({ onGo }) => (
   <Panel data-testid="needs-attention" className="flex h-full flex-col overflow-hidden">
     <div className={HEAD}>
       <h2 className={TITLE}>Needs you today</h2>
-      <span className="rounded-full bg-[#FFF1EE] px-2.5 py-0.5 text-[13px] font-medium text-[#C2412D]">{ATTENTION.length}</span>
+      <span data-testid="needs-attention-count" className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EC6B5A] px-1.5 text-[11px] font-medium leading-none text-white">{ATTENTION.length}</span>
     </div>
     {ATTENTION.map((a, i) => {
       const { icon: Icon, cls, cta, tab } = ACTIONS[a.id];
@@ -102,6 +102,45 @@ const Pipeline = ({ onGo }) => (
   </Panel>
 );
 
+const fillColor = (f) => (f >= 85 ? "#3FA878" : f >= 60 ? "#6FC29A" : "#F59E0B");
+
+const Fill = ({ onGo }) => (
+  <Panel className="flex h-full flex-col overflow-hidden" data-testid="fill-summary">
+    <div className={HEAD}>
+      <h2 className={TITLE}>Container fill</h2>
+      <button data-testid="fill-summary-all-btn" onClick={() => onGo("recommendations")} className={LINK}>Recommendations <ArrowRight size={14} /></button>
+    </div>
+    {RECOMMENDATIONS.filter((r) => r.mode === "Ocean").map((r) => (
+      <div key={r.id} data-testid={`fill-row-${r.id}`} className="flex flex-1 items-center gap-3.5 border-t border-slate-100 px-5 py-3">
+        <span className="w-12 shrink-0 rounded-md bg-slate-100 py-1 text-center font-mono text-[11px] font-medium text-slate-700">{r.box}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium text-slate-950">{r.supplier}</span>
+          <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <motion.span className="block h-full rounded-full" style={{ background: fillColor(r.fill) }} initial={{ width: 0 }} whileInView={{ width: `${r.fill}%` }} viewport={{ once: true }} transition={{ duration: 0.9, ease }} />
+          </span>
+        </span>
+        <span className="w-10 shrink-0 text-right text-sm font-medium text-slate-950">{r.fill}%</span>
+      </div>
+    ))}
+  </Panel>
+);
+
+const Recent = ({ onGo }) => (
+  <Panel className="flex h-full flex-col overflow-hidden" data-testid="recent-activity">
+    <div className={HEAD}>
+      <h2 className={TITLE}>Done for you</h2>
+      <button data-testid="recent-activity-all-btn" onClick={() => onGo("automation")} className={LINK}>Automation <ArrowRight size={14} /></button>
+    </div>
+    {ACTIVITY.map((a, i) => (
+      <div key={i} data-testid={`activity-row-${i}`} className="flex flex-1 items-center gap-3.5 border-t border-slate-100 px-5 py-3">
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+        <span className="min-w-0 flex-1 truncate text-sm text-slate-800">{a.text}</span>
+        <span className={`shrink-0 ${META}`}>{a.t}</span>
+      </div>
+    ))}
+  </Panel>
+);
+
 export default function Overview({ onGo }) {
   return (
     <div className="space-y-4">
@@ -111,6 +150,10 @@ export default function Overview({ onGo }) {
         <Reveal delay={0.1} className="h-full"><CargoDates onGo={onGo} /></Reveal>
       </div>
       <Reveal delay={0.12}><Pipeline onGo={onGo} /></Reveal>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <Reveal className="h-full"><Fill onGo={onGo} /></Reveal>
+        <Reveal delay={0.05} className="h-full"><Recent onGo={onGo} /></Reveal>
+      </div>
       <p className="text-xs font-light text-slate-500">As of Dec 9, 2026. Fulfil is in dry run, so nothing is sent to it.</p>
     </div>
   );

@@ -80,3 +80,9 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 - Pipeline: "42% of POs grouped" mini bar in the header; coral "1 overdue" / "2 to award" tags on the stages that need action.
 - Volume chart: three headline figures above the bars (total CBM, at-risk CBM, busiest week). Cargo-ready rows show "in Nd" on the right.
 - Screenshot-checked at 1400px; phone width verified no sideways overflow (not viewed).
+
+## Refinement v3.8 (Dec 2026)
+- Tab bar bug fixed: earlier restyle had silently not applied (cream pill track). Now grey track (#EFEFEF), white raised active tab with bold label, coral round count badges with white text (user's reference style). Verified by testing agent (iteration_1.json, 100% pass) before the coral badge colour change; badge colour screenshot-checked after.
+- Overview simplified with one type scale and equal padding: slim 4-number strip; "Needs you today" (3 actions) + "Next cargo-ready" (3 rows); pipeline (5 stages, coral tags where action is needed). Removed: glow, headline, deadline chip, KPI visuals, status bar row, weekly volume chart (OverviewCharts.jsx deleted).
+- Then added back "a little more": Container fill (4 ocean loads with fill bars) + "Done for you" (recent automation activity, links to Settings).
+- Screenshot-checked at 1400px; 390px verified no sideways overflow.
