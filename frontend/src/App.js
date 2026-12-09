@@ -11,6 +11,9 @@ import DevList from "./screens/dev/DevList";
 import StyleDrawer from "./screens/dev/StyleDrawer";
 import ProductPage from "./screens/dev/ProductPage";
 import TechPack from "./screens/dev/TechPack";
+import LineSheet from "./screens/dev/LineSheet";
+import Libraries from "./screens/dev/Libraries";
+import Projects from "./screens/dev/Projects";
 
 const firstCw = (cws, styleId) => cws.find((c) => c.styleId === styleId).id;
 
@@ -42,6 +45,7 @@ function App() {
     toast.success(`${cw.name} moved to ${next.label}`);
   };
   const toStage = (s) => { setStage(s); setTab("devlist"); top(); };
+  const toLineSheet = () => { setPage({ name: "linesheet" }); top(); };
   const approved = cws.filter((c) => c.stage === "approved").length;
   const stats = [
     { id: "styles", label: "Styles", value: STYLES.length, sub: "in FW27" },
@@ -53,27 +57,32 @@ function App() {
   return (
     <div className="ip-root min-h-screen" data-testid="development-app">
       <div className="mx-auto max-w-[1560px] px-4 pb-20 pt-6 sm:px-7">
+        {(page.name === "home" || page.name === "linesheet") && (
+          <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h1 data-testid="page-title" className="text-[28px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[32px]">{page.name === "home" ? "Development" : "Line Sheet"}</h1>
+              <p className="mt-1 max-w-2xl text-sm font-light text-slate-600">{page.name === "home" ? "Every style and colorway in development, with its project, factory and stage." : "Approved items from Development, with the department details other systems need. Development columns are read-only here."}</p>
+            </div>
+            <Stepper testId="season-stepper" lead={<SeasonLead />} steps={[
+              { label: "Development", sub: `${STYLES.length} styles`, on: page.name === "home", onClick: () => { setPage({ name: "home" }); top(); }, testId: "season-step-development" },
+              { label: "Line Sheet", sub: `${approved} items`, on: page.name === "linesheet", onClick: toLineSheet, testId: "season-step-linesheet" },
+            ]} />
+          </header>
+        )}
         {page.name === "home" && (
           <>
-            <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <h1 data-testid="page-title" className="text-[28px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[32px]">Development</h1>
-                <p className="mt-1 text-sm font-light text-slate-600">Every style and colorway in development, with its project, factory and stage.</p>
-              </div>
-              <Stepper testId="season-stepper" lead={<SeasonLead />} steps={[
-                { label: "Development", sub: `${STYLES.length} styles`, on: true, onClick: () => setTab("dashboard"), testId: "season-step-development" },
-                { label: "Line Sheet", sub: `${approved} items`, onClick: () => toast("Line Sheet is not part of this mockup"), testId: "season-step-linesheet" },
-              ]} />
-            </header>
-            <div className="py-4"><StatStrip stats={stats} /></div>
-            <div className="pb-4" data-testid="dev-tabs"><Segmented items={TABS} active={tab} onChange={setTab} layoutId="dev-tab-pill" testPrefix="tab" /></div>
-            <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid={`screen-${tab}`}>
-              {tab === "dashboard" && <Dashboard cws={cws} onStage={toStage} onOpen={(c) => setDrawer(c.id)} onLineSheet={() => toast("Line Sheet is not part of this mockup")} />}
+            <div className="py-4" data-testid="dev-tabs"><Segmented items={TABS} active={tab} onChange={setTab} layoutId="dev-tab-pill" testPrefix="tab" /></div>
+            <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid={`screen-${tab}`} className="space-y-4">
+              {["dashboard", "devlist"].includes(tab) && <StatStrip stats={stats} />}
+              {tab === "dashboard" && <Dashboard cws={cws} onStage={toStage} onOpen={(c) => setDrawer(c.id)} onLineSheet={toLineSheet} />}
               {tab === "devlist" && <DevList cws={cws} stage={stage} setStage={setStage} onOpen={(c) => setDrawer(c.id)} onProduct={nav.product} />}
-              {!["dashboard", "devlist"].includes(tab) && <Panel className={`px-5 py-14 text-center ${META}`} data-testid="tab-placeholder">{TABS.find((t) => t.id === tab).label} is not part of this mockup. Dashboard and Dev List are.</Panel>}
+              {tab === "libraries" && <Libraries cws={cws} />}
+              {tab === "projects" && <Projects cws={cws} onOpen={() => toStage("all")} />}
+              {["messages", "settings"].includes(tab) && <Panel className={`px-5 py-14 text-center ${META}`} data-testid="tab-placeholder">{TABS.find((t) => t.id === tab).label} is not part of this mockup yet.</Panel>}
             </motion.main>
           </>
         )}
+        {page.name === "linesheet" && <motion.main initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} className="pt-4" data-testid="screen-linesheet"><LineSheet cws={cws} onOpen={(c) => setDrawer(c.id)} /></motion.main>}
         {page.name === "product" && <motion.div key={`p-${page.styleId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}><ProductPage styleId={page.styleId} cwId={page.cwId} cws={cws} nav={nav} onMove={move} /></motion.div>}
         {page.name === "techpack" && <motion.div key={`t-${page.styleId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}><TechPack styleId={page.styleId} cwId={page.cwId} cws={cws} nav={nav} /></motion.div>}
       </div>

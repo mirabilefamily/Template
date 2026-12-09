@@ -91,3 +91,33 @@ export const COMPONENTS = [
   ["Patch", "Woven, merrowed edge", "Per artwork", "Nominated"],
   ["Closure", "Plastic snapback, 7 hole", "Black", "ASI stock"],
 ];
+
+/* Line sheet: department details per approved colorway */
+export const LINE = {
+  "CW-0039": { retail: 50, wholesale: 25, collection: "Animal Farm", window: "Aug 2027", channels: ["Wholesale", "Retail", "Ecommerce"], hts: "6505.00.2060", origin: "China" },
+  "CW-0038": { retail: 50, wholesale: 25, collection: "Animal Farm", window: "Aug 2027", channels: ["Wholesale", "Retail", "Ecommerce"], hts: "6505.00.2060", origin: "China" },
+  "CW-0034": { retail: 45, wholesale: 22.5, collection: "Animal Farm", window: "Jul 2027", channels: ["Wholesale", "Retail", "Ecommerce", "Lids"], hts: "6505.00.1540", origin: "Indonesia" },
+  "CW-0033": { retail: 40, wholesale: 20, collection: "Americana", window: "Sep 2027", channels: ["Wholesale", "Retail", "Ecommerce"], hts: "6505.00.2060", origin: "China" },
+  "CW-0032": { retail: 40, wholesale: 20, collection: "Americana", window: "Sep 2027", channels: ["Retail", "Ecommerce"], hts: "6505.00.2060", origin: "China" },
+};
+
+export const LIBRARY = [
+  { id: "colors", label: "Colors", cols: ["Name", "Code", "Pantone / supplier reference", "Supplier", "Files"] },
+  { id: "fabrics", label: "Fabrics", cols: ["Name", "Code", "Composition", "Supplier", "Files"], rows: [
+    ["Cotton twill 280 gsm", "TWL", "100% cotton", "ASI Global Limited", "1"],
+    ["Polyester mesh", "MSH", "100% polyester", "ASI Global Limited", ""],
+    ["Velour", "VEL", "80% cotton, 20% polyester", "ASI Global Limited", ""],
+    ["Rib knit", "RIB", "100% acrylic", "U-Jump", "1"],
+    ["Foam front", "FOM", "Polyester foam laminate", "ASI Global Limited", ""],
+    ["Corduroy 8 wale", "COR", "100% cotton", "", ""],
+  ] },
+  { id: "patches", label: "Patches", cols: ["Name", "Code", "Size", "Supplier", "Files"], rows: [] },
+  { id: "closures", label: "Back straps & closures", cols: ["Name", "Code", "Detail", "Supplier", "Files"], rows: [["Plastic snapback", "SNP", "7 hole", "ASI Global Limited", ""]] },
+  { id: "labels", label: "Labels", cols: ["Name", "Code", "Size", "Supplier", "Files"], rows: [] },
+  { id: "trims", label: "Trims", cols: ["Name", "Code", "Detail", "Supplier", "Files"], rows: [] },
+];
+
+export const PROJECTS = [
+  { id: "PR-01", name: "FW27 Core Headwear", note: "Core trucker and beanie line", type: "Standard", customer: "Lids", season: "FW27", owner: "", factories: "ASI Global Limited, U-Jump", target: "Mar 15, 2027", health: "On track", status: "Active", live: true },
+  { id: "PR-00", name: "SS27 Lids Capsule", note: "Closed out last season", type: "Collab", customer: "Lids", season: "SS27", owner: "Jamie Lee", factories: "ASI Global Limited", target: "Sep 1, 2026", health: "Done", status: "Archived", items: 6 },
+];
