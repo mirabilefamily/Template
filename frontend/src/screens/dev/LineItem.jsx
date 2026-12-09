@@ -1,10 +1,11 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Download, Lock } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, Lock, Check } from "lucide-react";
 import { toast } from "sonner";
-import { STYLES, LINE, SEASON } from "../../data/dev";
+import { STYLES, SEASON, CHANNELS, SPEC, lineTodo } from "../../data/dev";
 import { Panel, Hat, LABEL, META, NUM } from "../../components/dev/ui";
 
-const money = (v) => (v == null ? null : `$${v.toFixed(2)}`);
-const Add = ({ children = "Add" }) => <span className="font-light italic text-slate-400">{children}</span>;
+const money = (v) => (v > 0 ? `$${Number(v).toFixed(2)}` : null);
+const Add = () => <span className="font-light italic text-slate-400">Add</span>;
+const INPUT = "-mx-2 h-9 w-[calc(100%+1rem)] rounded-lg border border-transparent bg-transparent px-2 text-sm font-medium text-slate-950 outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:font-light placeholder:italic placeholder:text-slate-400 hover:border-slate-200 focus:border-slate-400 focus:bg-white focus:ring-4 focus:ring-slate-100";
 
 const Stat = ({ label, value, id, i }) => (
   <div data-testid={`lineitem-stat-${id}`} className={`border-slate-100 px-5 py-4 ${i % 2 === 1 ? "border-l" : ""} ${i > 1 ? "max-lg:border-t" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
@@ -16,35 +17,49 @@ const Stat = ({ label, value, id, i }) => (
 const Group = ({ id, title, color, i, children }) => (
   <div data-testid={`lineitem-${id}`} className={`border-slate-100 px-5 py-5 ${i ? "max-lg:border-t lg:border-l" : ""}`}>
     <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-800"><span className="h-2 w-2 rounded-full" style={{ background: color }} />{title}</div>
-    <div className="mt-4 space-y-4">{children}</div>
+    <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2">{children}</div>
   </div>
 );
 
-const Field = ({ label, value, children }) => (
-  <div className="min-w-0"><div className={LABEL}>{label}</div><div className="mt-1 truncate text-sm font-medium text-slate-950">{children || value || <Add />}</div></div>
+const Edit = ({ id, label, value, onChange, prefix, wide, ...rest }) => (
+  <label className={`block min-w-0 ${wide ? "col-span-2" : ""}`}>
+    <span className={LABEL}>{label}</span>
+    <span className="relative block">
+      {prefix && value !== "" && value != null && <span className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-950">{prefix}</span>}
+      <input data-testid={`lineitem-edit-${id}`} value={value ?? ""} onChange={(e) => onChange(e.target.value)} placeholder="Add" className={`${INPUT} ${prefix && value !== "" && value != null ? "pl-[18px]" : ""}`} {...rest} />
+    </span>
+  </label>
 );
 
-export default function LineItem({ cwId, cws, onBack, onPick }) {
-  const items = cws.filter((c) => c.stage === "approved");
+const Read = ({ label, value }) => (
+  <div className="min-w-0"><div className={LABEL}>{label}</div><div className="mt-1 truncate text-sm font-medium text-slate-950">{value}</div></div>
+);
+
+export default function LineItem({ cwId, ids, cws, line, onEdit, onBack, onPick }) {
+  const approved = cws.filter((c) => c.stage === "approved");
+  const items = ids ? ids.map((id) => approved.find((c) => c.id === id)).filter(Boolean) : approved;
   const idx = items.findIndex((c) => c.id === cwId);
-  const cw = items[idx];
+  const cw = approved.find((c) => c.id === cwId);
   const style = STYLES.find((s) => s.id === cw.styleId);
-  const line = LINE[cw.id] || {};
-  const siblings = items.filter((c) => c.styleId === cw.styleId);
-  const margin = line.retail ? `${Math.round((1 - line.wholesale / line.retail) * 100)}%` : null;
-  const todo = [["Prices", line.retail], ["Collection", line.collection], ["Delivery window", line.window], ["Channels", line.channels], ["HTS code", line.hts], ["UPC", line.upc]];
-  const missing = todo.filter(([, v]) => !v).map(([l]) => l);
+  const siblings = approved.filter((c) => c.styleId === cw.styleId);
+  const margin = line.retail > 0 && line.wholesale > 0 ? `${Math.round((1 - line.wholesale / line.retail) * 100)}%` : null;
+  const todo = lineTodo(line);
+  const missing = todo.filter(([, ok]) => !ok).map(([l]) => l);
   const doneN = todo.length - missing.length;
+  const price = (k) => (v) => onEdit({ [k]: v === "" ? undefined : Number(v) });
+  const channels = line.channels || [];
   const pager = "flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-slate-700 transition-colors hover:bg-slate-50 disabled:text-slate-300 disabled:hover:bg-transparent";
   return (
     <div className="mx-auto max-w-[1180px] space-y-4" data-testid="lineitem-page">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button data-testid="lineitem-back" onClick={onBack} className="ip-btn-ghost"><ArrowLeft size={15} />Line Sheet</button>
-        <div className="flex items-center rounded-xl border border-slate-200 bg-white p-1 text-sm" data-testid="lineitem-pager">
-          <button data-testid="lineitem-prev" disabled={idx === 0} onClick={() => onPick(items[idx - 1].id)} className={pager}><ChevronLeft size={15} />Prev</button>
-          <span className="border-x border-slate-200 px-3 font-medium text-slate-950">{idx + 1} <span className="font-light text-slate-400">/ {items.length}</span></span>
-          <button data-testid="lineitem-next" disabled={idx === items.length - 1} onClick={() => onPick(items[idx + 1].id)} className={pager}>Next<ChevronRight size={15} /></button>
-        </div>
+        {idx >= 0 && (
+          <div className="flex items-center rounded-xl border border-slate-200 bg-white p-1 text-sm" data-testid="lineitem-pager">
+            <button data-testid="lineitem-prev" disabled={idx === 0} onClick={() => onPick(items[idx - 1].id)} className={pager}><ChevronLeft size={15} />Prev</button>
+            <span className="border-x border-slate-200 px-3 font-medium text-slate-950" data-testid="lineitem-position">{idx + 1} <span className="font-light text-slate-400">/ {items.length}</span></span>
+            <button data-testid="lineitem-next" disabled={idx === items.length - 1} onClick={() => onPick(items[idx + 1].id)} className={pager}>Next<ChevronRight size={15} /></button>
+          </div>
+        )}
       </div>
 
       <Panel className="overflow-hidden" data-testid="lineitem-header">
@@ -81,37 +96,50 @@ export default function LineItem({ cwId, cws, onBack, onPick }) {
             </div>
           </div>
         </div>
-        {missing.length > 0 && (
+        {missing.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-[#FFF8F6] px-5 py-3 text-[13px] text-slate-700" data-testid="lineitem-missing">
             Still needed before it can sell:
             {missing.map((m) => <span key={m} className="rounded-md border border-[#FBD5CD] bg-white px-2 py-0.5 font-medium text-[#C2412D]">{m}</span>)}
           </div>
+        ) : (
+          <div className="flex items-center gap-2 border-t border-slate-100 bg-emerald-50/70 px-5 py-3 text-[13px] font-medium text-emerald-700" data-testid="lineitem-complete"><Check size={14} />Everything is filled in. This item is ready to sell.</div>
         )}
       </Panel>
 
       <Panel className="overflow-hidden" data-testid="lineitem-details">
+        <div className={`flex items-center justify-between border-b border-slate-100 px-5 py-3 ${META}`}><span className="text-base font-semibold text-slate-950">Department details</span>Click a value to edit</div>
         <div className="grid grid-cols-1 lg:grid-cols-3">
           <Group i={0} id="merch" title="Merchandising" color="#2563EB">
-            <Field label="Collection" value={line.collection} />
-            <Field label="Delivery window" value={line.window} />
+            <Edit id="retail" label="Retail price" value={line.retail} onChange={price("retail")} prefix="$" type="number" min="0" step="0.5" />
+            <Edit id="wholesale" label="Wholesale price" value={line.wholesale} onChange={price("wholesale")} prefix="$" type="number" min="0" step="0.5" />
+            <Edit id="collection" label="Collection" value={line.collection} onChange={(v) => onEdit({ collection: v })} />
+            <Edit id="window" label="Delivery window" value={line.window} onChange={(v) => onEdit({ window: v })} />
           </Group>
           <Group i={1} id="sales" title="Sales" color="#7C3AED">
-            <Field label="Channel availability">
-              {line.channels ? <span className="flex flex-wrap gap-1.5 whitespace-normal">{line.channels.map((c) => <span key={c} className="rounded-md bg-slate-100 px-2 py-0.5 text-[13px] font-medium text-slate-700">{c}</span>)}</span> : null}
-            </Field>
+            <div className="col-span-2">
+              <div className={LABEL}>Channel availability</div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {CHANNELS.map((c) => {
+                  const on = channels.includes(c);
+                  return <button key={c} data-testid={`lineitem-channel-${c.toLowerCase()}`} onClick={() => onEdit({ channels: on ? channels.filter((x) => x !== c) : [...channels, c] })} className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] transition-colors duration-200 ${on ? "border-slate-900 bg-slate-900 font-medium text-white" : "border-dashed border-slate-300 text-slate-500 hover:border-slate-500 hover:text-slate-950"}`}>{on && <Check size={12} strokeWidth={3} />}{c}</button>;
+                })}
+              </div>
+              <div className={`mt-2 ${META}`}>{channels.length ? `Sold in ${channels.length} of ${CHANNELS.length} channels` : "Pick at least one channel"}</div>
+            </div>
           </Group>
           <Group i={2} id="ops" title="Operations" color="#3FA878">
-            <div className="grid grid-cols-2 gap-4"><Field label="HTS code" value={line.hts} /><Field label="Country of origin" value={line.origin} /></div>
-            <Field label="UPC" value={line.upc} />
+            <Edit id="hts" label="HTS code" value={line.hts} onChange={(v) => onEdit({ hts: v })} />
+            <Edit id="origin" label="Country of origin" value={line.origin} onChange={(v) => onEdit({ origin: v })} />
+            <Edit id="upc" label="UPC" value={line.upc} onChange={(v) => onEdit({ upc: v })} wide inputMode="numeric" />
           </Group>
         </div>
         <div className="border-t border-slate-100 bg-slate-50/70 px-5 py-5" data-testid="lineitem-dev">
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-800">
-            <span className="h-2 w-2 rounded-full bg-slate-500" />Development details
-            <span className={`ml-auto flex items-center gap-1.5 normal-case tracking-normal ${META}`}><Lock size={12} />Read-only</span>
+            <span className="h-2 w-2 rounded-full bg-slate-500" />Product details
+            <span className={`ml-auto flex items-center gap-1.5 normal-case tracking-normal ${META}`}><Lock size={12} />From Development · read-only</span>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-5">
-            <Field label="Season" value={SEASON} /><Field label="Shape" value={style.shape} /><Field label="Factory" value={style.factory} /><Field label="Designer" value={style.designer} /><Field label="Project" value={style.project} />
+            {[["Season", SEASON], ["Shape", style.shape], ["Factory", style.factory], ["Designer", style.designer], ["Project", style.project], ...SPEC[style.shape]].map(([k, v]) => <Read key={k} label={k} value={v} />)}
           </div>
         </div>
       </Panel>

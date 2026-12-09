@@ -160,3 +160,14 @@ export const SETTINGS = [
   { id: "customers", label: "Customers", unit: "customers", add: "New customer", note: "Customers you build projects for. A customer sees a style once a colorway is in one of its projects.",
     rows: [["Lids", "1 active project"], ["DTLR", "No projects yet"]] },
 ];
+
+/* What a line sheet item needs before it can sell */
+export const lineTodo = (line) => [
+  ["Prices", line.retail > 0 && line.wholesale > 0], ["Collection", !!line.collection], ["Delivery window", !!line.window],
+  ["Channels", !!line.channels?.length], ["HTS code", !!line.hts], ["UPC", !!line.upc],
+];
+export const CHANNELS = ["Wholesale", "Retail", "Ecommerce", "Lids"];
+export const SPEC = {
+  Trucker: [["Sizes", "O/S, adjustable"], ["Front panel", "Cotton twill, 280 gsm"], ["Back panels", "Polyester mesh"], ["Closure", "Plastic snapback"], ["Patch", "Woven, 60 × 50 mm"]],
+  Beanie: [["Sizes", "O/S"], ["Body", "Rib knit, 100% acrylic"], ["Cuff", "Folded, 7 cm"], ["Label", "Woven clamp label"], ["Care", "Hand wash cold"]],
+};

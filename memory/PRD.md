@@ -37,6 +37,9 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - Line sheet item summary redesigned (user: "does not look good"): one hero panel (photo, name, colorway chips, SKU, Approved, then Retail / Wholesale / Margin / Ready to sell as headline numbers, coral "still needed" strip) and one details panel (Merchandising, Sales, Operations as three columns, read-only Development details as a grey footer). Page width capped at 1180px. Screenshot-checked desktop and phone.
 
+- Line Sheet refinement: sortable column headers (asc, desc, off), a Ready column (n/6, green when complete), row chevron. "Missing details" now means any of the six sell fields is empty (prices, collection, delivery window, channels, HTS, UPC), so all five sample items start as missing (no UPC). Line data lives in App state (`line`).
+- Line item summary refinement: department details are editable in place (prices, collection, delivery window, channel toggles, HTS, origin, UPC); headline numbers, margin, Ready to sell and the Line Sheet row update live. Prev/Next follow the Line Sheet's current search, filters and sort. Read-only "Product details" footer adds sizes, materials, closure, patch (invented sample spec per shape). Self-checked by screenshot and clicks.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

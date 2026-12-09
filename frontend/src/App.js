@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import Lenis from "lenis";
 import { Toaster, toast } from "sonner";
 import "@/App.css";
-import { COLORWAYS, CONVERSATIONS, STYLES, nextStage } from "./data/dev";
+import { COLORWAYS, CONVERSATIONS, LINE, STYLES, nextStage } from "./data/dev";
 import { ease } from "./components/dev/ui";
 import { Stepper, SeasonLead, StatStrip, Segmented, TABS } from "./components/dev/shared";
 import Dashboard from "./screens/dev/Dashboard";
@@ -23,6 +23,7 @@ const firstCw = (cws, styleId) => cws.find((c) => c.styleId === styleId).id;
 function App() {
   const [cws, setCws] = useState(COLORWAYS);
   const [convs, setConvs] = useState(CONVERSATIONS);
+  const [line, setLine] = useState(LINE);
   const [tab, setTab] = useState("dashboard");
   const [stage, setStage] = useState("all");
   const [drawer, setDrawer] = useState(null);
@@ -89,10 +90,10 @@ function App() {
         )}
         {["linesheet", "lineitem"].includes(page.name) && (
           <motion.main initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} className={page.name === "linesheet" ? "pt-4" : "hidden"} data-testid="screen-linesheet">
-            <LineSheet cws={cws} onOpen={(c) => { setPage({ name: "lineitem", cwId: c.id }); top(); }} />
+            <LineSheet cws={cws} line={line} onOpen={(c, ids) => { setPage({ name: "lineitem", cwId: c.id, ids }); top(); }} />
           </motion.main>
         )}
-        {page.name === "lineitem" && <motion.div key={page.cwId} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }}><LineItem cwId={page.cwId} cws={cws} onBack={toLineSheet} onPick={(id) => setPage({ name: "lineitem", cwId: id })} /></motion.div>}
+        {page.name === "lineitem" && <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }}><LineItem cwId={page.cwId} ids={page.ids} cws={cws} line={line[page.cwId] || {}} onEdit={(patch) => setLine((p) => ({ ...p, [page.cwId]: { ...p[page.cwId], ...patch } }))} onBack={toLineSheet} onPick={(id) => setPage((p) => ({ ...p, cwId: id }))} /></motion.div>}
         {page.name === "product" && <motion.div key={`p-${page.styleId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}><ProductPage styleId={page.styleId} cwId={page.cwId} cws={cws} nav={nav} onMove={move} /></motion.div>}
         {page.name === "techpack" && <motion.div key={`t-${page.styleId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}><TechPack styleId={page.styleId} cwId={page.cwId} cws={cws} nav={nav} /></motion.div>}
       </div>
