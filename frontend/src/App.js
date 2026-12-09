@@ -3,8 +3,8 @@ import { motion } from "framer-motion";
 import Lenis from "lenis";
 import { Toaster, toast } from "sonner";
 import "@/App.css";
-import { COLORWAYS, STYLES, nextStage } from "./data/dev";
-import { Panel, META, ease } from "./components/dev/ui";
+import { COLORWAYS, CONVERSATIONS, STYLES, nextStage } from "./data/dev";
+import { ease } from "./components/dev/ui";
 import { Stepper, SeasonLead, StatStrip, Segmented, TABS } from "./components/dev/shared";
 import Dashboard from "./screens/dev/Dashboard";
 import DevList from "./screens/dev/DevList";
@@ -14,11 +14,14 @@ import TechPack from "./screens/dev/TechPack";
 import LineSheet from "./screens/dev/LineSheet";
 import Libraries from "./screens/dev/Libraries";
 import Projects from "./screens/dev/Projects";
+import Inbox from "./screens/dev/Inbox";
+import Settings from "./screens/dev/Settings";
 
 const firstCw = (cws, styleId) => cws.find((c) => c.styleId === styleId).id;
 
 function App() {
   const [cws, setCws] = useState(COLORWAYS);
+  const [convs, setConvs] = useState(CONVERSATIONS);
   const [tab, setTab] = useState("dashboard");
   const [stage, setStage] = useState("all");
   const [drawer, setDrawer] = useState(null);
@@ -71,14 +74,15 @@ function App() {
         )}
         {page.name === "home" && (
           <>
-            <div className="py-4" data-testid="dev-tabs"><Segmented items={TABS} active={tab} onChange={setTab} layoutId="dev-tab-pill" testPrefix="tab" /></div>
+            <div className="py-4" data-testid="dev-tabs"><Segmented items={TABS.map((t) => (t.id === "messages" ? { ...t, count: convs.filter((c) => c.unread).length || undefined } : t))} active={tab} onChange={setTab} layoutId="dev-tab-pill" testPrefix="tab" /></div>
             <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid={`screen-${tab}`} className="space-y-4">
               {["dashboard", "devlist"].includes(tab) && <StatStrip stats={stats} />}
               {tab === "dashboard" && <Dashboard cws={cws} onStage={toStage} onOpen={(c) => setDrawer(c.id)} onLineSheet={toLineSheet} />}
               {tab === "devlist" && <DevList cws={cws} stage={stage} setStage={setStage} onOpen={(c) => setDrawer(c.id)} onProduct={nav.product} />}
               {tab === "libraries" && <Libraries cws={cws} />}
               {tab === "projects" && <Projects cws={cws} onOpen={() => toStage("all")} />}
-              {["messages", "settings"].includes(tab) && <Panel className={`px-5 py-14 text-center ${META}`} data-testid="tab-placeholder">{TABS.find((t) => t.id === tab).label} is not part of this mockup yet.</Panel>}
+              {tab === "messages" && <Inbox convs={convs} setConvs={setConvs} cws={cws} onProduct={nav.product} />}
+              {tab === "settings" && <Settings />}
             </motion.main>
           </>
         )}

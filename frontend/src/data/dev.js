@@ -121,3 +121,42 @@ export const PROJECTS = [
   { id: "PR-01", name: "FW27 Core Headwear", note: "Core trucker and beanie line", type: "Standard", customer: "Lids", season: "FW27", owner: "", factories: "ASI Global Limited, U-Jump", target: "Mar 15, 2027", health: "On track", status: "Active", live: true },
   { id: "PR-00", name: "SS27 Lids Capsule", note: "Closed out last season", type: "Collab", customer: "Lids", season: "SS27", owner: "Jamie Lee", factories: "ASI Global Limited", target: "Sep 1, 2026", health: "Done", status: "Archived", items: 6 },
 ];
+
+export const CONVERSATIONS = [
+  { id: "cv-1", styleId: "ST-0034", party: "Lids", kind: "customer", date: "Dec 8", unread: true, messages: [
+    { who: "Dana (Lids)", t: "Dec 6, 3:40 PM", text: "Love the panther. Can we see it in cream before the line review?" },
+    { who: "Dana (Lids)", t: "Dec 8, 10:15 AM", text: "Also, is a rope across the brim possible on this one?" },
+  ] },
+  { id: "cv-2", styleId: "ST-0031", party: "U-Jump", kind: "factory", date: "Dec 8", unread: true, messages: [
+    { who: "Ryan Mirabile", me: true, t: "Dec 5, 9:30 AM", text: "The proto sample was due Dec 3. When will it ship?" },
+    { who: "Wei (U-Jump)", t: "Dec 8, 8:12 AM", text: "Sorry for the delay. Yarn arrived late; the sample ships Dec 11." },
+  ] },
+  { id: "cv-3", styleId: "ST-0034", party: "ASI Global Limited", kind: "factory", date: "Dec 8", messages: [
+    { who: "Ryan Mirabile", me: true, t: "Dec 7, 12:14 PM", text: "Sharing the concept. Patch is woven, 60 × 50 mm. Can you confirm the mesh colour options?" },
+    { who: "Lina (ASI)", t: "Dec 8, 9:02 AM", text: "Received. Black and charcoal mesh are in stock. Cream needs 10 days." },
+  ] },
+  { id: "cv-4", styleId: "ST-0028", party: "ASI Global Limited", kind: "factory", date: "Dec 4", messages: [
+    { who: "Lina (ASI)", t: "Dec 4, 2:20 PM", text: "Final sample photos are uploaded. Costing is confirmed at the quoted price." },
+  ] },
+];
+
+export const SETTINGS = [
+  { group: "Setup" },
+  { id: "seasons", label: "Seasons", unit: "seasons", add: "New season, e.g. SS29", note: "Seasons offered in Concepts and Development. Switching one off hides it from pickers; items in it keep it. Renaming updates it everywhere, and deleting one in use first moves its work into a season you choose.",
+    rows: [["FW27", "In use · 10 styles"], ["SS28", "In use"], ["FW28", "In use"], ["HO28", "Not used yet"]] },
+  { id: "collections", label: "Collections", unit: "collections", add: "New collection", note: "Collections group items on the line sheet. Switching one off hides it from pickers; items already in it keep it.",
+    rows: [["Animal Farm", "3 items on the line sheet"], ["Americana", "2 items on the line sheet"], ["Cabin Fever", "Not used yet"], ["Desert Drive", "Not used yet", false]] },
+  { id: "fields", label: "Fields", unit: "fields", add: "New field", note: "Extra details recorded on every style. Switched-off fields stay on old items but are hidden on new ones.",
+    rows: [["Shape", "Pick list · Trucker, Beanie, Baseball, Bucket"], ["Silhouette", "Pick list · 6 options"], ["Closure", "Pick list · Snapback, Strapback, Fitted"], ["Brim rope", "Yes / No", false]] },
+  { group: "Workflow" },
+  { id: "gates", label: "Stage gates" },
+  { id: "timelines", label: "Project timelines", unit: "timelines", add: "New timeline", note: "Milestone templates a project can start from. Changing one does not move dates on projects already running.",
+    rows: [["Standard", "26 weeks · 6 milestones"], ["Collab", "18 weeks · 5 milestones"], ["Quick turn", "10 weeks · 4 milestones", false]] },
+  { id: "templates", label: "Tech pack templates", unit: "templates", add: "New template", note: "Starting points for a new tech pack: measurement points, components and construction notes.",
+    rows: [["Trucker, 5 panel", "5 measurement points · 5 components"], ["Beanie, cuffed", "4 measurement points · 2 components"]] },
+  { group: "Partners" },
+  { id: "factories", label: "Factories", unit: "factories", add: "New factory", note: "Factories you can assign to a project or an item. A factory sees a style once it makes one of its colorways.",
+    rows: [["ASI Global Limited", "Vietnam, China · 8 styles"], ["U-Jump", "Indonesia, China · 2 styles"], ["Baoding Huayihats", "China · not used yet", false]] },
+  { id: "customers", label: "Customers", unit: "customers", add: "New customer", note: "Customers you build projects for. A customer sees a style once a colorway is in one of its projects.",
+    rows: [["Lids", "1 active project"], ["DTLR", "No projects yet"]] },
+];

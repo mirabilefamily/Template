@@ -25,10 +25,18 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 - Tech pack: section checklist with done ticks and ready counter, Details, Sizing, Measurements and tolerances (add row), Components, Artwork, Construction, Factory notes, Issue Rev N per colorway.
 - Tested by testing agent: `/app/test_reports/iteration_2.json`, 100% pass at 1400/1024/390px, no console errors.
 
+- Line Sheet page (stepper step 2): approved colorways with grouped columns (Development details, Item, Merchandising, Sales, Operations), search, view switcher (Master Line / Sales / Operations), export toast. Newly approved colorways appear with "Add" placeholders and count as "Missing details". Tested: iteration_3.json, 100%.
+- Libraries tab: Colors (derived from colorways), Fabrics, Patches, Back straps & closures, Labels, Trims; search, empty states. Tested: iteration_3.json.
+- Projects tab: project table, show/hide archived, row opens Dev List. Tested: iteration_3.json.
+- Messages tab (screens/dev/Inbox.jsx): conversation list with Factories/Customers and Unread filters, search, thread with send, "Open item" to product page; unread count drives the tab badge. Self-checked by screenshot and clicks only.
+- Settings tab (screens/dev/Settings.jsx): Setup (Seasons, Collections, Fields), Workflow (Stage gates, Project timelines, Tech pack templates), Partners (Factories, Customers); add, delete, on/off per row. Self-checked by screenshot and clicks only.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
-- Libraries, Projects, Messages, Settings tabs and Line Sheet show a "not part of this mockup" note.
+- Settings changes are display only: e.g. switching a stage-gate check off does not change the Move button; seasons added are not offered in the season picker. Rename opens a toast only.
+- The Messages tab and the per-style Messages panel (drawer / product page) use separate sample threads; a message sent in one does not appear in the other.
+- Not built from the real app: Messages "By style / By collection" grouping, Line Sheet Status filter / Filters / Columns, Tech pack References and Revisions sections.
 - Project/Owner/Factory/Designer filters, Save view, More filters, column sorting, bulk select from the real app are not in the mockup.
 
 ## History
@@ -36,7 +44,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 ## Backlog
 - P1: real product photos in place of drawn placeholders (user to supply).
-- P1: Line Sheet screen; Messages tab; Projects tab.
+- P1: one shared message store so inbox and per-style panels stay in sync.
+- P2: Tech pack References + Revisions sections, PDF preview layout.
+- P2: Line Sheet inline editing, column chooser, status filter.
 - P2: Dev List extras (project/designer/factory filters, saved views, bulk actions, sortable columns).
-- P2: Tech pack PDF preview layout, Revisions history, References section.
-- P2: Libraries and Settings tabs.
+- P2: make Settings drive the rest (stage gates, seasons, collections).
