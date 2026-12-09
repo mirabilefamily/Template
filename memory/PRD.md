@@ -35,6 +35,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - Line sheet item summary (screens/dev/LineItem.jsx): a Line Sheet row now opens a read-only summary page (not the Development side panel): back to Line Sheet, prev/next item, other colorways on the sheet, photo, "Ready to sell" checklist, Merchandising (with margin), Sales, Operations, read-only Development details. No tech pack or Development links. Line Sheet search/filters/hidden columns are kept when coming back. Self-checked by screenshot and clicks.
 
+- Line sheet item summary redesigned (user: "does not look good"): one hero panel (photo, name, colorway chips, SKU, Approved, then Retail / Wholesale / Margin / Ready to sell as headline numbers, coral "still needed" strip) and one details panel (Merchandising, Sales, Operations as three columns, read-only Development details as a grey footer). Page width capped at 1180px. Screenshot-checked desktop and phone.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
