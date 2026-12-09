@@ -143,3 +143,28 @@ export const SUPPLIER_CONTACTS = [
   { name: "U-Jump (China)", email: "", port: "Shenzhen", lead: 35 },
   { name: "Baoding Huayihats", email: "sales@huayihats.example", port: "Tianjin", lead: 32 },
 ];
+
+export const WEEKLY_VOLUME = [
+  { w: "Dec 7", ok: 54.5, risk: 0 },
+  { w: "Dec 14", ok: 69.4, risk: 21.1 },
+  { w: "Dec 21", ok: 46.0, risk: 0 },
+  { w: "Dec 28", ok: 12.4, risk: 6.2 },
+  { w: "Jan 4", ok: 61.3, risk: 0 },
+  { w: "Jan 11", ok: 33.0, risk: 0 },
+  { w: "Jan 18", ok: 24.8, risk: 3.5 },
+  { w: "Jan 25", ok: 18.2, risk: 0 },
+];
+
+const I3PL = "I3PL, 1601 Landmark Rd Ste 201, San Diego";
+const HQ = "Goorin Bros, 583 Shotwell St, San Francisco";
+export const LOCATIONS = [
+  { name: "I3PL - General B2B", code: "I3PL-GENERAL-B2B", city: "San Diego, US", shipTo: I3PL, pos: 592, units: 43318, on: true },
+  { name: "Port Warehouse", code: "PORT-WAREHOUSE", city: "San Francisco, US", shipTo: HQ, pos: 148, units: 472163, on: false },
+  { name: "I3PL - DTC", code: "I3PL-DTC", city: "San Diego, US", shipTo: I3PL, pos: 72, units: 22742, on: true },
+  { name: "I3PL - Cross Dock Buckle", code: "I3PL-CROSS-DOCK-BUCKLE", city: "San Diego, US", shipTo: I3PL, pos: 49, units: 17564, on: true },
+  { name: "I3PL - Cross Dock", code: "I3PL-CROSS-DOCK", city: "San Diego, US", shipTo: I3PL, pos: 45, units: 63574, on: true },
+  { name: "Raw Material - BHM", code: "RMBHM", city: "Newark, US", shipTo: "Boldhatmakers (BHM), 200 Wright St, Newark", pos: 39, units: 2336, on: false },
+  { name: "I3PL - Cross Dock Lids Canada", code: "I3PL-CROSS-DOCK-LIDS", city: "San Diego, US", shipTo: I3PL, pos: 21, units: 8696, on: true },
+  { name: "I3PL - Wholesale", code: "I3PL-WHOLESALE", city: "San Diego, US", shipTo: I3PL, pos: 14, units: 5210, on: true },
+  { name: "HQ - 583", code: "HQ-583", city: "San Francisco, US", shipTo: HQ, pos: 4, units: 553, on: true },
+];

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ChevronDown, ChevronRight, AlertTriangle, Clock, FileText, ArrowUpRight, Gavel } from "lucide-react";
 import { KPIS, PIPELINE, STATUS_MIX, ATTENTION, CARGO_DATES } from "../data/mock";
+import { WeeklyVolume, FillSummary } from "../components/planner/OverviewCharts";
 import { Panel, Eyebrow, Pill, Reveal, CountUp, fmt, ease } from "../components/planner/ui";
 
 const Kpis = () => (
@@ -178,6 +179,10 @@ export default function Overview({ onGo }) {
       <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
         <Reveal><Attention onGo={onGo} /></Reveal>
         <Reveal delay={0.08}><CargoDates onGo={onGo} /></Reveal>
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <Reveal><WeeklyVolume /></Reveal>
+        <Reveal delay={0.08} className="h-full"><FillSummary onGo={onGo} /></Reveal>
       </div>
       <p className="text-xs text-slate-500">Dates as of 2026-12-09 (UTC). Overdue POs count as ready today.</p>
     </div>

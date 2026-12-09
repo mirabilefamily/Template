@@ -57,3 +57,9 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 - All settings values are sample data (forwarder/supplier emails are placeholders on .example domains).
 - User shared their real group detail page (workflow steps, freight quotes, cargo, PO table) as FYI; a refined group detail page is offered but NOT built yet. Row click in Groups still just advances the stage.
 - Screenshot-checked at 1400px: Overview and all five Settings sections. Mobile not viewed; final label/CBM-field tweak not re-shot.
+
+## Refinement v3.4 (Dec 2026)
+- Overview: new bottom row with "Volume becoming cargo-ready" stacked bar chart (CBM per week, on time vs at risk, recharts) and "Container fill" summary (average fill on ocean loads, est. saving vs LCL, per-recommendation bars). File: components/planner/OverviewCharts.jsx. Weekly volumes after the first two weeks are invented sample figures.
+- Settings nav regrouped to match user's real app: Planning (Locations, Grouping rules, Suppliers) and Inbound workflow (Forwarders, Quote inbox, Automation). New Locations section (selectable warehouse table, coral check + left bar, live "N locations selected · N destinations"). Two warehouses (I3PL - Wholesale, HQ - 583 figures) are invented sample rows.
+- NOT built from user's real settings list: Field mapping, Email templates, Quote scoring, Fulfil shipment. Group detail page also still not built.
+- Screenshot-checked at 1400px: Overview lower half, Settings > Locations (toggle verified). Mobile not viewed.
