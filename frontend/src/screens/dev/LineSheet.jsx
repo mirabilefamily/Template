@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Search, Download, Lock, Hash, Type, List } from "lucide-react";
+import { Search, Download, Lock, Hash, Type, List, Filter, Columns3, X } from "lucide-react";
 import { toast } from "sonner";
 import { STYLES, LINE, SEASON } from "../../data/dev";
 import { Panel, Hat, META, FIELD } from "../../components/dev/ui";
 import { StatStrip } from "../../components/dev/shared";
+import { Popover, PopoverContent, PopoverTrigger } from "../../components/ui/popover";
+import { Checkbox } from "../../components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
 
 const money = (v) => (v == null ? null : `$${v.toFixed(2)}`);
@@ -41,12 +43,33 @@ const GROUPS = [
 const VIEWS = { master: ["dev", "item", "merch", "sales", "ops"], sales: ["dev", "item", "merch", "sales"], ops: ["dev", "item", "ops"] };
 const VIEW_LABEL = { master: "Master Line", sales: "Sales", ops: "Operations" };
 
+const FILTERS = [
+  { key: "collection", label: "Collection", get: (r) => [r.line.collection] },
+  { key: "window", label: "Delivery window", get: (r) => [r.line.window] },
+  { key: "channels", label: "Channel", get: (r) => r.line.channels || [] },
+  { key: "origin", label: "Country of origin", get: (r) => [r.line.origin] },
+  { key: "shape", label: "Shape", get: (r) => [r.style.shape] },
+];
+const slug = (v) => v.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const CHIP = "rounded-lg border px-2.5 py-1 text-[13px] transition-colors duration-200";
+const Count = ({ n }) => (n ? <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EC6B5A] px-1.5 text-[11px] font-medium leading-none text-white">{n}</span> : null);
+
 export default function LineSheet({ cws, onOpen }) {
   const [q, setQ] = useState("");
   const [view, setView] = useState("master");
+  const [picked, setPicked] = useState({});
+  const [missingOnly, setMissingOnly] = useState(false);
+  const [hidden, setHidden] = useState({});
   const all = cws.filter((c) => c.stage === "approved").map((cw) => ({ cw, style: STYLES.find((s) => s.id === cw.styleId), line: LINE[cw.id] || {} }));
-  const rows = all.filter((r) => !q || `${r.style.name} ${r.cw.name} ${r.cw.sku}`.toLowerCase().includes(q.toLowerCase()));
-  const groups = GROUPS.filter((g) => VIEWS[view].includes(g.id));
+  const active = FILTERS.flatMap((f) => (picked[f.key] || []).map((v) => ({ key: f.key, label: f.label, v })));
+  const toggle = (key, v) => setPicked((p) => { const cur = p[key] || []; return { ...p, [key]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] }; });
+  const clear = () => { setPicked({}); setMissingOnly(false); };
+  const rows = all.filter((r) => (!q || `${r.style.name} ${r.cw.name} ${r.cw.sku}`.toLowerCase().includes(q.toLowerCase()))
+    && (!missingOnly || !r.line.retail)
+    && FILTERS.every((f) => !(picked[f.key] || []).length || f.get(r).some((v) => picked[f.key].includes(v))));
+  const groups = GROUPS.filter((g) => VIEWS[view].includes(g.id)).map((g) => ({ ...g, cols: g.cols.filter((c) => !hidden[c.key]) })).filter((g) => g.cols.length);
+  const hiddenN = Object.values(hidden).filter(Boolean).length;
+  const filterN = active.length + (missingOnly ? 1 : 0);
   const missing = all.filter((r) => !r.line.retail).length;
   const stats = [
     { id: "on-sheet", label: "On the sheet", value: all.length },
@@ -57,22 +80,68 @@ export default function LineSheet({ cws, onOpen }) {
   return (
     <div className="space-y-4" data-testid="linesheet-page">
       <StatStrip stats={stats} />
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
         <div className="relative flex-1">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input data-testid="linesheet-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search items, SKUs, styles…" className={`${FIELD} pl-10`} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Popover>
+            <PopoverTrigger asChild><button data-testid="linesheet-filters-btn" className="ip-btn-ghost !h-10"><Filter size={15} />Filters<Count n={filterN} /></button></PopoverTrigger>
+            <PopoverContent align="start" data-lenis-prevent data-testid="linesheet-filters-panel" className="ip-root max-h-[70vh] w-[340px] space-y-4 overflow-y-auto rounded-xl border-slate-200 bg-white p-4">
+              {FILTERS.map((f) => {
+                const opts = [...new Set(all.flatMap(f.get).filter(Boolean))].sort();
+                return (
+                  <div key={f.key}>
+                    <div className="mb-2 text-[13px] text-slate-500">{f.label}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {opts.map((v) => {
+                        const on = (picked[f.key] || []).includes(v);
+                        return <button key={v} data-testid={`linesheet-filter-${f.key}-${slug(v)}`} onClick={() => toggle(f.key, v)} className={`${CHIP} ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>{v}</button>;
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+              <label className="flex cursor-pointer items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm text-slate-800">
+                Missing details only<Checkbox data-testid="linesheet-filter-missing" checked={missingOnly} onCheckedChange={(v) => setMissingOnly(!!v)} />
+              </label>
+              <button data-testid="linesheet-clear-filters" disabled={!filterN} onClick={clear} className="text-[13px] font-medium text-slate-600 hover:text-slate-950 disabled:text-slate-300">Clear all filters</button>
+            </PopoverContent>
+          </Popover>
           <Select value={view} onValueChange={setView}>
             <SelectTrigger data-testid="linesheet-view" className="h-10 w-auto min-w-[170px] rounded-lg border-slate-200 bg-white text-sm"><span className="mr-1.5 text-slate-500">View</span><SelectValue /></SelectTrigger>
             <SelectContent>{Object.entries(VIEW_LABEL).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
           </Select>
+          <Popover>
+            <PopoverTrigger asChild><button data-testid="linesheet-columns-btn" className="ip-btn-ghost !h-10"><Columns3 size={15} />Columns{hiddenN > 0 && <span className="text-[13px] font-light text-slate-500">{hiddenN} hidden</span>}</button></PopoverTrigger>
+            <PopoverContent align="end" data-lenis-prevent data-testid="linesheet-columns-panel" className="ip-root max-h-[70vh] w-[280px] overflow-y-auto rounded-xl border-slate-200 bg-white p-4">
+              {GROUPS.map((g) => (
+                <div key={g.id} className={`mb-3 ${VIEWS[view].includes(g.id) ? "" : "opacity-40"}`}>
+                  <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500"><span className="h-2 w-2 rounded-full" style={{ background: g.color }} />{g.label}</div>
+                  {g.cols.map((c) => (
+                    <label key={c.key} className="flex cursor-pointer items-center gap-2.5 rounded-md px-1 py-1.5 text-sm text-slate-800 hover:bg-slate-50">
+                      <Checkbox data-testid={`linesheet-col-${c.key}`} checked={!hidden[c.key]} onCheckedChange={(v) => setHidden((p) => ({ ...p, [c.key]: !v }))} />{c.label}
+                    </label>
+                  ))}
+                </div>
+              ))}
+              <button data-testid="linesheet-columns-reset" disabled={!hiddenN} onClick={() => setHidden({})} className="border-t border-slate-100 pt-3 text-[13px] font-medium text-slate-600 hover:text-slate-950 disabled:text-slate-300">Show all columns</button>
+            </PopoverContent>
+          </Popover>
           <button data-testid="linesheet-save-view" onClick={() => toast.success(`View "${VIEW_LABEL[view]}" saved`)} className="ip-btn-ghost !h-10">Save view</button>
           <button data-testid="linesheet-export" onClick={() => toast.success(`${rows.length} items exported to CSV`)} className="ip-btn-ink !h-10"><Download size={15} />Export CSV</button>
         </div>
       </div>
+      {filterN > 0 && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="linesheet-active-filters">
+          {active.map((f) => <button key={f.key + f.v} data-testid={`linesheet-chip-${f.key}-${slug(f.v)}`} onClick={() => toggle(f.key, f.v)} className={`${CHIP} flex items-center gap-1.5 border-slate-200 bg-white text-slate-800 hover:border-slate-400`}><span className="font-light text-slate-500">{f.label}:</span>{f.v}<X size={13} className="text-slate-400" /></button>)}
+          {missingOnly && <button data-testid="linesheet-chip-missing" onClick={() => setMissingOnly(false)} className={`${CHIP} flex items-center gap-1.5 border-slate-200 bg-white text-slate-800 hover:border-slate-400`}>Missing details only<X size={13} className="text-slate-400" /></button>}
+          <button onClick={clear} className="px-1 text-[13px] font-medium text-slate-600 hover:text-slate-950">Clear all</button>
+        </div>
+      )}
       <Panel className="overflow-hidden" data-testid="linesheet-panel">
-        <div className="flex items-center justify-between px-5 py-3"><span className={META} data-testid="linesheet-count">{rows.length} items · {SEASON}</span><span className={META}>{VIEW_LABEL[view]}</span></div>
+        <div className="flex items-center justify-between px-5 py-3"><span className={META} data-testid="linesheet-count">{rows.length} {rows.length === 1 ? "item" : "items"} · {SEASON}</span><span className={META}>{VIEW_LABEL[view]}{hiddenN > 0 && ` · ${hiddenN} columns hidden`}</span></div>
         <div className="overflow-x-auto" data-lenis-prevent>
           <table className="w-full min-w-max text-sm" data-testid="linesheet-table">
             <thead>
@@ -106,7 +175,7 @@ export default function LineSheet({ cws, onOpen }) {
             </tbody>
           </table>
         </div>
-        {rows.length === 0 && <div data-testid="linesheet-empty" className={`border-t border-slate-100 px-5 py-12 text-center ${META}`}>No items match this search.</div>}
+        {rows.length === 0 && <div data-testid="linesheet-empty" className={`border-t border-slate-100 px-5 py-12 text-center ${META}`}>No items match. Try clearing a filter.</div>}
       </Panel>
       <p className="text-xs font-light text-slate-500">Colorways appear here as soon as they are approved in Development. Open a row to see its style.</p>
     </div>

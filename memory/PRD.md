@@ -31,12 +31,14 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 - Messages tab (screens/dev/Inbox.jsx): conversation list with Factories/Customers and Unread filters, search, thread with send, "Open item" to product page; unread count drives the tab badge. Self-checked by screenshot and clicks only.
 - Settings tab (screens/dev/Settings.jsx): Setup (Seasons, Collections, Fields), Workflow (Stage gates, Project timelines, Tech pack templates), Partners (Factories, Customers); add, delete, on/off per row. Self-checked by screenshot and clicks only.
 
+- Line Sheet filters and columns: Filters popover (Collection, Delivery window, Channel, Country of origin, Shape, Missing details only) with removable chips and count badge; Columns popover to hide/show any column, groups disappear when all their columns are hidden. Header stepper now stays in the same place on Development and Line Sheet. Self-checked by screenshot and clicks.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
 - Settings changes are display only: e.g. switching a stage-gate check off does not change the Move button; seasons added are not offered in the season picker. Rename opens a toast only.
 - The Messages tab and the per-style Messages panel (drawer / product page) use separate sample threads; a message sent in one does not appear in the other.
-- Not built from the real app: Messages "By style / By collection" grouping, Line Sheet Status filter / Filters / Columns, Tech pack References and Revisions sections.
+- Not built from the real app: Messages "By style / By collection" grouping, Line Sheet Status filter, Tech pack References and Revisions sections.
 - Project/Owner/Factory/Designer filters, Save view, More filters, column sorting, bulk select from the real app are not in the mockup.
 
 ## History
