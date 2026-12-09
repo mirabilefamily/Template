@@ -16,6 +16,14 @@ const Tip = ({ active, payload, label }) => {
 
 const Legend = ({ color, label }) => <span className="inline-flex items-center gap-1.5 text-xs font-light text-slate-500"><span className="h-2 w-2 rounded-sm" style={{ background: color }} />{label}</span>;
 
+const TOTAL = WEEKLY_VOLUME.reduce((a, w) => a + w.ok + w.risk, 0);
+const RISK = WEEKLY_VOLUME.reduce((a, w) => a + w.risk, 0);
+const PEAK = WEEKLY_VOLUME.reduce((a, w) => (w.ok + w.risk > a.ok + a.risk ? w : a));
+
+const Fact = ({ value, label, tone = "text-slate-950", id }) => (
+  <div data-testid={id}><div className={`font-display text-xl font-semibold leading-none ${tone}`}>{value}</div><div className="mt-1 text-xs font-light text-slate-500">{label}</div></div>
+);
+
 export const WeeklyVolume = () => (
   <Panel className="h-full p-5" data-testid="weekly-volume">
     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -25,7 +33,12 @@ export const WeeklyVolume = () => (
       </div>
       <div className="flex items-center gap-4 pt-1"><Legend color="#3FA878" label="On time" /><Legend color="#E11D48" label="At risk" /></div>
     </div>
-    <div className="mt-4 h-[200px]">
+    <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3 border-b border-slate-100 pb-4">
+      <Fact id="volume-total" value={`${Math.round(TOTAL)} CBM`} label="becoming ready" />
+      <Fact id="volume-risk" value={`${RISK.toFixed(1)} CBM`} label="at risk" tone="text-rose-600" />
+      <Fact id="volume-peak" value={PEAK.w} label={`busiest week · ${(PEAK.ok + PEAK.risk).toFixed(0)} CBM`} />
+    </div>
+    <div className="mt-4 h-[170px]">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={WEEKLY_VOLUME} margin={{ top: 4, right: 0, left: -18, bottom: 0 }} barCategoryGap="28%">
           <CartesianGrid vertical={false} stroke="#F0F0F2" />

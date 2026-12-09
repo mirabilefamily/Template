@@ -7,8 +7,8 @@ export const KPIS = [
 
 export const PIPELINE = [
   { n: 1, key: "recs", label: "Recommendations", count: 14, unit: "to accept", note: "covering 626 POs", pct: 100, tab: "recommendations" },
-  { n: 2, key: "packing", label: "Packing list", count: 2, unit: "groups", note: "1 waiting on factory", pct: 33, tab: "groups" },
-  { n: 3, key: "quotes", label: "Freight quotes", count: 3, unit: "groups", note: "11 bids in, 2 to award", pct: 50, tab: "bids" },
+  { n: 2, key: "packing", label: "Packing list", count: 2, unit: "groups", note: "from factory", todo: "1 overdue", pct: 33, tab: "groups" },
+  { n: 3, key: "quotes", label: "Freight quotes", count: 3, unit: "groups", note: "11 bids in", todo: "2 to award", pct: 50, tab: "bids" },
   { n: 4, key: "shipping", label: "Shipping", count: 1, unit: "group", note: "ETA Long Beach Jan 06", pct: 17, tab: "groups" },
   { n: 5, key: "delivered", label: "Delivered", count: 4, unit: "groups", note: "last 30 days", pct: 100, tab: "groups" },
 ];

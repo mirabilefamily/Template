@@ -73,3 +73,10 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 ## Refinement v3.6 (Dec 2026)
 - Overview "Today" panel changed from black to white (user: the dark panel doesn't fit). Soft coral glow, coral "3", action rows as white cards with a coloured left edge; first action uses the black button, the others outlined. Rest of Overview unchanged from v3.5.
 - Screenshot-checked at 1400px and 390px.
+
+## Refinement v3.7 (Dec 2026): Overview detail pass
+- KPI tiles: number sits under the label, each tile has a small visual at the bottom (POs by warehouse bars, coverage bar, fill cells, saving split).
+- Today panel: "Next deadline Dec 11 · in 2 days" chip, plus an "Also ready: 14 recommendations to accept" link under the three actions.
+- Pipeline: "42% of POs grouped" mini bar in the header; coral "1 overdue" / "2 to award" tags on the stages that need action.
+- Volume chart: three headline figures above the bars (total CBM, at-risk CBM, busiest week). Cargo-ready rows show "in Nd" on the right.
+- Screenshot-checked at 1400px; phone width verified no sideways overflow (not viewed).
