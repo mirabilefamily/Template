@@ -1,12 +1,12 @@
 import { motion } from "framer-motion";
-import { LayoutDashboard, Layers, Columns3, Gavel, Workflow } from "lucide-react";
+import { LayoutDashboard, Layers, Columns3, Gavel, Settings } from "lucide-react";
 
 export const TABS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "recommendations", label: "Recommendations", icon: Layers, count: 14 },
   { id: "groups", label: "Groups", icon: Columns3, count: 9 },
   { id: "bids", label: "Bid & award", icon: Gavel, count: 3 },
-  { id: "automation", label: "Automation", icon: Workflow },
+  { id: "automation", label: "Settings", icon: Settings },
 ];
 
 export const Tabs = ({ active, onChange }) => (

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, ChevronDown, AlertTriangle, Clock, FileText, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, AlertTriangle, Clock, FileText, ArrowUpRight, Gavel } from "lucide-react";
 import { KPIS, PIPELINE, STATUS_MIX, ATTENTION, CARGO_DATES } from "../data/mock";
 import { Panel, Eyebrow, Pill, Reveal, CountUp, fmt, ease } from "../components/planner/ui";
 
@@ -26,6 +26,7 @@ const Stage = ({ s, i, onGo }) => (
     transition={{ duration: 0.25, ease }}
     className={`group relative flex min-h-[156px] ${s.key === "delivered" ? "col-span-2 lg:col-span-1" : ""} min-w-0 flex-col rounded-xl border p-4 text-left sm:p-5 transition-colors duration-200 ${s.key === "delivered" ? "border-emerald-200 bg-gradient-to-b from-emerald-50/80 to-white" : "border-slate-200 bg-white hover:border-slate-300"}`}
   >
+    {i < 4 && <span className="absolute -right-[17px] top-1/2 z-10 hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 lg:flex"><ChevronRight size={11} /></span>}
     <div className="flex items-center gap-2">
       <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold ${s.key === "delivered" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}>{s.n}</span>
       <Eyebrow className="min-w-0 truncate !text-slate-600">{s.label}</Eyebrow>
@@ -59,7 +60,7 @@ const StatusBar = ({ onGo }) => {
         {STATUS_MIX.map((s) => (
           <button key={s.label} data-testid={`status-chip-${s.label.toLowerCase().replace(/\s/g, "-")}`} onClick={() => onGo("groups")} className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors hover:border-slate-400">
             <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
-            {s.label}<span className="font-mono text-xs text-slate-400">{s.count}</span>
+            {s.label}<span className="font-medium text-slate-950">{s.count}</span><span className="text-xs font-light text-slate-400">{Math.round((s.count / total) * 100)}%</span>
           </button>
         ))}
         <button data-testid="all-groups-btn" onClick={() => onGo("groups")} className="ml-auto flex items-center gap-1 text-sm font-medium text-slate-900 hover:underline">All groups <ArrowRight size={14} /></button>
@@ -96,13 +97,28 @@ const Pipeline = ({ onGo }) => (
 const ICON = { risk: AlertTriangle, warn: Clock, info: FileText };
 const ICON_CLS = { risk: "bg-rose-50 text-rose-600", warn: "bg-amber-50 text-amber-600", info: "bg-indigo-50 text-indigo-600" };
 
+const TILES = [
+  { n: 23, label: "At risk POs", icon: AlertTriangle, cls: "bg-rose-50 text-rose-600", tab: "recommendations" },
+  { n: 2, label: "To award", icon: Gavel, cls: "bg-amber-50 text-amber-600", tab: "bids" },
+  { n: 1, label: "Lists overdue", icon: FileText, cls: "bg-indigo-50 text-indigo-600", tab: "groups" },
+  { n: 1, label: "Expiring soon", icon: Clock, cls: "bg-slate-100 text-slate-600", tab: "bids" },
+];
+
 const Attention = ({ onGo }) => {
   const [open, setOpen] = useState("a1");
   return (
     <Panel className="overflow-hidden" data-testid="needs-attention">
-      <div className="flex items-center justify-between px-6 py-5">
+      <div className="flex items-center justify-between px-6 pt-5">
         <h2 className="font-display text-lg font-semibold tracking-tight">Needs attention</h2>
-        <Pill tone="risk">3 items</Pill>
+        <span className="text-sm font-medium text-rose-600">3 waiting for you</span>
+      </div>
+      <div className="grid grid-cols-2 gap-3 px-6 py-5 md:grid-cols-4">
+        {TILES.map(({ n, label, icon: Icon, cls, tab }) => (
+          <button key={label} data-testid={`attention-tile-${label.toLowerCase().replace(/\s/g, "-")}`} onClick={() => onGo(tab)} className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-left transition-colors duration-200 hover:border-slate-300 hover:bg-white">
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${cls}`}><Icon size={16} /></span>
+            <span className="min-w-0"><span className="block font-display text-lg font-semibold leading-none text-slate-950">{n}</span><span className="mt-1 block truncate text-[13px] font-light text-slate-500">{label}</span></span>
+          </button>
+        ))}
       </div>
       {ATTENTION.map((a) => {
         const Icon = ICON[a.tone];
@@ -138,10 +154,12 @@ const CargoDates = ({ onGo }) => (
       <button data-testid="cargo-dates-all-btn" onClick={() => onGo("recommendations")} className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">All <ArrowRight size={14} /></button>
     </div>
     {CARGO_DATES.map((c, i) => (
-      <div key={i} data-testid={`cargo-date-row-${i}`} className="grid grid-cols-[96px_1fr] gap-4 border-t border-slate-100 px-6 py-4 transition-colors hover:bg-slate-50/70">
+      <div key={i} data-testid={`cargo-date-row-${i}`} className="grid grid-cols-[64px_1fr] gap-4 border-t border-slate-100 px-6 py-3.5 transition-colors hover:bg-slate-50/70">
         <div>
-          <div className={`font-mono text-sm font-semibold ${c.risk ? "text-rose-600" : "text-slate-900"}`}>{c.date.slice(5)}</div>
-          <div className="text-[11px] text-slate-400">{c.date.slice(0, 4)} · ready</div>
+          <div className={`rounded-lg px-2 py-1.5 text-center ${c.risk ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-900"}`}>
+            <div className="text-[10px] font-medium uppercase tracking-[0.12em] opacity-70">Dec</div>
+            <div className="font-display text-lg font-semibold leading-none">{c.date.slice(8)}</div>
+          </div>
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2"><span className="font-medium text-slate-900">{c.supplier}</span>{c.risk && <Pill tone="risk">At risk</Pill>}</div>
@@ -157,7 +175,7 @@ export default function Overview({ onGo }) {
     <div className="space-y-6">
       <Reveal><Kpis /></Reveal>
       <Reveal delay={0.05}><Pipeline onGo={onGo} /></Reveal>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
         <Reveal><Attention onGo={onGo} /></Reveal>
         <Reveal delay={0.08}><CargoDates onGo={onGo} /></Reveal>
       </div>

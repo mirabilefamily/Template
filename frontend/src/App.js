@@ -10,7 +10,7 @@ import Overview from "./screens/Overview";
 import Recommendations from "./screens/Recommendations";
 import Groups from "./screens/Groups";
 import BidAward from "./screens/BidAward";
-import Automation from "./screens/Automation";
+import Automation from "./screens/Settings";
 
 const SCREENS = { overview: Overview, recommendations: Recommendations, groups: Groups, bids: BidAward, automation: Automation };
 

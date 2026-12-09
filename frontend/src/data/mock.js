@@ -119,3 +119,27 @@ export const ACTIVITY = [
 ];
 
 export const FORWARDERS = ["Kestrel Freight", "Meridian Global", "Harbor Line Logistics", "Northbound Cargo", "SkyBridge Air"];
+
+export const EQUIPMENT = [
+  { box: "20'", target: 28, on: true },
+  { box: "40'", target: 58, on: true },
+  { box: "40' HC", target: 68, on: true },
+  { box: "LCL", target: 15, on: true },
+  { box: "Air", target: 2, on: false },
+];
+
+export const FORWARDER_PANEL = [
+  { name: "Kestrel Freight", email: "quotes@kestrelfreight.example", lanes: "Vietnam, China → US West", modes: "Ocean, LCL", ontime: 96, on: true },
+  { name: "Meridian Global", email: "rates@meridianglobal.example", lanes: "All Asia → US", modes: "Ocean, Air", ontime: 93, on: true },
+  { name: "Harbor Line Logistics", email: "desk@harborline.example", lanes: "China → US West", modes: "Ocean", ontime: 81, on: true },
+  { name: "Northbound Cargo", email: "bids@northbound.example", lanes: "Indonesia, China → US", modes: "Ocean, Air", ontime: 88, on: true },
+  { name: "SkyBridge Air", email: "ops@skybridgeair.example", lanes: "China → LAX", modes: "Air", ontime: 97, on: false },
+];
+
+export const SUPPLIER_CONTACTS = [
+  { name: "ASI Global Limited (Vietnam)", email: "shipping@asiglobal-vn.example", port: "Hai Phong", lead: 35 },
+  { name: "ASI Global Limited (China)", email: "shipping@asiglobal-cn.example", port: "Ningbo", lead: 35 },
+  { name: "U-Jump (Indonesia)", email: "export@ujump-id.example", port: "Jakarta", lead: 38 },
+  { name: "U-Jump (China)", email: "", port: "Shenzhen", lead: 35 },
+  { name: "Baoding Huayihats", email: "sales@huayihats.example", port: "Tianjin", lead: 32 },
+];

@@ -50,3 +50,10 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 - Bid & award: four quote cards replaced by one side-by-side comparison table (best transit / free time highlighted, awarded column tinted).
 - Overview pipeline: 5 across from lg, 2 across below (last card full width). Header actions inline from lg. Automation side panels sit side by side at mid widths.
 - Screenshot-checked at 1920 and ~1100px: Overview, Groups, Bid & award, Automation. Bid table also at 390px (scrolls sideways). Final Groups column-width tweak not re-shot.
+
+## Refinement v3.3 (Dec 2026): Overview + Settings
+- Overview: pipeline stages linked with chevrons; status chips show count and share; Needs attention gets four count tiles (At risk POs, To award, Lists overdue, Expiring soon) above the expandable list and is wider than the cargo-ready list, which now uses date badges.
+- Settings (tab renamed from "Automation"): left section nav with five sections: Automation rules + recent activity, Grouping rules (window, min fill, default CBM per unit) + Equipment and targets table, Forwarder panel table, Supplier contacts table (one missing email flagged), Inbox and Fulfil toggles. Files: screens/Settings.jsx, components/planner/settings/*.
+- All settings values are sample data (forwarder/supplier emails are placeholders on .example domains).
+- User shared their real group detail page (workflow steps, freight quotes, cargo, PO table) as FYI; a refined group detail page is offered but NOT built yet. Row click in Groups still just advances the stage.
+- Screenshot-checked at 1400px: Overview and all five Settings sections. Mobile not viewed; final label/CBM-field tweak not re-shot.
