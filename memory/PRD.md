@@ -63,3 +63,9 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 - Settings nav regrouped to match user's real app: Planning (Locations, Grouping rules, Suppliers) and Inbound workflow (Forwarders, Quote inbox, Automation). New Locations section (selectable warehouse table, coral check + left bar, live "N locations selected · N destinations"). Two warehouses (I3PL - Wholesale, HQ - 583 figures) are invented sample rows.
 - NOT built from user's real settings list: Field mapping, Email templates, Quote scoring, Fulfil shipment. Group detail page also still not built.
 - Screenshot-checked at 1400px: Overview lower half, Settings > Locations (toggle verified). Mobile not viewed.
+
+## Refinement v3.5 (Dec 2026): Overview rebuilt (compact, action first, more visual)
+- Layout now three rows that fit about one desktop screen: (1) dark "Today · 3 things need you" panel with coral glow and one-click Review / Award / Remind, next to four KPI tiles (Eligible POs, In recommendations, Average fill, Est. saving); (2) slim connected 5-stage pipeline with status bar and chips; (3) weekly cargo-ready volume chart next to the next four cargo-ready dates.
+- Removed from Overview: big KPI strip, accordion attention list, count tiles, Container fill panel (its two headline numbers moved into the KPI tiles), 42% ring, "At risk" KPI (now the first action).
+- Fixed sideways overflow on phones (page width verified 390px).
+- Screenshot-checked at 1400, 1024 and 390px; Award button navigation verified. Last mobile text-wrap tweak on the action rows not re-shot.

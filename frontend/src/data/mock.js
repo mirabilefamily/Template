@@ -168,3 +168,10 @@ export const LOCATIONS = [
   { name: "I3PL - Wholesale", code: "I3PL-WHOLESALE", city: "San Diego, US", shipTo: I3PL, pos: 14, units: 5210, on: true },
   { name: "HQ - 583", code: "HQ-583", city: "San Francisco, US", shipTo: HQ, pos: 4, units: 553, on: true },
 ];
+
+export const KPIS_COMPACT = [
+  { id: "eligible", label: "Eligible POs", value: 637, sub: "across 7 warehouses" },
+  { id: "recs", label: "In recommendations", value: 626, sub: "98% coverage" },
+  { id: "fill", label: "Average fill", value: 70, suffix: "%", sub: "on 4 ocean loads" },
+  { id: "saving", label: "Est. saving", value: 10410, prefix: "$", sub: "vs shipping LCL", tone: "good" },
+];
