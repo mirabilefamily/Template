@@ -61,15 +61,15 @@ function App() {
     <div className="ip-root min-h-screen" data-testid="development-app">
       <div className="mx-auto max-w-[1560px] px-4 pb-20 pt-6 sm:px-7">
         {(page.name === "home" || page.name === "linesheet") && (
-          <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end lg:justify-between">
+          <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <h1 data-testid="page-title" className="text-[28px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[32px]">{page.name === "home" ? "Development" : "Line Sheet"}</h1>
-              <p className="mt-1 max-w-2xl text-sm font-light text-slate-600">{page.name === "home" ? "Every style and colorway in development, with its project, factory and stage." : "Approved items from Development, with the department details other systems need. Development columns are read-only here."}</p>
+              <p className="mt-1 text-sm font-light text-slate-600">{page.name === "home" ? "Every style and colorway in development, with its project, factory and stage." : "Approved items from Development, with the details other departments need. Development columns are read-only."}</p>
             </div>
-            <Stepper testId="season-stepper" lead={<SeasonLead />} steps={[
+            <div className="max-w-full lg:shrink-0"><Stepper testId="season-stepper" lead={<SeasonLead />} steps={[
               { label: "Development", sub: `${STYLES.length} styles`, on: page.name === "home", onClick: () => { setPage({ name: "home" }); top(); }, testId: "season-step-development" },
               { label: "Line Sheet", sub: `${approved} items`, on: page.name === "linesheet", onClick: toLineSheet, testId: "season-step-linesheet" },
-            ]} />
+            ]} /></div>
           </header>
         )}
         {page.name === "home" && (
