@@ -177,7 +177,7 @@ export default function LineSheet({ cws, onOpen }) {
         </div>
         {rows.length === 0 && <div data-testid="linesheet-empty" className={`border-t border-slate-100 px-5 py-12 text-center ${META}`}>No items match. Try clearing a filter.</div>}
       </Panel>
-      <p className="text-xs font-light text-slate-500">Colorways appear here as soon as they are approved in Development. Open a row to see its style.</p>
+      <p className="text-xs font-light text-slate-500">Colorways appear here as soon as they are approved in Development. Open a row for its summary.</p>
     </div>
   );
 }

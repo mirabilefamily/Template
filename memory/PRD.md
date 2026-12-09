@@ -33,6 +33,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - Line Sheet filters and columns: Filters popover (Collection, Delivery window, Channel, Country of origin, Shape, Missing details only) with removable chips and count badge; Columns popover to hide/show any column, groups disappear when all their columns are hidden. Header stepper now stays in the same place on Development and Line Sheet. Self-checked by screenshot and clicks.
 
+- Line sheet item summary (screens/dev/LineItem.jsx): a Line Sheet row now opens a read-only summary page (not the Development side panel): back to Line Sheet, prev/next item, other colorways on the sheet, photo, "Ready to sell" checklist, Merchandising (with margin), Sales, Operations, read-only Development details. No tech pack or Development links. Line Sheet search/filters/hidden columns are kept when coming back. Self-checked by screenshot and clicks.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

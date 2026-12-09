@@ -12,6 +12,7 @@ import StyleDrawer from "./screens/dev/StyleDrawer";
 import ProductPage from "./screens/dev/ProductPage";
 import TechPack from "./screens/dev/TechPack";
 import LineSheet from "./screens/dev/LineSheet";
+import LineItem from "./screens/dev/LineItem";
 import Libraries from "./screens/dev/Libraries";
 import Projects from "./screens/dev/Projects";
 import Inbox from "./screens/dev/Inbox";
@@ -86,7 +87,12 @@ function App() {
             </motion.main>
           </>
         )}
-        {page.name === "linesheet" && <motion.main initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} className="pt-4" data-testid="screen-linesheet"><LineSheet cws={cws} onOpen={(c) => setDrawer(c.id)} /></motion.main>}
+        {["linesheet", "lineitem"].includes(page.name) && (
+          <motion.main initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} className={page.name === "linesheet" ? "pt-4" : "hidden"} data-testid="screen-linesheet">
+            <LineSheet cws={cws} onOpen={(c) => { setPage({ name: "lineitem", cwId: c.id }); top(); }} />
+          </motion.main>
+        )}
+        {page.name === "lineitem" && <motion.div key={page.cwId} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease }}><LineItem cwId={page.cwId} cws={cws} onBack={toLineSheet} onPick={(id) => setPage({ name: "lineitem", cwId: id })} /></motion.div>}
         {page.name === "product" && <motion.div key={`p-${page.styleId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}><ProductPage styleId={page.styleId} cwId={page.cwId} cws={cws} nav={nav} onMove={move} /></motion.div>}
         {page.name === "techpack" && <motion.div key={`t-${page.styleId}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}><TechPack styleId={page.styleId} cwId={page.cwId} cws={cws} nav={nav} /></motion.div>}
       </div>
