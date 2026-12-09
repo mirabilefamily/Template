@@ -8,11 +8,11 @@ const Kpis = () => (
   <Panel className="grid grid-cols-2 divide-slate-100 lg:grid-cols-4 lg:divide-x" data-testid="kpi-strip">
     {KPIS.map((k, i) => (
       <div key={k.id} className={`p-5 sm:p-6 ${i < 2 ? "border-b border-slate-100 lg:border-b-0" : ""} ${i % 2 === 0 ? "border-r border-slate-100 lg:border-r-0" : ""}`} data-testid={`kpi-${k.id}`}>
-        <Eyebrow>{k.label}</Eyebrow>
+        <Eyebrow className="truncate">{k.label}</Eyebrow>
         <div className={`mt-3 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-[44px] ${k.tone === "risk" ? "text-rose-600" : "text-slate-950"}`}>
           <CountUp value={k.value} />
         </div>
-        <div className="mt-1 text-xs text-slate-500">{k.sub}</div>
+        <div className="mt-1.5 text-[13px] font-light leading-snug text-slate-500">{k.sub}</div>
       </div>
     ))}
   </Panel>
@@ -24,18 +24,18 @@ const Stage = ({ s, i, onGo }) => (
     onClick={() => onGo(s.tab)}
     whileHover={{ y: -3 }}
     transition={{ duration: 0.25, ease }}
-    className={`group relative flex min-h-[168px] flex-col rounded-2xl border p-5 text-left transition-colors duration-200 ${s.key === "delivered" ? "border-emerald-200 bg-gradient-to-b from-emerald-50/80 to-white" : "border-slate-200 bg-white hover:border-slate-300"}`}
+    className={`group relative flex min-h-[164px] min-w-0 flex-col rounded-xl border p-5 text-left transition-colors duration-200 ${s.key === "delivered" ? "border-emerald-200 bg-gradient-to-b from-emerald-50/80 to-white" : "border-slate-200 bg-white hover:border-slate-300"}`}
   >
     <div className="flex items-center gap-2">
-      <span className={`flex h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] font-semibold ${s.key === "delivered" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}>{s.n}</span>
-      <Eyebrow className="!text-slate-600">{s.label}</Eyebrow>
-      <ArrowUpRight size={14} className="ml-auto text-slate-300 transition-colors group-hover:text-slate-900" />
+      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-semibold ${s.key === "delivered" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600"}`}>{s.n}</span>
+      <Eyebrow className="min-w-0 truncate !text-slate-600">{s.label}</Eyebrow>
+      <ArrowUpRight size={14} className="ml-auto shrink-0 text-slate-300 transition-colors group-hover:text-slate-900" />
     </div>
-    <div className="mt-4 flex items-baseline gap-1.5">
+    <div className="mt-4 flex items-baseline gap-1.5 whitespace-nowrap">
       <span className="font-display text-4xl font-semibold tracking-tight text-slate-950">{s.count}</span>
       <span className="text-sm text-slate-500">{s.unit}</span>
     </div>
-    <div className="mt-1 text-xs text-slate-500">{s.note}</div>
+    <div className="mb-4 mt-1 text-[13px] font-light leading-snug text-slate-500">{s.note}</div>
     <div className="mt-auto h-1.5 overflow-hidden rounded-full bg-slate-100">
       <motion.div className={`h-full rounded-full ${s.key === "delivered" ? "ip-bar" : "ip-bar"}`} initial={{ width: 0 }} whileInView={{ width: `${s.pct}%` }} viewport={{ once: true }} transition={{ duration: 1, delay: 0.2 + i * 0.08, ease }} />
     </div>
@@ -83,7 +83,7 @@ const Pipeline = ({ onGo }) => (
         <div><div className="font-display text-base font-semibold">42%</div><div className="text-xs text-slate-500">266 of 637 POs grouped</div></div>
       </div>
     </div>
-    <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:px-7 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:px-7 md:grid-cols-3 xl:grid-cols-5">
       {PIPELINE.map((s, i) => <Stage key={s.key} s={s} i={i} onGo={onGo} />)}
     </div>
     <StatusBar onGo={onGo} />

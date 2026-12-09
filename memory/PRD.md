@@ -39,3 +39,8 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 - Added Shell.jsx: static replica of the Goorin OS dark sidebar and top bar (desktop only, non-clickable) so the planner is shown in context. The "GOORIN OS" wordmark is text, not the real logo file.
 - Page header is now "Inbound Planner" title + one-line description + actions. Serif "Kayden" branding removed.
 - Screenshot-checked: all five tabs on desktop, Overview at 390px mobile. Still a static clickable mockup, no backend.
+
+## Refinement v3.1 (Dec 2026)
+- Removed the Goorin OS sidebar/top bar replica (Shell.jsx deleted): user only needs the inner page.
+- Fixed cramped Overview at mid widths: pipeline cards now 1/2/3/5 columns (5 only at xl), labels truncate instead of clipping, number badges no longer squash, header actions drop under the title below xl.
+- Screenshot-checked Overview at 1920, 1100 and 760px. Other tabs not re-checked at mid widths.

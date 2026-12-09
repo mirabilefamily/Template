@@ -11,7 +11,7 @@ const SyncButton = () => {
   };
   return (
     <div className="flex items-center gap-3">
-      <span data-testid="sync-status" className="hidden items-center gap-2 text-[13px] text-slate-500 xl:inline-flex">
+      <span data-testid="sync-status" className="hidden items-center gap-2 text-[13px] text-slate-500 sm:inline-flex">
         <span className="relative flex h-2 w-2">
           {state === "stale" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />}
           <span className={`relative inline-flex h-2 w-2 rounded-full ${state === "fresh" ? "bg-emerald-500" : "bg-amber-500"}`} />
@@ -27,7 +27,7 @@ const SyncButton = () => {
 };
 
 export const Header = () => (
-  <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 md:flex-row md:items-center md:justify-between">
+  <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 xl:flex-row xl:items-center xl:justify-between">
     <div>
       <div className="flex items-center gap-3">
         <h1 data-testid="page-title" className="text-[28px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[32px]">Inbound Planner</h1>
