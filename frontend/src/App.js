@@ -1,55 +1,44 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Lenis from "lenis";
+import { Toaster } from "sonner";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import { Header } from "./components/planner/Header";
+import { Tabs } from "./components/planner/Tabs";
+import { Ticker } from "./components/planner/Ticker";
+import { ease } from "./components/planner/ui";
+import Overview from "./screens/Overview";
+import Recommendations from "./screens/Recommendations";
+import Groups from "./screens/Groups";
+import BidAward from "./screens/BidAward";
+import Automation from "./screens/Automation";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
-
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    // The marker attribute below lets the platform probe detect the stock splash — remove it with this page
-    <div data-emergent-splash>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+const SCREENS = { overview: Overview, recommendations: Recommendations, groups: Groups, bids: BidAward, automation: Automation };
 
 function App() {
+  const [tab, setTab] = useState("overview");
+  useEffect(() => {
+    const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    let id;
+    const raf = (t) => { lenis.raf(t); id = requestAnimationFrame(raf); };
+    id = requestAnimationFrame(raf);
+    return () => { cancelAnimationFrame(id); lenis.destroy(); };
+  }, []);
+  const go = (t) => { setTab(t); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const Screen = SCREENS[tab];
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <div className="ip-root min-h-screen" data-testid="inbound-planner">
+      <div className="mx-auto max-w-[1440px] px-4 pb-20 pt-8 sm:px-8 lg:px-12 lg:pt-12">
+        <Header />
+        <div className="mt-8"><Ticker /></div>
+        <div className="sticky top-0 z-30 -mx-4 bg-[#F7F7F5]/80 px-4 py-4 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
+          <Tabs active={tab} onChange={go} />
+        </div>
+        <motion.main key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease }} className="mt-2" data-testid={`screen-${tab}`}>
+          <Screen onGo={go} />
+        </motion.main>
+      </div>
+      <Toaster position="bottom-right" toastOptions={{ className: "ip-toast" }} />
     </div>
   );
 }

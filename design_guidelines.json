@@ -1,0 +1,416 @@
+{
+  "project_name": "Inbound Planner (Goorin OS Inner Shell Redesign)",
+  "app_type": "dashboard",
+  "theme": "light",
+  "design_archetype": "ARCHETYPE 4: SWISS & HIGH-CONTRAST + ARCHETYPE 1: ORGANIC & EARTHY ACCENTS (Light & Airy Premium Enterprise Logistics)",
+  "primary_aesthetic": "Light and airy, precision Swiss editorial layout, tactile warm-neutral surfaces, micro-borders, dense high-legibility typography, interactive consolidation workbench",
+  "persona_summary": "E1 Creative Designer creating a top 1% enterprise freight planning cockpit. Fuses precision architectural drafting aesthetics, high-density Swiss tabular layouts, and subtle warm ceramic tones to replace clunky legacy ERP interfaces with an ultra-clean, modern, and organized workbench.",
+  "colors": {
+    "background": "#FBFBFD",
+    "surface": "#FFFFFF",
+    "surface_subtle": "#F6F7F9",
+    "surface_elevated": "#FFFFFF",
+    "border_subtle": "#E5E7EB",
+    "border_strong": "#D1D5DB",
+    "text_primary": "#111827",
+    "text_secondary": "#4B5563",
+    "text_muted": "#9CA3AF",
+    "primary_brand": "#0F172A",
+    "primary_brand_hover": "#1E293B",
+    "accent_blue": "#2563EB",
+    "accent_blue_subtle": "#EFF6FF",
+    "accent_emerald": "#059669",
+    "accent_emerald_subtle": "#ECFDF5",
+    "accent_amber": "#D97706",
+    "accent_amber_subtle": "#FFFBEB",
+    "accent_rose": "#E11D48",
+    "accent_rose_subtle": "#FFF1F2",
+    "container_fill_gradient": {
+      "optimal": "from-emerald-500 to-teal-600",
+      "warning": "from-amber-500 to-orange-500",
+      "danger": "from-rose-500 to-red-600"
+    }
+  },
+  "typography": {
+    "font_family_heading": "Outfit, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    "font_family_body": "Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    "font_family_mono": "JetBrains Mono, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+    "hierarchy": {
+      "h1_page_title": "text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900",
+      "h2_section_title": "text-lg sm:text-xl font-semibold tracking-tight text-gray-900",
+      "h3_card_title": "text-sm sm:text-base font-semibold tracking-tight text-gray-900",
+      "metric_large": "text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 font-mono",
+      "metric_label": "text-xs font-medium uppercase tracking-wider text-gray-500",
+      "body_regular": "text-sm text-gray-600 leading-relaxed",
+      "body_muted": "text-xs text-gray-500",
+      "badge": "text-xs font-medium px-2 py-0.5 rounded-md inline-flex items-center gap-1.5"
+    }
+  },
+  "layout_architecture": {
+    "viewport_mode": "Internal Content Area (Inside Goorin OS ERP frame)",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6",
+    "header_strategy": {
+      "title": "Inbound Planner",
+      "subtitle": "Consolidate purchase orders, optimize 40' container fill, manage freight bidding and automated routing",
+      "stale_banner": "Subtle inline badge: 'Stale · Updated 31d ago from Fulfil' with animated 'Refresh from Fulfil' interactive button",
+      "quick_actions": ["Refresh from Fulfil", "Run Optimizer", "Export Manifest"]
+    },
+    "navigation_tabs": [
+      { "id": "overview", "label": "Overview", "badge": null },
+      { "id": "recommendations", "label": "Consolidation Recommendations", "badge": "14 to accept" },
+      { "id": "groups", "label": "Freight Groups (Kanban)", "badge": "6 active" },
+      { "id": "bid_award", "label": "Bid & Award (Quotes)", "badge": "3 pending" },
+      { "id": "settings", "label": "Automation Rules & Settings", "badge": null }
+    ]
+  },
+  "screen_specifications": {
+    "screen_1_overview": {
+      "kpi_strip": [
+        {
+          "id": "eligible_pos",
+          "label": "Eligible POs",
+          "value": "637",
+          "subtext": "+42 queued this week",
+          "trend": "up",
+          "icon": "Package",
+          "color": "blue"
+        },
+        {
+          "id": "in_recommendations",
+          "label": "In Recommendations",
+          "value": "626",
+          "subtext": "98.2% consolidation coverage",
+          "trend": "up",
+          "icon": "Layers",
+          "color": "emerald"
+        },
+        {
+          "id": "in_groups",
+          "label": "In Active Groups",
+          "value": "6",
+          "subtext": "4 FCL · 2 Air Express",
+          "trend": "neutral",
+          "icon": "Truck",
+          "color": "indigo"
+        },
+        {
+          "id": "at_risk",
+          "label": "At Risk POs",
+          "value": "23",
+          "subtext": "Cargo-ready exceeds target SLA",
+          "trend": "danger",
+          "icon": "AlertTriangle",
+          "color": "rose"
+        }
+      ],
+      "pipeline_stepper": {
+        "title": "Inbound Freight Pipeline",
+        "stages": [
+          { "stage": "Recommendations", "count": 14, "action_needed": "14 to accept", "percent": 35, "status": "active" },
+          { "stage": "Packing List Verification", "count": 8, "action_needed": "2 pending supplier docs", "percent": 55, "status": "pending" },
+          { "stage": "Freight Quotes / Bidding", "count": 3, "action_needed": "3 bids open", "percent": 20, "status": "bidding" },
+          { "stage": "In Transit / Shipping", "count": 11, "action_needed": "On-time: 91%", "percent": 80, "status": "transit" },
+          { "stage": "Delivered / Customs", "count": 42, "action_needed": "Past 30 days", "percent": 100, "status": "delivered" }
+        ]
+      },
+      "active_groups_bar": {
+        "title": "Active Load Distribution by Container Fill & Urgency",
+        "description": "Live breakdown of FCL 40' high-cube efficiency and mode allocation"
+      },
+      "split_views": {
+        "left_column": {
+          "title": "Needs Attention (23 POs at risk)",
+          "description": "POs failing cargo-ready deadline or exceeding port dwell tolerance",
+          "features": ["Supplier badge", "Target Arrive Date vs Projected Ready", "Root cause tags (Fabrics delay, Capacity backlog, Customs hold)", "One-click 'Expedite Air' or 'Push ETA'"]
+        },
+        "right_column": {
+          "title": "Next Cargo-Ready Milestones",
+          "description": "Chronological milestone schedule sorted by supplier readiness",
+          "columns": ["Supplier / Facility", "POs & Units", "Origin → Destination", "Ready Date", "Risk Level"]
+        }
+      }
+    },
+    "screen_2_recommendations": {
+      "title": "Consolidation Recommendations",
+      "toolbar": {
+        "search_placeholder": "Search by PO, Supplier, Destination, Port...",
+        "filters": ["Supplier (All, Ningbo Textiles, Yantian Hats, Portugal Felt, etc.)", "Destination (Oakland DC, Savannah Hub, Rotterdam)", "Status (All, At Risk, Optimal Fill >90%)", "Sort by Fill % / Arrive Date"],
+        "batch_actions": ["Accept Selected (3)", "Reject Selected", "Export Consolidation Plan"]
+      },
+      "recommendation_cards": [
+        {
+          "id": "REC-2026-081",
+          "supplier": "Ningbo Crown Headwear Co., Ltd.",
+          "origin": "Ningbo (CNNGB)",
+          "destination": "Oakland DC (USOAK)",
+          "cargo_ready_date": "Apr 18, 2026",
+          "arrive_by_date": "May 22, 2026",
+          "stats": {
+            "pos_count": 8,
+            "units_count": 14200,
+            "skus_count": 48,
+            "total_cbm": 63.8,
+            "weight_kg": 18450
+          },
+          "container_fill": {
+            "container_type": "40' High Cube (68.0 CBM max)",
+            "fill_percentage": 94,
+            "room_cbm_left": 4.2,
+            "status": "Optimal Full Load"
+          },
+          "driver_reason": "High SKU synergy; 8 purchase orders consolidated saves $4,280 in LCL handling and terminal dwell.",
+          "warning": null,
+          "po_items": [
+            { "po": "PO-99412", "sku_count": 6, "units": 2400, "cbm": 11.2, "status": "Ready Apr 16" },
+            { "po": "PO-99418", "sku_count": 12, "units": 4100, "cbm": 18.4, "status": "Ready Apr 17" },
+            { "po": "PO-99425", "sku_count": 8, "units": 2900, "cbm": 13.1, "status": "Ready Apr 18" },
+            { "po": "PO-99430", "sku_count": 22, "units": 4800, "cbm": 21.1, "status": "Ready Apr 18" }
+          ]
+        },
+        {
+          "id": "REC-2026-082",
+          "supplier": "Yantian Heritage Felt Works",
+          "origin": "Yantian (CNYTN)",
+          "destination": "Savannah DC (USSAV)",
+          "cargo_ready_date": "Apr 12, 2026",
+          "arrive_by_date": "May 14, 2026",
+          "stats": {
+            "pos_count": 5,
+            "units_count": 8600,
+            "skus_count": 31,
+            "total_cbm": 41.5,
+            "weight_kg": 11200
+          },
+          "container_fill": {
+            "container_type": "40' Standard (58.0 CBM max)",
+            "fill_percentage": 71,
+            "room_cbm_left": 16.5,
+            "status": "Partial Load (Room Available)"
+          },
+          "driver_reason": "Earliest PO ready date passed by 2 days; recommended to merge with PO-99480 or dispatch as 20' FCL.",
+          "warning": "Ship date passed on 2 POs — requires expedite or consolidation waiver",
+          "po_items": [
+            { "po": "PO-99380", "sku_count": 9, "units": 2100, "cbm": 10.4, "status": "Ready Apr 10 (Passed)" },
+            { "po": "PO-99392", "sku_count": 14, "units": 3800, "cbm": 18.2, "status": "Ready Apr 12" },
+            { "po": "PO-99401", "sku_count": 8, "units": 2700, "cbm": 12.9, "status": "Ready Apr 14" }
+          ]
+        },
+        {
+          "id": "REC-2026-083",
+          "supplier": "Porto Premium Accessories Lda",
+          "origin": "Leixões (PTLEI)",
+          "destination": "Oakland DC (USOAK)",
+          "cargo_ready_date": "Apr 24, 2026",
+          "arrive_by_date": "Jun 02, 2026",
+          "stats": {
+            "pos_count": 4,
+            "units_count": 5200,
+            "skus_count": 18,
+            "total_cbm": 31.8,
+            "weight_kg": 7600
+          },
+          "container_fill": {
+            "container_type": "20' Standard (33.0 CBM max)",
+            "fill_percentage": 96,
+            "room_cbm_left": 1.2,
+            "status": "Optimal 20' FCL"
+          },
+          "driver_reason": "High-value seasonal fedora release; tight arrive-by window matches direct Mediterranean express vessel.",
+          "warning": null,
+          "po_items": [
+            { "po": "PO-99501", "sku_count": 4, "units": 1200, "cbm": 7.4, "status": "Ready Apr 22" },
+            { "po": "PO-99505", "sku_count": 8, "units": 2400, "cbm": 14.8, "status": "Ready Apr 24" },
+            { "po": "PO-99510", "sku_count": 6, "units": 1600, "cbm": 9.6, "status": "Ready Apr 24" }
+          ]
+        }
+      ]
+    },
+    "screen_3_groups_kanban": {
+      "title": "Freight Consolidation Groups",
+      "description": "Drag or manage consolidated load groups as they advance from Approved Recommendations to Port Gate-In",
+      "columns": [
+        { "id": "grouped", "label": "Grouped & Approved", "count": 2 },
+        { "id": "packing_list", "label": "Packing List Review", "count": 2 },
+        { "id": "rfq_bidding", "label": "Bidding / RFQ", "count": 1 },
+        { "id": "booked_awarded", "label": "Awarded / Booked", "count": 1 }
+      ]
+    },
+    "screen_4_bid_award": {
+      "title": "Freight Bid & Award Bench",
+      "subtitle": "Compare side-by-side forwarder quotes for Group GRP-2026-042 (Ningbo → Oakland 40' HC)",
+      "load_summary": {
+        "group_id": "GRP-2026-042",
+        "container": "1x 40' High Cube",
+        "route": "Ningbo (CNNGB) → Oakland (USOAK)",
+        "cargo_ready": "Apr 20, 2026",
+        "target_eta": "May 18, 2026",
+        "weight_cbm": "18,450 kg · 64.2 CBM",
+        "po_count": "8 POs · 14,200 Units"
+      },
+      "quotes": [
+        {
+          "id": "Q-FLEX-01",
+          "forwarder": "Flexport Logistics",
+          "forwarder_tier": "Preferred Partner",
+          "carrier": "Ocean Network Express (ONE)",
+          "service_type": "Direct Transpacific Express",
+          "transit_days": 18,
+          "estimated_departure": "Apr 24, 2026",
+          "estimated_arrival": "May 12, 2026",
+          "total_cost": 4180,
+          "cost_breakdown": {
+            "ocean_freight": 3250,
+            "origin_thc": 380,
+            "destination_dthc": 410,
+            "security_customs": 140
+          },
+          "co2_emissions": "1.82 MT CO2e",
+          "on_time_score": "98.4%",
+          "free_time_days": "14 Days Demurrage / Detention",
+          "badge": "Recommended: Fastest ETA",
+          "is_awarded": false
+        },
+        {
+          "id": "Q-KUEHNE-02",
+          "forwarder": "Kuehne+Nagel",
+          "forwarder_tier": "Contract Tier 1",
+          "carrier": "Maersk Line",
+          "service_type": "TP-Standard Economy",
+          "transit_days": 22,
+          "estimated_departure": "Apr 22, 2026",
+          "estimated_arrival": "May 14, 2026",
+          "total_cost": 3650,
+          "cost_breakdown": {
+            "ocean_freight": 2820,
+            "origin_thc": 350,
+            "destination_dthc": 360,
+            "security_customs": 120
+          },
+          "co2_emissions": "1.95 MT CO2e",
+          "on_time_score": "95.1%",
+          "free_time_days": "10 Days Demurrage / Detention",
+          "badge": "Best Value (Save $530)",
+          "is_awarded": true
+        },
+        {
+          "id": "Q-EXPEDITORS-03",
+          "forwarder": "Expeditors International",
+          "forwarder_tier": "Strategic Partner",
+          "carrier": "COSCO Shipping",
+          "service_type": "Golden Gate Loop",
+          "transit_days": 21,
+          "estimated_departure": "Apr 23, 2026",
+          "estimated_arrival": "May 14, 2026",
+          "total_cost": 3890,
+          "cost_breakdown": {
+            "ocean_freight": 2990,
+            "origin_thc": 390,
+            "destination_dthc": 380,
+            "security_customs": 130
+          },
+          "co2_emissions": "2.10 MT CO2e",
+          "on_time_score": "92.8%",
+          "free_time_days": "12 Days Demurrage / Detention",
+          "badge": null,
+          "is_awarded": false
+        }
+      ]
+    },
+    "screen_5_automation_settings": {
+      "title": "Inbound Automation & Routing Rules",
+      "subtitle": "Define rules to automatically group POs, trigger RFQs, and auto-award bids within contract bands",
+      "rules": [
+        {
+          "id": "RULE-01",
+          "name": "Auto-Consolidate FCL 40' HC at Ningbo Hub",
+          "trigger": "When POs from Ningbo Crown reach >60.0 CBM within ±5 days ready window",
+          "action": "Generate Group & submit RFQ to Flexport, Kuehne+Nagel, Expeditors",
+          "status": "Active",
+          "last_triggered": "2 days ago"
+        },
+        {
+          "id": "RULE-02",
+          "name": "Auto-Award Lowest Bid within SLA (<22 Days)",
+          "trigger": "When RFQ receives 3+ forwarder quotes with ETA prior to Target Arrive-By",
+          "action": "Award forwarder with lowest landed cost if under $4,500 ceiling",
+          "status": "Active",
+          "last_triggered": "Yesterday"
+        },
+        {
+          "id": "RULE-03",
+          "name": "Expedite Air Freight for High-Risk Collections",
+          "trigger": "If PO SKU classification is 'Core Season Launch' and delay > 7 days",
+          "action": "Flag for Air Express conversion and ping Inventory Lead",
+          "status": "Active",
+          "last_triggered": "Apr 14"
+        }
+      ]
+    }
+  },
+  "interactive_mockup_behaviors": {
+    "tab_switching": "Instant animated tab changes via Framer Motion with tab underline indicator",
+    "filter_bar": "Live text search and toggle between 'All Recommendations' and 'At Risk' (updates card count and view)",
+    "recommendation_actions": {
+      "review_pos_modal": "Opens drawer/dialog showing full itemized SKU table with units, cartons, CBM, and weight",
+      "accept_recommendation": "Toast notification: 'Recommendation REC-081 accepted into Group GRP-042! Moved to Freight Groups tab.'",
+      "reject_recommendation": "Toast notification: 'Recommendation rejected. POs returned to open pool.'"
+    },
+    "bid_award_actions": {
+      "award_button": "Clicking 'Award Load' updates awarded state, plays subtle success micro-animation, and triggers Sonner toast: 'Load awarded to Kuehne+Nagel for $3,650! Booking confirmation sent.'",
+      "bid_comparison_modal": "Detailed cost breakdown table view showing THC, bunker surcharges, and customs fees."
+    },
+    "refresh_data_action": {
+      "refresh_button": "Simulates 1.2s spinning sync with Fulfil ERP; changes stale badge from 'Stale · 31d ago' to 'Synced just now · 637 POs active'"
+    },
+    "rule_toggle": "Instant optimistic switch toggling automation rules on/off with feedback"
+  },
+  "image_urls": [
+    {
+      "category": "logistics_port_aerial",
+      "url": "https://images.unsplash.com/photo-1494412519320-aa613dfb7738?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHw0fHxjYXJnbyUyMHNoaXAlMjBjb250YWluZXIlMjBsb2dpc3RpY3MlMjBwb3J0fGVufDB8fHx8MTc5Njc5MjA3M3ww&ixlib=rb-4.1.0&q=85",
+      "description": "Aerial view of shipping container terminal yard at deepwater port, used as ambient subtle banner / illustration"
+    },
+    {
+      "category": "container_stack_editorial",
+      "url": "https://images.unsplash.com/photo-1606964212858-c215029db704?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzR8MHwxfHNlYXJjaHwzfHxjYXJnbyUyMHNoaXAlMjBjb250YWluZXIlMjBsb2dpc3RpY3MlMjBwb3J0fGVufDB8fHx8MTc5Njc5MjA3M3ww&ixlib=rb-4.1.0&q=85",
+      "description": "Clean architectural red and blue intermodal shipping containers stacked in terminal"
+    },
+    {
+      "category": "reach_stacker_terminal",
+      "url": "https://images.unsplash.com/photo-1779419226072-3c21c89a8d9d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwyfHxsb2dpc3RpY3MlMjB3YXJlaG91c2UlMjBjb250YWluZXIlMjB0cmFuc3BvcnR8ZW58MHx8fHwxNzk2NzkyMDc2fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Modern container reach stacker in shipping terminal yard"
+    }
+  ],
+  "visual_enhancers": {
+    "container_fill_gauge": "Custom 2.5D horizontal volumetric container fill bar with visual segment dividers for each 10 CBM, color-coded optimal/warning/danger, displaying exact CBM room left and 40' High Cube silhouette icon",
+    "stale_indicator_badge": "Soft amber pulsing dot with clear timestamp and interactive 'Refresh from Fulfil' sync button",
+    "tactile_borders": "1px solid #E5E7EB with subtle hover border #D1D5DB and micro-lift",
+    "glass_panels": "Clean white card with subtle 1px border, shadow-xs (0 1px 2px 0 rgba(0, 0, 0, 0.05)), no muddy gray transparencies"
+  },
+  "testing_attributes": {
+    "header_refresh_btn": "data-testid=\"inbound-header-refresh-btn\"",
+    "stale_badge": "data-testid=\"inbound-stale-status-badge\"",
+    "tab_overview": "data-testid=\"inbound-nav-tab-overview\"",
+    "tab_recommendations": "data-testid=\"inbound-nav-tab-recommendations\"",
+    "tab_groups": "data-testid=\"inbound-nav-tab-groups\"",
+    "tab_bid_award": "data-testid=\"inbound-nav-tab-bid-award\"",
+    "tab_settings": "data-testid=\"inbound-nav-tab-settings\"",
+    "kpi_card_prefix": "data-testid=\"kpi-metric-",
+    "recommendation_card_prefix": "data-testid=\"rec-card-",
+    "rec_accept_btn_prefix": "data-testid=\"rec-accept-btn-",
+    "rec_reject_btn_prefix": "data-testid=\"rec-reject-btn-",
+    "rec_review_pos_btn_prefix": "data-testid=\"rec-review-pos-btn-",
+    "quote_award_btn_prefix": "data-testid=\"quote-award-btn-",
+    "rule_switch_prefix": "data-testid=\"rule-toggle-switch-"
+  },
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Never wrap or center-align the main App container (do NOT use text-align: center).",
+    "Never use full-screen dark gradients or cheap tech purple/neon gradients. Keep it light, airy, crisp white (#FFFFFF) on tinted warm-slate (#FBFBFD).",
+    "Use JetBrains Mono or monospace font for container capacities (CBM, weights, PO numbers, currency amounts, transit days).",
+    "Ensure all buttons, interactive tabs, cards, and modal triggers have explicit data-testid attributes.",
+    "Do not use transparent backgrounds for dropdowns, popovers, or floating headers. Use bg-white with backdrop-blur-xl and solid border.",
+    "Implement rich interactive states: tab switching, filter searching, accept/reject recommendation with Sonner toasts, and freight quote winner awarding.",
+    "Container fill visualizer is the signature hero feature: show a clear volumetric bar (e.g. 94% full · 3.47 CBM room) with progress indicator and warning when under-filled or delayed.",
+    "All files created must be JavaScript (.js / .jsx), not TypeScript (.tsx)."
+  ]
+}

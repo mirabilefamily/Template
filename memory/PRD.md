@@ -1,0 +1,27 @@
+# Inbound Planner – UI Mockup
+
+## Original problem statement
+need nicer UI mock up for this inbound planning app, it is supposed to help us consolidate manage inbound freight, bid and award, automate, only need inside design, looking for something clean, modern organized and premium
+(User choices: all 5 screens; light and airy; "I just need the skin not a working app, but use best UI/UX"; clickable with sample data.)
+
+## Architecture
+Frontend-only React mockup (no backend use). framer-motion + lenis. Sample data in `src/data/mock.js`. Screens in `src/screens/`, shared parts in `src/components/planner/`.
+
+## User personas
+Inbound/logistics planners and admins at the brand (Goorin OS users).
+
+## Core requirements
+Inner content area only (no ERP sidebar/top bar), clean premium light UI, screens: Overview, Recommendations, Groups, Bid & award, Automation.
+
+## Implemented (2026-12-09)
+- Header with masked title reveal, Fulfil sync state, export/optimizer actions, live activity ticker, sticky animated tabs
+- Overview: count-up KPIs, 5-stage pipeline, status mix bar, expandable Needs attention, cargo-ready dates
+- Recommendations: search/filters/risk toggle/sort, cards with segmented container-fill meter, accept/reject/undo
+- Groups: 6-stage board with move-forward, table view
+- Bid & award: RFQ list, side-by-side quotes, score, on-time check, award/unaward
+- Automation: When/If/Then rules with toggles, grouping sliders, equipment chips, forwarder panel, activity log
+- Responsive down to 390px
+
+## Backlog
+- P1: PO review drawer, packing-list upload screen, rule builder modal
+- P2: Dark mode variant, drag-and-drop on board
