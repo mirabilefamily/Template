@@ -26,7 +26,7 @@ export const StyleHeader = ({ step, style, cw, siblings, total, onBack, onProduc
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <Hat color={cw.hex} shape={style.shape} className="h-16 w-16 shrink-0 rounded-xl" />
             <div className="min-w-0">
-              <h1 className="truncate text-[28px] font-semibold leading-tight tracking-tight text-slate-950" data-testid="style-header-name">{style.name}</h1>
+              <h1 className="text-2xl font-semibold leading-tight sm:truncate sm:text-[28px] tracking-tight text-slate-950" data-testid="style-header-name">{style.name}</h1>
               <div className={`mt-0.5 ${META}`}><span className="font-mono font-medium text-slate-700">{style.id}</span> · {sub}</div>
             </div>
           </div>
