@@ -69,3 +69,7 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 - Removed from Overview: big KPI strip, accordion attention list, count tiles, Container fill panel (its two headline numbers moved into the KPI tiles), 42% ring, "At risk" KPI (now the first action).
 - Fixed sideways overflow on phones (page width verified 390px).
 - Screenshot-checked at 1400, 1024 and 390px; Award button navigation verified. Last mobile text-wrap tweak on the action rows not re-shot.
+
+## Refinement v3.6 (Dec 2026)
+- Overview "Today" panel changed from black to white (user: the dark panel doesn't fit). Soft coral glow, coral "3", action rows as white cards with a coloured left edge; first action uses the black button, the others outlined. Rest of Overview unchanged from v3.5.
+- Screenshot-checked at 1400px and 390px.

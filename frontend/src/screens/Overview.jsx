@@ -6,38 +6,39 @@ import { Panel, Eyebrow, Pill, Reveal, CountUp, fmt, ease } from "../components/
 import { WeeklyVolume } from "../components/planner/OverviewCharts";
 
 const ACTIONS = {
-  a1: { icon: AlertTriangle, cls: "bg-[#F0624D]/15 text-[#FF8A78]", cta: "Review", tab: "recommendations" },
-  a2: { icon: Gavel, cls: "bg-amber-400/15 text-amber-300", cta: "Award", tab: "bids" },
-  a3: { icon: FileText, cls: "bg-white/10 text-white/80", cta: "Remind" },
+  a1: { icon: AlertTriangle, cls: "bg-rose-50 text-rose-600", bar: "bg-rose-500", cta: "Review", tab: "recommendations" },
+  a2: { icon: Gavel, cls: "bg-amber-50 text-amber-600", bar: "bg-amber-400", cta: "Award", tab: "bids" },
+  a3: { icon: FileText, cls: "bg-indigo-50 text-indigo-600", bar: "bg-indigo-400", cta: "Remind" },
 };
 
 const Today = ({ onGo }) => (
-  <div data-testid="needs-attention" className="relative flex h-full flex-col overflow-hidden rounded-2xl bg-[#111111] p-5 text-white sm:p-7">
-    <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#F0624D] opacity-25 blur-3xl" />
-    <div className="relative flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-white/50">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#F0624D]" />Today · Wed, Dec 9
+  <Panel data-testid="needs-attention" className="relative flex h-full flex-col overflow-hidden p-5 sm:p-6">
+    <div className="pointer-events-none absolute -right-20 -top-28 h-64 w-64 rounded-full bg-[#F0624D] opacity-[0.09] blur-3xl" />
+    <div className="relative flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+      <span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F0624D] opacity-60" /><span className="relative h-1.5 w-1.5 rounded-full bg-[#F0624D]" /></span>Today · Wed, Dec 9
     </div>
-    <h2 className="relative mt-3 overflow-hidden text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-      <motion.span className="block" initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 0.8, ease }}>3 things need you</motion.span>
+    <h2 className="relative mt-2.5 overflow-hidden text-[28px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[32px]">
+      <motion.span className="block" initial={{ y: "105%" }} animate={{ y: 0 }} transition={{ duration: 0.8, ease }}><span className="text-[#F0624D]">3</span> things need you</motion.span>
     </h2>
     <div className="relative mt-5 flex flex-1 flex-col justify-end gap-2">
       {ATTENTION.map((a, i) => {
-        const { icon: Icon, cls, cta, tab } = ACTIONS[a.id];
+        const { icon: Icon, cls, bar, cta, tab } = ACTIONS[a.id];
         return (
-          <motion.div key={a.id} data-testid={`attention-${a.id}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease, delay: 0.25 + i * 0.08 }} className="flex items-center gap-3 rounded-xl bg-white/[0.06] p-3 ring-1 ring-inset ring-white/[0.06] transition-colors duration-200 hover:bg-white/[0.1] sm:gap-4 sm:p-3.5">
+          <motion.div key={a.id} data-testid={`attention-${a.id}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease, delay: 0.25 + i * 0.08 }} className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-slate-200 bg-white p-3 pl-4 transition-all duration-200 hover:border-slate-300 hover:shadow-[0_8px_20px_-12px_rgba(24,24,27,0.25)] sm:gap-4 sm:p-3.5 sm:pl-5">
+            <span className={`absolute inset-y-0 left-0 w-[3px] ${bar}`} />
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${cls}`}><Icon size={17} /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium leading-snug sm:truncate sm:text-base">{a.title}</span>
-              <span className="hidden truncate text-[13px] font-light text-white/55 sm:block">{a.sub}</span>
+              <span className="block text-sm font-medium leading-snug text-slate-950 sm:truncate sm:text-base">{a.title}</span>
+              <span className="hidden truncate text-[13px] font-light text-slate-500 sm:block">{a.sub}</span>
             </span>
-            <button data-testid={`attention-cta-${a.id}`} onClick={() => (tab ? onGo(tab) : toast.success("Reminder sent to U-Jump (Indonesia)"))} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-white px-3.5 text-sm font-medium text-slate-950 transition-transform duration-200 hover:-translate-y-0.5">
+            <button data-testid={`attention-cta-${a.id}`} onClick={() => (tab ? onGo(tab) : toast.success("Reminder sent to U-Jump (Indonesia)"))} className={`${i === 0 ? "ip-btn-ink" : "ip-btn-ghost"} !h-9 shrink-0`}>
               {cta}<ArrowRight size={14} />
             </button>
           </motion.div>
         );
       })}
     </div>
-  </div>
+  </Panel>
 );
 
 const Kpis = () => (
