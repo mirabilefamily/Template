@@ -32,3 +32,10 @@ Inner content area only (no ERP sidebar/top bar), clean premium light UI, screen
 - Removed at user request: large hero headline, intro paragraph and activity marquee (Ticker.jsx deleted). Replaced by a compact brand bar and a serif page title per tab.
 - Top pill tabs kept. New logo mark + favicon.svg. Still a static clickable mockup with sample data, no backend.
 - Verified by screenshot: Overview, Recommendations, Bid & award (desktop). Groups, Automation and mobile not re-checked after the re-skin.
+
+## Redesign v3 (Dec 2026): Goorin OS house style (supersedes v2 "Kayden")
+- User asked for the planner to blend with the existing Goorin OS product (reference screenshot of the Development page).
+- Lexend type, neutral white/grey surfaces, black primary buttons, coral (#F0624D) accent, green gradient progress bars, grey segmented tabs with white active tab.
+- Added Shell.jsx: static replica of the Goorin OS dark sidebar and top bar (desktop only, non-clickable) so the planner is shown in context. The "GOORIN OS" wordmark is text, not the real logo file.
+- Page header is now "Inbound Planner" title + one-line description + actions. Serif "Kayden" branding removed.
+- Screenshot-checked: all five tabs on desktop, Overview at 390px mobile. Still a static clickable mockup, no backend.

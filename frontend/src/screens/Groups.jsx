@@ -6,7 +6,7 @@ import { GROUPS, GROUP_STAGES } from "../data/mock";
 import { Panel, Pill, ease } from "../components/planner/ui";
 
 const GroupCard = ({ g, onAdvance, last }) => (
-  <motion.div layout layoutId={g.id} transition={{ duration: 0.5, ease }} whileHover={{ y: -2 }} data-testid={`group-card-${g.id}`} className="group rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(26,46,38,0.04)] transition-shadow hover:shadow-[0_12px_28px_-14px_rgba(26,46,38,0.22)]">
+  <motion.div layout layoutId={g.id} transition={{ duration: 0.5, ease }} whileHover={{ y: -2 }} data-testid={`group-card-${g.id}`} className="group rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(24,24,27,0.04)] transition-shadow hover:shadow-[0_12px_28px_-14px_rgba(24,24,27,0.22)]">
     <div className="flex items-center justify-between">
       <span className="font-mono text-xs font-semibold text-slate-900">{g.id}</span>
       <span className="rounded-md bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-white">{g.box}</span>

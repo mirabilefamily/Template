@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ease } from "./ui";
 
-const toneFor = (fill) => (fill >= 85 ? "#2F6B4C" : fill >= 60 ? "#5E8C7B" : fill >= 35 ? "#C98A3B" : "#B5AD9A");
+const toneFor = (fill) => (fill >= 85 ? "#3FA878" : fill >= 60 ? "#6FC29A" : fill >= 35 ? "#F59E0B" : "#9CA3AF");
 
 export const ContainerMeter = ({ box, fill, cap, cbm, testId }) => {
   const color = toneFor(fill);
@@ -16,8 +16,8 @@ export const ContainerMeter = ({ box, fill, cap, cbm, testId }) => {
           <motion.span
             key={i}
             className="flex-1 rounded-[3px]"
-            initial={{ backgroundColor: "#E6DFD0" }}
-            whileInView={{ backgroundColor: i < lit ? color : "#E6DFD0" }}
+            initial={{ backgroundColor: "#E7E7EA" }}
+            whileInView={{ backgroundColor: i < lit ? color : "#E7E7EA" }}
             viewport={{ once: true, amount: 0.1 }}
             transition={{ duration: 0.25, delay: 0.15 + i * 0.025, ease }}
           />

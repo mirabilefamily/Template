@@ -37,7 +37,7 @@ const Stage = ({ s, i, onGo }) => (
     </div>
     <div className="mt-1 text-xs text-slate-500">{s.note}</div>
     <div className="mt-auto h-1.5 overflow-hidden rounded-full bg-slate-100">
-      <motion.div className={`h-full rounded-full ${s.key === "delivered" ? "bg-emerald-500" : "bg-slate-900"}`} initial={{ width: 0 }} whileInView={{ width: `${s.pct}%` }} viewport={{ once: true }} transition={{ duration: 1, delay: 0.2 + i * 0.08, ease }} />
+      <motion.div className={`h-full rounded-full ${s.key === "delivered" ? "ip-bar" : "ip-bar"}`} initial={{ width: 0 }} whileInView={{ width: `${s.pct}%` }} viewport={{ once: true }} transition={{ duration: 1, delay: 0.2 + i * 0.08, ease }} />
     </div>
   </motion.button>
 );
@@ -72,15 +72,15 @@ const Pipeline = ({ onGo }) => (
   <Panel data-testid="pipeline-panel">
     <div className="flex flex-wrap items-center justify-between gap-4 px-5 pt-6 sm:px-7">
       <div>
-        <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight text-slate-950">Inbound pipeline</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight text-slate-950">Inbound pipeline</h2>
         <p className="mt-0.5 text-sm text-slate-500">6 active groups, plus 2 cancelled.</p>
       </div>
       <div className="flex items-center gap-3">
         <svg width="44" height="44" viewBox="0 0 44 44" className="-rotate-90">
-          <circle cx="22" cy="22" r="18" stroke="#EFE9DD" strokeWidth="5" fill="none" />
-          <motion.circle cx="22" cy="22" r="18" stroke="#1A2E26" strokeWidth="5" fill="none" strokeLinecap="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 0.42 }} viewport={{ once: true }} transition={{ duration: 1.4, ease }} />
+          <circle cx="22" cy="22" r="18" stroke="#F4F4F5" strokeWidth="5" fill="none" />
+          <motion.circle cx="22" cy="22" r="18" stroke="#18181B" strokeWidth="5" fill="none" strokeLinecap="round" initial={{ pathLength: 0 }} whileInView={{ pathLength: 0.42 }} viewport={{ once: true }} transition={{ duration: 1.4, ease }} />
         </svg>
-        <div><div className="font-display text-2xl font-semibold leading-tight">42%</div><div className="text-xs text-slate-500">266 of 637 POs grouped</div></div>
+        <div><div className="font-display text-base font-semibold">42%</div><div className="text-xs text-slate-500">266 of 637 POs grouped</div></div>
       </div>
     </div>
     <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 sm:px-7 lg:grid-cols-5">
@@ -101,7 +101,7 @@ const Attention = ({ onGo }) => {
   return (
     <Panel className="overflow-hidden" data-testid="needs-attention">
       <div className="flex items-center justify-between px-6 py-5">
-        <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight">Needs attention</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight">Needs attention</h2>
         <Pill tone="risk">3 items</Pill>
       </div>
       {ATTENTION.map((a) => {
@@ -134,7 +134,7 @@ const Attention = ({ onGo }) => {
 const CargoDates = ({ onGo }) => (
   <Panel className="overflow-hidden" data-testid="cargo-dates">
     <div className="flex items-center justify-between px-6 py-5">
-      <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight">Next cargo-ready dates</h2>
+      <h2 className="font-display text-lg font-semibold tracking-tight">Next cargo-ready dates</h2>
       <button data-testid="cargo-dates-all-btn" onClick={() => onGo("recommendations")} className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">All <ArrowRight size={14} /></button>
     </div>
     {CARGO_DATES.map((c, i) => (

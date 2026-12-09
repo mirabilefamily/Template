@@ -1,57 +1,51 @@
 :root {
-  --primary: 156 28% 14%;
-  --primary-foreground: 40 43% 97%;
-  --ring: 156 28% 14%;
-  --border: 40 30% 85%;
-  --input: 40 30% 85%;
-  --popover: 40 60% 99%;
-  --accent: 40 33% 92%;
-  --secondary: 40 33% 90%;
+  --primary: 240 6% 10%;
+  --primary-foreground: 0 0% 98%;
+  --ring: 240 6% 10%;
+  --border: 240 5% 91%;
+  --input: 240 5% 91%;
 }
 
-body { background: #FBF9F5; }
+body { background: #FAFAFA; }
 
 .ip-root {
-  background: #FBF9F5;
-  color: #1A2E26;
-  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  background-image: radial-gradient(1100px 480px at 88% -12%, rgba(191, 161, 95, 0.13), transparent 62%),
-    radial-gradient(900px 420px at -8% 0%, rgba(26, 46, 38, 0.05), transparent 60%);
+  background: #FAFAFA;
+  color: #18181B;
+  font-family: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
 }
-.font-display {
-  font-family: "Cormorant Garamond", "Times New Roman", serif;
-  font-variant-numeric: lining-nums;
-  letter-spacing: -0.01em;
-}
+.font-display { font-family: "Lexend", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; }
 .font-mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
 
 .ip-panel {
-  background: #FFFEFB;
-  border: 1px solid rgba(26, 46, 38, 0.1);
+  background: #fff;
+  border: 1px solid #ECECEF;
   border-radius: 14px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1px 2px rgba(26, 46, 38, 0.04), 0 18px 40px -28px rgba(26, 46, 38, 0.22);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
 }
 
-.ip-rule { height: 1px; background: linear-gradient(90deg, #1A2E26 0, #1A2E26 56px, rgba(26, 46, 38, 0.14) 56px); }
+.ip-bar { background: linear-gradient(90deg, #6FC29A, #2F6B4C); }
 
 .ip-btn-ink, .ip-btn-ghost, .ip-btn-emerald {
   display: inline-flex; align-items: center; gap: 0.5rem;
-  height: 40px; padding: 0 18px; border-radius: 999px;
-  font-size: 13.5px; font-weight: 600; white-space: nowrap; letter-spacing: 0.01em;
-  transition: background-color 0.25s, border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  height: 38px; padding: 0 14px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
-.ip-btn-ink { background: #1A2E26; color: #FBF9F5; box-shadow: 0 0 0 1px rgba(191, 161, 95, 0.55) inset, 0 8px 18px -10px rgba(26, 46, 38, 0.7); }
-.ip-btn-ink:hover { background: #26352C; transform: translateY(-1px); box-shadow: 0 0 0 1px #BFA15F inset, 0 12px 22px -10px rgba(26, 46, 38, 0.7); }
-.ip-btn-emerald { background: #2F6B4C; color: #fff; }
-.ip-btn-ghost { background: #FFFEFB; color: #1A2E26; border: 1px solid #DCD3C0; }
-.ip-btn-ghost:hover { border-color: #BFA15F; transform: translateY(-1px); }
+.ip-btn-ink { background: #18181B; color: #fff; }
+.ip-btn-ink:hover { background: #2E2E33; transform: translateY(-1px); }
+.ip-btn-emerald { background: #3FA878; color: #fff; }
+.ip-btn-ghost { background: #fff; color: #18181B; border: 1px solid #E7E7EA; }
+.ip-btn-ghost:hover { border-color: #A1A1AA; transform: translateY(-1px); }
+.ip-btn-coral { background: #FFF1EE; color: #18181B; border: 1px solid #FBD5CD; }
+.ip-btn-coral:hover { border-color: #F0624D; }
 
 .ip-noscroll::-webkit-scrollbar { display: none; }
 .ip-noscroll { scrollbar-width: none; }
 
-.ip-toast { font-family: "Plus Jakarta Sans", sans-serif; border-radius: 12px !important; background: #FFFEFB !important; border-color: #E3DBCB !important; color: #1A2E26 !important; }
+.ip-toast { font-family: "Lexend", sans-serif; border-radius: 12px !important; }
 
-::selection { background: #1A2E26; color: #F7F0DF; }
+::selection { background: #F0624D; color: #fff; }
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }

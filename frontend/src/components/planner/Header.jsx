@@ -1,8 +1,6 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { RefreshCw, Check, Download, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { Mark, ease } from "./ui";
 
 const SyncButton = () => {
   const [state, setState] = useState("stale");
@@ -13,7 +11,7 @@ const SyncButton = () => {
   };
   return (
     <div className="flex items-center gap-3">
-      <span data-testid="sync-status" className="hidden items-center gap-2 text-[13px] text-slate-600 md:inline-flex">
+      <span data-testid="sync-status" className="hidden items-center gap-2 text-[13px] text-slate-500 xl:inline-flex">
         <span className="relative flex h-2 w-2">
           {state === "stale" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />}
           <span className={`relative inline-flex h-2 w-2 rounded-full ${state === "fresh" ? "bg-emerald-500" : "bg-amber-500"}`} />
@@ -29,19 +27,18 @@ const SyncButton = () => {
 };
 
 export const Header = () => (
-  <motion.header initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-    <div className="flex items-center gap-3">
-      <Mark size={34} />
-      <div className="leading-none">
-        <div data-testid="brand-name" className="font-display text-[26px] font-semibold text-slate-950">Kayden</div>
-        <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">Inbound Planner</div>
+  <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 md:flex-row md:items-center md:justify-between">
+    <div>
+      <div className="flex items-center gap-3">
+        <h1 data-testid="page-title" className="text-[28px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[32px]">Inbound Planner</h1>
+        <span data-testid="dry-run-badge" className="rounded-full border border-dashed border-slate-300 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">Fulfil dry run</span>
       </div>
-      <span data-testid="dry-run-badge" className="ml-2 rounded-full border border-dashed border-[#BFA15F] px-2.5 py-0.5 text-[11px] font-medium text-indigo-700">Fulfil dry run</span>
+      <p className="mt-1 text-sm font-light text-slate-600">Open POs grouped to ship together, from packing list to freight quotes to award.</p>
     </div>
     <div className="flex flex-wrap items-center gap-2.5">
       <SyncButton />
       <button data-testid="export-btn" onClick={() => toast("Manifest export queued")} className="ip-btn-ghost"><Download size={16} />Export</button>
-      <button data-testid="run-optimizer-btn" onClick={() => toast.success("Optimizer found 2 new consolidation options")} className="ip-btn-ink"><Sparkles size={16} className="text-[#D9BF7E]" />Run optimizer</button>
+      <button data-testid="run-optimizer-btn" onClick={() => toast.success("Optimizer found 2 new consolidation options")} className="ip-btn-ink"><Sparkles size={16} className="text-[#F0624D]" />Run optimizer</button>
     </div>
-  </motion.header>
+  </header>
 );

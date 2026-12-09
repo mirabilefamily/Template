@@ -58,9 +58,9 @@ export const fmt = (n) => n.toLocaleString("en-US");
 
 export const Mark = ({ size = 28 }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-    <rect width="32" height="32" rx="7" fill="#1A2E26" />
-    <rect x="8" y="7" width="5" height="18" fill="#FBF9F5" />
-    <rect x="19" y="7" width="5" height="18" fill="#FBF9F5" opacity="0.55" />
-    <rect x="8" y="14.5" width="16" height="3" fill="#BFA15F" />
+    <rect width="32" height="32" rx="7" fill="#18181B" />
+    <rect x="8" y="7" width="5" height="18" fill="#FAFAFA" />
+    <rect x="19" y="7" width="5" height="18" fill="#FAFAFA" opacity="0.55" />
+    <rect x="8" y="14.5" width="16" height="3" fill="#5B5BD6" />
   </svg>
 );
