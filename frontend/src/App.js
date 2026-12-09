@@ -30,7 +30,7 @@ function App() {
       <div>
         <div className="mx-auto max-w-[1560px] px-4 pb-20 pt-6 sm:px-7">
           <Header />
-          <div className="sticky top-0 z-20 -mx-4 bg-[#FAFAFA]/90 px-4 py-4 backdrop-blur-xl sm:-mx-7 sm:px-7">
+          <div className="sticky top-0 z-20 -mx-4 bg-[#FAFAFA]/90 px-4 py-3.5 backdrop-blur-xl sm:-mx-7 sm:px-7">
             <Tabs active={tab} onChange={go} />
           </div>
           <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid={`screen-${tab}`}>

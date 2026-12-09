@@ -144,17 +144,6 @@ export const SUPPLIER_CONTACTS = [
   { name: "Baoding Huayihats", email: "sales@huayihats.example", port: "Tianjin", lead: 32 },
 ];
 
-export const WEEKLY_VOLUME = [
-  { w: "Dec 7", ok: 54.5, risk: 0 },
-  { w: "Dec 14", ok: 69.4, risk: 21.1 },
-  { w: "Dec 21", ok: 46.0, risk: 0 },
-  { w: "Dec 28", ok: 12.4, risk: 6.2 },
-  { w: "Jan 4", ok: 61.3, risk: 0 },
-  { w: "Jan 11", ok: 33.0, risk: 0 },
-  { w: "Jan 18", ok: 24.8, risk: 3.5 },
-  { w: "Jan 25", ok: 18.2, risk: 0 },
-];
-
 const I3PL = "I3PL, 1601 Landmark Rd Ste 201, San Diego";
 const HQ = "Goorin Bros, 583 Shotwell St, San Francisco";
 export const LOCATIONS = [
