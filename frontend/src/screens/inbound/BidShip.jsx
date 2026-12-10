@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeftRight, Award, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowRight, Award, RefreshCw } from "lucide-react";
 import { addDays, ibDate, ibDays, money } from "../../data/inbound";
 import { Panel, META, LABEL } from "../../components/dev/ui";
 import { StatusTag, Empty } from "../../components/inbound/bits";
@@ -15,26 +15,28 @@ const Good = ({ children, tone = "bg-emerald-50 text-emerald-700" }) => <span cl
 const Bar = ({ pct, tone }) => <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200/70"><div className={`h-full rounded-full transition-[width] duration-500 ${tone}`} style={{ width: `${pct}%` }} /></div>;
 
 /* Difference between the two compared quotes: the size of the gap and who it favours */
-const Gap = ({ diff, text, who, phrase }) => (diff === 0
+const Gap = ({ diff, text, a, win, phrase }) => (diff === 0
   ? <div className="text-sm font-light text-slate-500">Same</div>
-  : <><div className="text-sm font-semibold tabular-nums text-slate-950">{text}</div><div className={META}>{who} {phrase}</div></>);
+  : <div className="flex items-center gap-2.5"><span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${win === a ? "bg-slate-900 text-white" : "bg-white text-slate-700 ring-1 ring-inset ring-slate-300"}`}>{win === a ? <ArrowLeft size={13} /> : <ArrowRight size={13} />}</span><span className="min-w-0"><span className="block text-sm font-semibold tabular-nums text-slate-950">{text}</span><span className={`block truncate ${META}`}>{fwdName(win.fwd)} {phrase}</span></span></div>);
+/* Which of the two quotes wins each row (null when level) */
+const winners = (x, y, c) => [x.price - y.price, x.days - y.days, x.days - y.days, y.free - x.free, ibDays(y.valid) - ibDays(x.valid), c.score(y) - c.score(x)].map((d) => (d === 0 ? null : d < 0 ? x : y));
 const eta = (r, c) => addDays(c.ready, r.days + 3);
 const name = (r) => fwdName(r.fwd);
 
 /* One row per attribute: [label, what to show for a quote, the variance between quote a and quote b] */
 const ROWS = [
   ["Price", (r, c) => <><div className="flex flex-wrap items-baseline gap-x-2"><span className="text-2xl font-semibold tabular-nums text-slate-950" data-testid={`bid-price-${c.id}-${r.fwd}`}>{money(r.price)}</span>{c.many && r.price === c.minP && <Good>Lower</Good>}</div><Bar pct={(r.price / c.maxP) * 100} tone={r.price === c.minP ? "bg-emerald-500" : "bg-slate-400"} /><div className={`mt-1 ${META}`}>{money(Math.round(r.price / c.cbm))} per CBM</div></>,
-    (x, y) => <Gap diff={x.price - y.price} text={`${money(Math.abs(x.price - y.price))} · ${((Math.abs(x.price - y.price) / Math.min(x.price, y.price)) * 100).toFixed(1)}%`} who={name(x.price < y.price ? x : y)} phrase="is lower" />],
+    (x, y) => <Gap diff={x.price - y.price} text={`${money(Math.abs(x.price - y.price))} · ${((Math.abs(x.price - y.price) / Math.min(x.price, y.price)) * 100).toFixed(1)}%`} a={x} win={(x.price < y.price ? x : y)} phrase="is lower" />],
   ["Transit", (r, c) => <><div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-slate-950">{r.days} days{c.many && r.days === c.minD && <Good tone="bg-indigo-50 text-indigo-700">Faster</Good>}</div><Bar pct={(r.days / c.maxD) * 100} tone={r.days === c.minD ? "bg-indigo-500" : "bg-slate-400"} /></>,
-    (x, y) => <Gap diff={x.days - y.days} text={`${Math.abs(x.days - y.days)} days`} who={name(x.days < y.days ? x : y)} phrase="is faster" />],
+    (x, y) => <Gap diff={x.days - y.days} text={`${Math.abs(x.days - y.days)} days`} a={x} win={(x.days < y.days ? x : y)} phrase="is faster" />],
   ["Arrives", (r, c) => { const buf = c.arriveBy ? ibDays(c.arriveBy) - ibDays(eta(r, c)) : null; return <div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-slate-950">{ibDate(eta(r, c))}{buf != null && <Good tone={buf < 0 ? "bg-rose-50 text-rose-700" : buf < 5 ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}>{buf < 0 ? `${-buf} days late` : `${buf} days to spare`}</Good>}</div>; },
-    (x, y) => <Gap diff={x.days - y.days} text={`${Math.abs(x.days - y.days)} days`} who={name(x.days < y.days ? x : y)} phrase="arrives earlier" />],
-  ["Free days at port", (r) => <div className="text-sm font-medium text-slate-950">{r.free} days</div>,
-    (x, y) => <Gap diff={x.free - y.free} text={`${Math.abs(x.free - y.free)} days`} who={name(x.free > y.free ? x : y)} phrase="gives more" />],
+    (x, y) => <Gap diff={x.days - y.days} text={`${Math.abs(x.days - y.days)} days`} a={x} win={(x.days < y.days ? x : y)} phrase="arrives earlier" />],
+  ["Free days at port", (r, c) => <div className="flex items-baseline gap-x-2 text-sm font-medium text-slate-950">{r.free} days{c.many && r.free === c.maxF && r.free !== c.minF && <Good>More</Good>}</div>,
+    (x, y) => <Gap diff={x.free - y.free} text={`${Math.abs(x.free - y.free)} days`} a={x} win={(x.free > y.free ? x : y)} phrase="gives more" />],
   ["Quote valid until", (r) => <div className="flex items-baseline gap-x-2 text-sm font-medium text-slate-950">{ibDate(r.valid)}<span className={META}>{ibDays(r.valid)} days left</span></div>,
-    (x, y) => <Gap diff={ibDays(x.valid) - ibDays(y.valid)} text={`${Math.abs(ibDays(x.valid) - ibDays(y.valid))} days`} who={name(ibDays(x.valid) > ibDays(y.valid) ? x : y)} phrase="holds longer" />],
-  ["Score", (r, c) => <><div className="flex items-baseline gap-x-2 text-sm font-medium text-slate-950"><span data-testid={`bid-score-${c.id}-${r.fwd}`}>{c.score(r)}</span><span className={META}>of 100</span></div><Bar pct={c.score(r)} tone={c.best === r.fwd ? "bg-slate-900" : "bg-slate-400"} /></>,
-    (x, y, c) => <Gap diff={c.score(x) - c.score(y)} text={`${Math.abs(c.score(x) - c.score(y))} point${Math.abs(c.score(x) - c.score(y)) === 1 ? "" : "s"}`} who={name(c.score(x) > c.score(y) ? x : y)} phrase="scores higher" />],
+    (x, y) => <Gap diff={ibDays(x.valid) - ibDays(y.valid)} text={`${Math.abs(ibDays(x.valid) - ibDays(y.valid))} days`} a={x} win={(ibDays(x.valid) > ibDays(y.valid) ? x : y)} phrase="holds longer" />],
+  ["Score", (r, c) => <><div className="flex items-baseline gap-x-2 text-sm font-medium text-slate-950"><span data-testid={`bid-score-${c.id}-${r.fwd}`}>{c.many ? c.score(r) : "–"}</span><span className={META}>{c.many ? "of 100" : "needs two quotes"}</span></div>{c.many && <Bar pct={c.score(r)} tone={c.best === r.fwd ? "bg-slate-900" : "bg-slate-400"} />}</>,
+    (x, y, c) => <Gap diff={c.score(x) - c.score(y)} text={`${Math.abs(c.score(x) - c.score(y))} point${Math.abs(c.score(x) - c.score(y)) === 1 ? "" : "s"}`} a={x} win={(c.score(x) > c.score(y) ? x : y)} phrase="scores higher" />],
 ];
 
 const Compare = ({ group, priceWeight, api }) => {
@@ -48,7 +50,9 @@ const Compare = ({ group, priceWeight, api }) => {
   const pair = [qa, qb].filter(Boolean);
   const rest = group.requests.filter((r) => !pair.includes(r));
   const of = (k, fn, list = pair) => (list.length ? fn(...list.map((q) => q[k])) : 0);
-  const c = { id: group.id, cbm: group.cbm, ready: group.ready, arriveBy: group.arriveBy, many: pair.length > 1, best: best?.fwd, score, minP: of("price", Math.min), maxP: of("price", Math.max), minD: of("days", Math.min), maxD: of("days", Math.max) };
+  const c = { id: group.id, cbm: group.cbm, ready: group.ready, arriveBy: group.arriveBy, many: pair.length > 1, best: best?.fwd, score, minP: of("price", Math.min), maxP: of("price", Math.max), minD: of("days", Math.min), maxD: of("days", Math.max), minF: of("free", Math.min), maxF: of("free", Math.max) };
+  const won = qb ? winners(qa, qb, c) : [];
+  const lead = (q) => won.filter((w) => w === q).length;
   const by = (k, v) => fwdName(quoted.find((q) => q[k] === v).fwd);
   const lowP = of("price", Math.min, quoted);
   const lowD = of("days", Math.min, quoted);
@@ -60,7 +64,7 @@ const Compare = ({ group, priceWeight, api }) => {
     const on = best?.fwd === r.fwd;
     return [
       <div key={`h-${r.fwd}`} style={{ gridColumn: col, gridRow: 1 }} className={`flex items-center justify-between gap-2 rounded-t-xl border-t-2 px-4 py-3 ${edge(on)} ${on ? "border-t-slate-900" : "border-t-transparent"}`}><span className="text-base font-semibold text-slate-950">{name(r)}</span>{on ? <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[12px] font-medium text-white" data-testid={`bid-best-${group.id}`}>Best overall</span> : <ReqTag state={r.state} />}</div>,
-      ...ROWS.map(([label, render], i) => <div key={`${r.fwd}-${label}`} data-testid={i === 0 ? `bid-row-${group.id}-${r.fwd}` : undefined} style={{ gridColumn: col, gridRow: i + 2 }} className={`border-t border-slate-100 px-4 py-3 ${edge(on)}`}>{render(r, c)}</div>),
+      ...ROWS.map(([label, render], i) => <div key={`${r.fwd}-${label}`} data-testid={i === 0 ? `bid-row-${group.id}-${r.fwd}` : undefined} style={{ gridColumn: col, gridRow: i + 2 }} className={`flex flex-col justify-center border-t border-slate-100 px-4 py-3 ${edge(on)}`}>{render(r, c)}</div>),
       <div key={`f-${r.fwd}`} style={{ gridColumn: col, gridRow: last }} className={`rounded-b-xl border-b-2 border-t border-t-slate-100 px-4 py-3.5 ${edge(on)} ${on ? "border-b-slate-900" : "border-b-transparent"}`}><button data-testid={`bid-award-${group.id}-${r.fwd}`} onClick={() => api.award(group.id, r.fwd)} className={`${on ? "ip-btn-ink" : "ip-btn-ghost"} w-full justify-center`}><Award size={15} />Award {name(r)}</button></div>,
     ];
   };
@@ -77,13 +81,13 @@ const Compare = ({ group, priceWeight, api }) => {
       </div>
       {qa && (
         <div className="ip-noscroll overflow-x-auto border-t border-slate-100 px-5 py-5">
-          <div className="grid min-w-[780px]" style={{ gridTemplateColumns: "140px minmax(0,1fr) minmax(0,1fr) 210px", columnGap: 12 }} data-testid={`bid-grid-${group.id}`}>
+          <div className="grid min-w-[820px]" style={{ gridTemplateColumns: "140px minmax(0,1fr) minmax(0,1fr) 250px", columnGap: 12 }} data-testid={`bid-grid-${group.id}`}>
             {ROWS.map(([label], i) => <div key={label} style={{ gridColumn: 1, gridRow: i + 2 }} className={`sticky left-0 z-10 flex items-center border-t border-slate-100 bg-white pr-2 ${LABEL}`}>{label}</div>)}
             {column(qa, 2)}
             {qb ? column(qb, 3) : <div style={{ gridColumn: 3, gridRow: `1 / ${last + 1}` }} className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center" data-testid={`bid-second-empty-${group.id}`}><div className="text-sm font-medium text-slate-950">Waiting for a second quote</div><p className={META}>It appears here as soon as another forwarder replies.</p></div>}
-            <div style={{ gridColumn: 4, gridRow: 1 }} className="flex items-center rounded-t-xl bg-[#FFF8F6] px-4 py-3 text-base font-semibold text-slate-950">Variance</div>
+            <div style={{ gridColumn: 4, gridRow: 1 }} className="flex items-center justify-between rounded-t-xl bg-[#FFF8F6] px-4 py-3"><span className="text-base font-semibold text-slate-950">Variance</span></div>
             {ROWS.map(([label, , gap], i) => <div key={`v-${label}`} data-testid={`bid-var-${group.id}-${i}`} style={{ gridColumn: 4, gridRow: i + 2 }} className="flex flex-col justify-center border-t border-[#FBE3DD] bg-[#FFF8F6] px-4 py-3">{qb ? gap(qa, qb, c) : <span className="text-sm font-light text-slate-400">–</span>}</div>)}
-            <div style={{ gridColumn: 4, gridRow: last }} className={`rounded-b-xl border-t border-[#FBE3DD] bg-[#FFF8F6] px-4 py-3.5 ${META}`}>{qb ? `${name(qa)} compared with ${name(qb)}` : "Needs two quotes"}</div>
+            <div style={{ gridColumn: 4, gridRow: last }} className={`rounded-b-xl border-t border-[#FBE3DD] bg-[#FFF8F6] px-4 py-3.5 ${META}`}>{qb ? <span data-testid={`bid-tally-${group.id}`}><span className="font-medium text-slate-950">{name(qa)} leads on {lead(qa)}</span>, {name(qb)} on {lead(qb)}</span> : "Needs two quotes"}</div>
           </div>
         </div>
       )}

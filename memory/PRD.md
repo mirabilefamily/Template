@@ -65,6 +65,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - Bid & award now compares exactly two quotes (best overall + runner-up) with a Variance column (gap and who it favours per row); other quotes / pending forwarders listed underneath with "Compare with <best>", Resend, Check inbox. Overview: Next cargo-ready got a footer so it matches the pipeline panel height (measured equal at 1400px). Self-checked, no testing agent.
 
+- Bid & award polish: variance rows carry an arrow pointing at the better quote, tally footer ("X leads on N, Y on M"), "More" tag on free days, values vertically centred, score hidden until two quotes exist. Screenshot-checked.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
