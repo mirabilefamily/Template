@@ -2,12 +2,13 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
-import { ME, TODAY, TRACKER_PROJECTS, TRACKER_STEPS, TRACKER_ACTIVITY, daysTo } from "../../data/tracker";
+import { ME, TODAY, TRACKER_PROJECTS, TRACKER_STEPS, TRACKER_ACTIVITY, TRACKER_REMINDERS, daysTo } from "../../data/tracker";
 import { ease, FIELD, LABEL } from "../../components/dev/ui";
 import { Segmented, StatStrip } from "../../components/dev/shared";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../../components/ui/dialog";
 import TrackerDashboard from "./TrackerDashboard";
 import { AllProjects, MyTasks } from "./TrackerProjects";
+import ProjectPage from "./ProjectPage";
 
 const COLORS = ["#D97706", "#DB2777", "#0891B2", "#7C3AED"];
 const todayIso = "2026-12-09";
@@ -37,34 +38,59 @@ export default function ProjectTracker() {
   const [tab, setTab] = useState("dashboard");
   const [open, setOpen] = useState(["finance"]);
   const [dialog, setDialog] = useState(false);
+  const [reminders, setReminders] = useState(TRACKER_REMINDERS);
+  const [view, setView] = useState(null);
 
-  const log = (text) => setActivity((a) => [{ id: `a-${Date.now()}`, who: ME, text, when: "Just now" }, ...a]);
+  const log = (text, projectId) => setActivity((a) => [{ id: `a-${Date.now()}-${a.length}`, who: ME, text, when: "Just now", projectId }, ...a]);
   const setDone = (id, done) => setSteps((p) => p.map((s) => (s.id === id ? { ...s, done, doneOn: done ? todayIso : undefined } : s)));
   const toggle = (id) => {
     const step = steps.find((s) => s.id === id);
     setDone(id, !step.done);
-    if (step.done) { log(`reopened “${step.title}”`); return; }
-    log(`completed “${step.title}”`);
+    if (step.done) { log(`reopened “${step.title}”`, step.projectId); return; }
+    log(`completed “${step.title}”`, step.projectId);
     toast.success("Step marked done", { action: { label: "Undo", onClick: () => setDone(id, false) } });
   };
-  const openProject = (id) => {
-    const parent = projects.find((p) => p.id === id).parent;
-    setOpen((o) => [...new Set([...o, id, ...(parent ? [parent] : [])])]);
-    setTab("projects");
-    window.scrollTo({ top: 0 });
-  };
-  const addStep = (projectId, title) => {
+  const openProject = (id) => { setView(id); window.scrollTo({ top: 0 }); };
+  const addStep = (projectId, title, due) => {
     const project = projects.find((p) => p.id === projectId);
-    setSteps((p) => [...p, { id: `s-${Date.now()}`, projectId, title, owner: ME, due: project.due }]);
-    log(`added “${title}” to ${project.name}`);
+    setSteps((p) => [...p, { id: `s-${Date.now()}`, projectId, title, owner: ME, due: due || project.due }]);
+    log(`added “${title}” to ${project.name}`, projectId);
+  };
+  const api = {
+    toggle, addStep, open: openProject,
+    back: () => { setView(null); window.scrollTo({ top: 0 }); },
+    updateStep: (id, patch) => { setSteps((p) => p.map((s) => (s.id === id ? { ...s, ...patch } : s))); log(`edited “${patch.title}”`, steps.find((s) => s.id === id).projectId); },
+    deleteStep: (id) => {
+      const step = steps.find((s) => s.id === id);
+      setSteps((p) => p.filter((s) => s.id !== id));
+      setReminders((r) => r.filter((x) => x.stepId !== id));
+      log(`deleted “${step.title}”`, step.projectId);
+      toast("Step deleted", { action: { label: "Undo", onClick: () => setSteps((p) => [...p, step]) } });
+    },
+    updateProject: (id, patch, text) => { setProjects((p) => p.map((x) => (x.id === id ? { ...x, ...patch } : x))); log(text, id); },
+    addSub: (parentId, name) => {
+      const parent = projects.find((p) => p.id === parentId);
+      const id = `p-${Date.now()}`;
+      setProjects((p) => [...p, { id, name, parent: parentId, due: parent.due, owner: ME, started: todayIso, people: [], color: COLORS[p.length % COLORS.length] }]);
+      log(`created ${name} inside ${parent.name}`, parentId);
+      toast.success(`${name} added to ${parent.name}`);
+    },
+    addReminder: (r) => { setReminders((p) => [...p, { ...r, id: `r-${Date.now()}` }]); toast.success("Reminder set"); },
+    removeReminder: (id) => setReminders((p) => p.filter((r) => r.id !== id)),
+    toggleReminder: (step) => {
+      const has = reminders.find((r) => r.stepId === step.id);
+      if (has) { setReminders((p) => p.filter((r) => r.id !== has.id)); return; }
+      setReminders((p) => [...p, { id: `r-${Date.now()}`, projectId: step.projectId, stepId: step.id, when: "1 day before" }]);
+      toast.success("You will be reminded 1 day before");
+    },
   };
   const create = (name, due) => {
     const id = `p-${Date.now()}`;
-    setProjects((p) => [...p, { id, name, due, owner: ME, color: COLORS[p.length % COLORS.length] }]);
-    setOpen((o) => [...o, id]);
-    log(`created ${name}`);
+    setProjects((p) => [...p, { id, name, due, owner: ME, started: todayIso, people: [], color: COLORS[p.length % COLORS.length] }]);
+    log(`created ${name}`, id);
     setDialog(false);
     setTab("projects");
+    setView(id);
     toast.success(`${name} created`);
   };
 
@@ -83,6 +109,15 @@ export default function ProjectTracker() {
     { id: "projects", label: "All projects" },
   ];
 
+  const current = projects.find((p) => p.id === view);
+  if (current) {
+    return (
+      <motion.div key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }}>
+        <ProjectPage key={current.id} project={current} projects={projects} steps={steps} reminders={reminders.filter((r) => r.projectId === current.id)} activity={activity.filter((a) => a.projectId === current.id)} api={api} />
+      </motion.div>
+    );
+  }
+
   return (
     <div data-testid="project-tracker">
       <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-start sm:justify-between">
@@ -97,7 +132,7 @@ export default function ProjectTracker() {
         {tab === "dashboard" && <StatStrip stats={stats} />}
         {tab === "dashboard" && <TrackerDashboard steps={steps} projects={projects} activity={activity} onToggle={toggle} onOpen={openProject} onMyTasks={() => setTab("mytasks")} />}
         {tab === "mytasks" && <MyTasks steps={steps} projects={projects} onToggle={toggle} onOpen={openProject} />}
-        {tab === "projects" && <AllProjects steps={steps} projects={projects} open={open} onOpenToggle={(id) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))} onToggle={toggle} onAdd={addStep} />}
+        {tab === "projects" && <AllProjects steps={steps} projects={projects} open={open} onOpenToggle={(id) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))} onToggle={toggle} onAdd={addStep} onOpen={openProject} />}
       </motion.main>
       <NewProject open={dialog} onClose={() => setDialog(false)} onCreate={create} />
     </div>

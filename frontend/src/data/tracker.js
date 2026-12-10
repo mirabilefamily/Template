@@ -3,13 +3,13 @@ export const ME = "Ryan Mirabile";
 export const TODAY = new Date("2026-12-09T00:00:00");
 
 export const TRACKER_PROJECTS = [
-  { id: "finance", name: "Finance", color: "#5B5BD6", owner: "Stanley Nzessi", due: "2026-12-31", shared: true },
-  { id: "operations", name: "Operations", color: "#EC6B5A", owner: ME, due: "2027-02-15" },
-  { id: "edi", name: "EDI", color: "#2F9E77", owner: ME, due: "2027-01-31", parent: "operations" },
+  { id: "finance", name: "Finance", color: "#5B5BD6", owner: "Stanley Nzessi", due: "2026-12-31", shared: true, started: "2026-12-03", people: [{ name: ME, role: "Can edit" }] },
+  { id: "operations", name: "Operations", color: "#EC6B5A", owner: ME, due: "2027-02-15", started: "2026-12-02", people: [{ name: "Stanley Nzessi", role: "Can view" }] },
+  { id: "edi", name: "EDI", color: "#2F9E77", owner: ME, due: "2027-01-31", parent: "operations", started: "2026-12-02", people: [] },
 ];
 
 export const TRACKER_STEPS = [
-  { id: "s1", projectId: "finance", title: "Clean up billing@goorin.com Inbox", owner: "Stanley Nzessi", due: "2026-12-11" },
+  { id: "s1", projectId: "finance", title: "Clean up billing@goorin.com Inbox", owner: "Stanley Nzessi", due: "2026-12-11", note: "Go through inbox, delete and unsubscribe from junk, and then archive anything that does not need action into the appropriate year archive" },
   { id: "s2", projectId: "finance", title: "Brex Credit Card", owner: "Stanley Nzessi", due: "2026-12-14" },
   { id: "s3", projectId: "finance", title: "Bill.com Reconciliation", owner: "Stanley Nzessi", due: "2026-12-14" },
   { id: "s4", projectId: "finance", title: "ASI Invoices that are able to be posted, post them, ones that cannot be posted, add to spreadsheet", owner: "Stanley Nzessi", due: "2026-12-15" },
@@ -24,13 +24,18 @@ export const TRACKER_STEPS = [
 ];
 
 export const TRACKER_ACTIVITY = [
-  { id: "a1", who: "Stanley Nzessi", text: "completed “Collect November supplier statements”", when: "Dec 7" },
-  { id: "a2", who: "Stanley Nzessi", text: "added 6 steps to Finance", when: "Dec 5" },
-  { id: "a3", who: ME, text: "completed “Set up invoice tracking spreadsheet”", when: "Dec 4" },
-  { id: "a4", who: "Stanley Nzessi", text: "shared Finance with you", when: "Dec 3" },
-  { id: "a5", who: ME, text: "created EDI inside Operations", when: "Dec 2" },
-  { id: "a6", who: ME, text: "created Operations", when: "Dec 2" },
+  { id: "a1", who: "Stanley Nzessi", text: "completed “Collect November supplier statements”", when: "Dec 7", projectId: "finance" },
+  { id: "a2", who: "Stanley Nzessi", text: "added 6 steps to Finance", when: "Dec 5", projectId: "finance" },
+  { id: "a3", who: ME, text: "completed “Set up invoice tracking spreadsheet”", when: "Dec 4", projectId: "finance" },
+  { id: "a4", who: "Stanley Nzessi", text: "shared Finance with you", when: "Dec 3", projectId: "finance" },
+  { id: "a5", who: ME, text: "created EDI inside Operations", when: "Dec 2", projectId: "edi" },
+  { id: "a6", who: ME, text: "created Operations", when: "Dec 2", projectId: "operations" },
 ];
+
+export const PEOPLE = [ME, "Stanley Nzessi", "Jamie Lee", "Dana Cole"];
+export const ROLES = ["Can edit", "Can view"];
+export const REMIND_WHEN = ["On the due date, 9:00 AM", "1 day before", "3 days before", "1 week before"];
+export const TRACKER_REMINDERS = [{ id: "r1", projectId: "operations", stepId: "s10", when: "1 day before" }];
 
 const toDate = (iso) => new Date(`${iso}T00:00:00`);
 export const daysTo = (iso) => Math.round((toDate(iso) - TODAY) / 864e5);

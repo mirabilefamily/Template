@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Plus, Search, Users } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Plus, Search, Users } from "lucide-react";
 import { daysTo, fmtDate, who } from "../../data/tracker";
 import { Panel, META, FIELD } from "../../components/dev/ui";
 import { StepRow, StepGroups, ProgressBar } from "../../components/tracker/StepRow";
@@ -16,7 +16,7 @@ const AddStep = ({ projectId, onAdd }) => {
   );
 };
 
-const ProjectCard = ({ project, all, steps, open, onOpenToggle, onToggle, onAdd, nested }) => {
+const ProjectCard = ({ project, all, steps, open, onOpenToggle, onToggle, onAdd, onOpen, nested }) => {
   const mine = steps.filter((s) => s.projectId === project.id).sort((a, b) => (!!a.done - !!b.done) || a.due.localeCompare(b.due));
   const openN = mine.filter((s) => !s.done).length;
   const late = mine.filter((s) => !s.done && daysTo(s.due) < 0).length;
@@ -27,7 +27,8 @@ const ProjectCard = ({ project, all, steps, open, onOpenToggle, onToggle, onAdd,
   const Wrap = nested ? "div" : Panel;
   return (
     <Wrap className={nested ? "border-t border-slate-100 bg-slate-50/60" : "overflow-hidden"} data-testid={`project-card-${project.id}`}>
-      <button data-testid={`project-toggle-${project.id}`} aria-expanded={isOpen} onClick={() => onOpenToggle(project.id)} className={`flex w-full flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 text-left transition-colors duration-200 hover:bg-slate-50 ${nested ? "pl-9" : ""}`}>
+      <div className={`flex items-center transition-colors duration-200 hover:bg-slate-50 ${nested ? "pl-4" : ""}`}>
+      <button data-testid={`project-toggle-${project.id}`} aria-expanded={isOpen} onClick={() => onOpenToggle(project.id)} className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 py-4 pl-5 pr-3 text-left">
         <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: project.color }} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-base font-semibold text-slate-950">{project.name}{project.shared && <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600"><Users size={11} />Shared with you</span>}</span>
@@ -37,21 +38,23 @@ const ProjectCard = ({ project, all, steps, open, onOpenToggle, onToggle, onAdd,
         <ProgressBar done={mine.length - openN} total={mine.length} color={project.color} />
         <ChevronDown size={16} className={`text-slate-500 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
       </button>
+      <button data-testid={`project-open-${project.id}`} onClick={() => onOpen(project.id)} className="ip-btn-ghost mr-5 !h-9 shrink-0">Open<ArrowUpRight size={14} /></button>
+      </div>
       {isOpen && (
         <div data-testid={`project-body-${project.id}`} className={nested ? "bg-white" : ""}>
-          {mine.filter((s) => !s.done).map((s) => <StepRow key={s.id} step={s} project={project} onToggle={onToggle} onOpen={() => {}} showProject={false} />)}
+          {mine.filter((s) => !s.done).map((s) => <StepRow key={s.id} step={s} project={project} onToggle={onToggle} onOpen={onOpen} showProject={false} />)}
           {!mine.length && <div className={`border-t border-slate-100 px-5 py-4 ${META}`}>No steps yet. Add the first one below.</div>}
           <AddStep projectId={project.id} onAdd={onAdd} />
           {doneN > 0 && <button data-testid={`project-done-toggle-${project.id}`} aria-expanded={showDone} onClick={() => setShowDone((v) => !v)} className="flex w-full items-center gap-1.5 border-t border-slate-100 px-5 py-2.5 text-left text-[13px] font-medium text-slate-600 transition-colors hover:text-slate-950"><ChevronDown size={14} className={`transition-transform duration-200 ${showDone ? "rotate-180" : ""}`} />{showDone ? "Hide" : "Show"} {doneN} completed</button>}
           {showDone && mine.filter((s) => s.done).map((s) => <StepRow key={s.id} step={s} project={project} onToggle={onToggle} onOpen={() => {}} showProject={false} />)}
-          {subs.map((p) => <ProjectCard key={p.id} project={p} all={all} steps={steps} open={open} onOpenToggle={onOpenToggle} onToggle={onToggle} onAdd={onAdd} nested />)}
+          {subs.map((p) => <ProjectCard key={p.id} project={p} all={all} steps={steps} open={open} onOpenToggle={onOpenToggle} onToggle={onToggle} onAdd={onAdd} onOpen={onOpen} nested />)}
         </div>
       )}
     </Wrap>
   );
 };
 
-export function AllProjects({ projects, steps, open, onOpenToggle, onToggle, onAdd }) {
+export function AllProjects({ projects, steps, open, onOpenToggle, onToggle, onAdd, onOpen }) {
   const [q, setQ] = useState("");
   const match = (p) => !q || `${p.name} ${p.owner}`.toLowerCase().includes(q.toLowerCase()) || steps.some((s) => s.projectId === p.id && s.title.toLowerCase().includes(q.toLowerCase()));
   const roots = projects.filter((p) => !p.parent && (match(p) || projects.some((c) => c.parent === p.id && match(c))));
@@ -61,7 +64,7 @@ export function AllProjects({ projects, steps, open, onOpenToggle, onToggle, onA
         <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
         <input data-testid="tracker-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search projects and steps…" className={`${FIELD} pl-10`} />
       </div>
-      {roots.map((p) => <ProjectCard key={p.id} project={p} all={projects} steps={steps} open={open} onOpenToggle={onOpenToggle} onToggle={onToggle} onAdd={onAdd} />)}
+      {roots.map((p) => <ProjectCard key={p.id} project={p} all={projects} steps={steps} open={open} onOpenToggle={onOpenToggle} onToggle={onToggle} onAdd={onAdd} onOpen={onOpen} />)}
       {!roots.length && <Panel className={`px-5 py-8 ${META}`} data-testid="tracker-projects-empty">No projects match “{q}”.</Panel>}
     </div>
   );
