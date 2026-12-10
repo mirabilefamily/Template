@@ -1,0 +1,22 @@
+{
+  "summary": "Frontend-only tests of the new Project Tracker project detail page. All 18 requested flows passed: entry from Dashboard progress row, step title, and All projects Open button; back navigation; header title/status/owner; Edit project inline form; Summary strip (deadline/progress/owner/started); step complete+undo-toggle; sort by Due/Name/Assigned to; step edit (title/due/owner/note); step delete with Undo; per-step reminder chip toggle (adds Reminders row); add step (reveals date field + button); sub-projects open and parent back-link; add sub-project; People role change + remove + invite JL; Reminders add via form with reminder-target/when/save; empty state copy; History toggle + entries added for edit/complete/share/add-step/create-sub; new project creation opens new page with empty state. Mobile (390px) shows 0px horizontal overflow. No console errors (only PostHog bot-filter warning).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Minor: api.addReminder/removeReminder do not append a History entry; spec didn't require it but it's inconsistent with other actions (edit/complete/share/add-step/sub create all log).",
+    "Minor: Unused import 'who' in ProjectPage.jsx.",
+    "Minor: ProjectSteps.jsx 'Pick' is exported and re-imported by ProjectSide.jsx — fine but creates an unusual circular-ish dependency between step and side modules; consider moving Pick to shared/ui."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a", "frontend": "100%"},
+  "seed_data_creation": "In-memory only; created TEST_New step, TEST_Sub sub-project, TEST_New project — all reset on reload.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "All project-page flows work. Sort select and shadcn Select options work with click force=True. Hover-revealed row action buttons require .hover() before clicking or force=True. State resets on reload — do tests in a single session."
+}

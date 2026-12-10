@@ -75,7 +75,7 @@ export default function ProjectTracker() {
       log(`created ${name} inside ${parent.name}`, parentId);
       toast.success(`${name} added to ${parent.name}`);
     },
-    addReminder: (r) => { setReminders((p) => [...p, { ...r, id: `r-${Date.now()}` }]); toast.success("Reminder set"); },
+    addReminder: (r) => { setReminders((p) => [...p, { ...r, id: `r-${Date.now()}` }]); log(`set a reminder (${r.when.toLowerCase()})`, r.projectId); toast.success("Reminder set"); },
     removeReminder: (id) => setReminders((p) => p.filter((r) => r.id !== id)),
     toggleReminder: (step) => {
       const has = reminders.find((r) => r.stepId === step.id);

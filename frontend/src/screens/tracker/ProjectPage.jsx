@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, Bell, Pencil, Share2 } from "lucide-react";
-import { ME, daysTo, dueLabel, fmtDate, initials, who } from "../../data/tracker";
+import { ME, daysTo, dueLabel, fmtDate, initials } from "../../data/tracker";
 import { Panel, Reveal, LABEL, META, FIELD } from "../../components/dev/ui";
 import { ProjectSteps } from "../../components/tracker/ProjectSteps";
 import { SubProjects, People, Reminders, History } from "../../components/tracker/ProjectSide";

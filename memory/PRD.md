@@ -47,6 +47,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - Project Tracker polish: two-week day strip above Deadlines (dot per open step, click a day to filter), own steps show "You", completed steps in a project fold under "Show N completed", My tasks hides the redundant owner. Self-checked by screenshot and clicks (no testing agent on this pass).
 
+- Project page added inside Project Tracker (screens/tracker/ProjectPage.jsx, components/tracker/ProjectSteps.jsx, ProjectSide.jsx). Opens from Dashboard progress rows, step titles, and "Open" on All projects cards; New project opens its page directly. Contains: header with status + Remind/Share/Edit, summary strip, steps (sort, tick, inline edit of name/due/assignee/note, delete with undo, per-step reminder, add with date), sub-projects (open/add, "Part of" link), People (roles, remove, invite), Reminders (add/remove), History. Tested by testing agent (iteration_5.json, all passed).
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
