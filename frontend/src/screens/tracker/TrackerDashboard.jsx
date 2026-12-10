@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { ME, daysTo, fmtDate, initials } from "../../data/tracker";
+import { ME, NEXT_14, daysTo, fmtDate, initials } from "../../data/tracker";
 import { Panel, Badge, Reveal, TITLE, META, HEAD } from "../../components/dev/ui";
 import { StepGroups, StepRow, ProgressBar } from "../../components/tracker/StepRow";
 
@@ -12,16 +12,40 @@ const Scope = ({ value, onChange }) => (
   </div>
 );
 
+/* Two-week strip: one dot per open step, tinted by project. Click a day to show only that day. */
+const DayStrip = ({ rows, projects, day, onDay }) => (
+  <div className="ip-noscroll overflow-x-auto border-t border-slate-100 px-5 py-3" data-testid="deadline-strip">
+    <div className="grid min-w-[560px] grid-cols-[repeat(14,minmax(0,1fr))] gap-1">
+      {NEXT_14.map((d, i) => {
+        const due = rows.filter((s) => s.due === d.iso);
+        const on = day === d.iso;
+        return (
+          <button key={d.iso} data-testid={`deadline-day-${d.iso}`} aria-pressed={on} disabled={!due.length} onClick={() => onDay(on ? null : d.iso)} className={`flex flex-col items-center rounded-lg py-1.5 transition-colors duration-200 ${on ? "bg-slate-900 text-white" : due.length ? "hover:bg-slate-100" : "cursor-default"} ${d.weekend && !on ? "opacity-50" : ""}`}>
+            <span className={`text-[10px] font-medium uppercase tracking-[0.08em] ${on ? "text-white/70" : i === 0 ? "text-[#C2412D]" : "text-slate-500"}`}>{i === 0 ? "Today" : d.dow}</span>
+            <span className={`mt-0.5 text-sm font-semibold ${on ? "" : due.length ? "text-slate-950" : "text-slate-400"}`}>{d.day}</span>
+            <span className="mt-1 flex h-1.5 gap-0.5">{due.slice(0, 4).map((s) => <span key={s.id} className="h-1.5 w-1.5 rounded-full" style={{ background: on ? "#fff" : projects.find((p) => p.id === s.projectId).color }} />)}</span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
+
 const Deadlines = ({ steps, projects, onToggle, onOpen }) => {
   const [scope, setScope] = useState("all");
-  const rows = steps.filter((s) => !s.done && daysTo(s.due) <= 14 && (scope === "all" || s.owner === ME));
+  const [day, setDay] = useState(null);
+  const inScope = steps.filter((s) => !s.done && daysTo(s.due) <= 14 && (scope === "all" || s.owner === ME));
+  const picked = day && inScope.some((s) => s.due === day) ? day : null;
+  const rows = picked ? inScope.filter((s) => s.due === picked) : inScope;
   return (
     <Panel className="overflow-hidden" data-testid="tracker-deadlines">
       <div className={HEAD}>
         <div><h2 className={TITLE}>Deadlines <span className="ml-1 font-normal text-slate-400" data-testid="deadline-count">{rows.length}</span></h2></div>
         <div className="flex items-center gap-3"><span className={`hidden sm:inline ${META}`}>Overdue and next 14 days</span><Scope value={scope} onChange={setScope} /></div>
       </div>
+      <DayStrip rows={inScope} projects={projects} day={picked} onDay={setDay} />
       <StepGroups steps={rows} projects={projects} onToggle={onToggle} onOpen={onOpen} empty="Nothing is due in the next 14 days." />
+      {picked && <button data-testid="deadline-day-clear" onClick={() => setDay(null)} className="w-full border-t border-slate-100 px-5 py-3 text-left text-[13px] font-medium text-slate-600 transition-colors hover:text-slate-950">Show all {inScope.length} deadlines</button>}
     </Panel>
   );
 };

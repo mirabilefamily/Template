@@ -45,6 +45,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - Project Tracker page added (module switch at top: Development | Project Tracker). Files: screens/tracker/*, components/tracker/StepRow.jsx, data/tracker.js. Tabs: Dashboard (stats, Deadlines grouped Overdue/This week/Next week with Everyone/Mine toggle, Assigned to me, Progress, collapsible Recent activity), My tasks (Open/Done), All projects (expandable cards, nested sub-projects, search, inline add step). Steps can be ticked done with Undo; New project dialog. In-memory sample data, "today" fixed at Dec 9, 2026. Tested by testing agent (iteration_4.json, all passed).
 
+- Project Tracker polish: two-week day strip above Deadlines (dot per open step, click a day to filter), own steps show "You", completed steps in a project fold under "Show N completed", My tasks hides the redundant owner. Self-checked by screenshot and clicks (no testing agent on this pass).
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

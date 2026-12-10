@@ -37,6 +37,13 @@ export const daysTo = (iso) => Math.round((toDate(iso) - TODAY) / 864e5);
 export const fmtDate = (iso) => toDate(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", ...(iso.startsWith("2026") ? {} : { year: "numeric" }) });
 export const monthOf = (iso) => toDate(iso).toLocaleDateString("en-US", { month: "short" });
 export const dayOf = (iso) => toDate(iso).getDate();
+export const who = (name) => (name === ME ? "You" : name);
+const pad = (n) => String(n).padStart(2, "0");
+/* The next 14 days starting today, as ISO dates */
+export const NEXT_14 = Array.from({ length: 14 }, (_, i) => {
+  const d = new Date(TODAY); d.setDate(d.getDate() + i);
+  return { iso: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, day: d.getDate(), dow: d.toLocaleDateString("en-US", { weekday: "short" }), weekend: [0, 6].includes(d.getDay()) };
+});
 export const initials = (name) => name.split(" ").map((w) => w[0]).join("").slice(0, 2);
 
 export const dueLabel = (n) => {

@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { BUCKETS, daysTo, dueLabel, monthOf, dayOf, fmtDate } from "../../data/tracker";
+import { BUCKETS, daysTo, dueLabel, monthOf, dayOf, fmtDate, who } from "../../data/tracker";
 import { META } from "../dev/ui";
 
 export const CheckDot = ({ done, onClick, testId, label }) => (
@@ -26,7 +26,7 @@ export const StepRow = ({ step, project, onToggle, onOpen, showProject = true, s
         <span className={`mt-0.5 flex flex-wrap items-center gap-x-1.5 ${META}`}>
           {showProject && <><span className="h-2 w-2 rounded-full" style={{ background: project.color }} /><span className="text-slate-700">{project.name}</span></>}
           {showProject && showOwner && <span>·</span>}
-          {showOwner && <span>{step.owner}</span>}
+          {showOwner && <span>{who(step.owner)}</span>}
           {!showTile && <><span>·</span><span>{fmtDate(step.due)}</span></>}
         </span>
       </button>
@@ -38,7 +38,7 @@ export const StepRow = ({ step, project, onToggle, onOpen, showProject = true, s
 };
 
 /* Steps grouped under Overdue / This week / Next week / Later */
-export const StepGroups = ({ steps, projects, onToggle, onOpen, empty }) => {
+export const StepGroups = ({ steps, projects, onToggle, onOpen, empty, showOwner }) => {
   const sorted = [...steps].sort((a, b) => a.due.localeCompare(b.due));
   if (!sorted.length) return <div className={`border-t border-slate-100 px-5 py-8 ${META}`} data-testid="steps-empty">{empty}</div>;
   return BUCKETS.map((b) => {
@@ -47,7 +47,7 @@ export const StepGroups = ({ steps, projects, onToggle, onOpen, empty }) => {
     return (
       <div key={b.id} data-testid={`step-group-${b.id}`}>
         <div className={`flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] ${b.id === "overdue" ? "text-rose-700" : "text-slate-500"}`}>{b.label}<span className="font-normal text-slate-400">{rows.length}</span></div>
-        {rows.map((s) => <StepRow key={s.id} step={s} project={projects.find((p) => p.id === s.projectId)} onToggle={onToggle} onOpen={onOpen} />)}
+        {rows.map((s) => <StepRow key={s.id} step={s} project={projects.find((p) => p.id === s.projectId)} onToggle={onToggle} onOpen={onOpen} showOwner={showOwner} />)}
       </div>
     );
   });

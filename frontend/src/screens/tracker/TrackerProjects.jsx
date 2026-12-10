@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, Plus, Search, Users } from "lucide-react";
-import { ME, daysTo, fmtDate } from "../../data/tracker";
+import { daysTo, fmtDate, who } from "../../data/tracker";
 import { Panel, META, FIELD } from "../../components/dev/ui";
 import { StepRow, StepGroups, ProgressBar } from "../../components/tracker/StepRow";
 
@@ -22,6 +22,8 @@ const ProjectCard = ({ project, all, steps, open, onOpenToggle, onToggle, onAdd,
   const late = mine.filter((s) => !s.done && daysTo(s.due) < 0).length;
   const subs = all.filter((p) => p.parent === project.id);
   const isOpen = open.includes(project.id);
+  const [showDone, setShowDone] = useState(false);
+  const doneN = mine.length - openN;
   const Wrap = nested ? "div" : Panel;
   return (
     <Wrap className={nested ? "border-t border-slate-100 bg-slate-50/60" : "overflow-hidden"} data-testid={`project-card-${project.id}`}>
@@ -29,7 +31,7 @@ const ProjectCard = ({ project, all, steps, open, onOpenToggle, onToggle, onAdd,
         <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: project.color }} />
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-base font-semibold text-slate-950">{project.name}{project.shared && <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600"><Users size={11} />Shared with you</span>}</span>
-          <span className={`block ${META}`}>{project.owner === ME ? "You" : project.owner} · due {fmtDate(project.due)} · {openN} open{subs.length > 0 && ` · ${subs.length} sub-project`}</span>
+          <span className={`block ${META}`}>{who(project.owner)} · due {fmtDate(project.due)} · {openN} open{subs.length > 0 && ` · ${subs.length} sub-project`}</span>
         </span>
         {late > 0 && <span className="rounded-md bg-rose-50 px-2 py-0.5 text-[13px] font-medium text-rose-700">{late} overdue</span>}
         <ProgressBar done={mine.length - openN} total={mine.length} color={project.color} />
@@ -37,8 +39,11 @@ const ProjectCard = ({ project, all, steps, open, onOpenToggle, onToggle, onAdd,
       </button>
       {isOpen && (
         <div data-testid={`project-body-${project.id}`} className={nested ? "bg-white" : ""}>
-          {mine.map((s) => <StepRow key={s.id} step={s} project={project} onToggle={onToggle} onOpen={() => {}} showProject={false} />)}
+          {mine.filter((s) => !s.done).map((s) => <StepRow key={s.id} step={s} project={project} onToggle={onToggle} onOpen={() => {}} showProject={false} />)}
+          {!mine.length && <div className={`border-t border-slate-100 px-5 py-4 ${META}`}>No steps yet. Add the first one below.</div>}
           <AddStep projectId={project.id} onAdd={onAdd} />
+          {doneN > 0 && <button data-testid={`project-done-toggle-${project.id}`} aria-expanded={showDone} onClick={() => setShowDone((v) => !v)} className="flex w-full items-center gap-1.5 border-t border-slate-100 px-5 py-2.5 text-left text-[13px] font-medium text-slate-600 transition-colors hover:text-slate-950"><ChevronDown size={14} className={`transition-transform duration-200 ${showDone ? "rotate-180" : ""}`} />{showDone ? "Hide" : "Show"} {doneN} completed</button>}
+          {showDone && mine.filter((s) => s.done).map((s) => <StepRow key={s.id} step={s} project={project} onToggle={onToggle} onOpen={() => {}} showProject={false} />)}
           {subs.map((p) => <ProjectCard key={p.id} project={p} all={all} steps={steps} open={open} onOpenToggle={onOpenToggle} onToggle={onToggle} onAdd={onAdd} nested />)}
         </div>
       )}
@@ -64,7 +69,7 @@ export function AllProjects({ projects, steps, open, onOpenToggle, onToggle, onA
 
 export function MyTasks({ projects, steps, onToggle, onOpen }) {
   const [view, setView] = useState("open");
-  const mine = steps.filter((s) => s.owner === ME);
+  const mine = steps.filter((s) => who(s.owner) === "You");
   const rows = mine.filter((s) => (view === "done" ? s.done : !s.done));
   return (
     <Panel className="overflow-hidden" data-testid="tracker-mytasks">
@@ -77,8 +82,8 @@ export function MyTasks({ projects, steps, onToggle, onOpen }) {
         </div>
       </div>
       {view === "open"
-        ? <StepGroups steps={rows} projects={projects} onToggle={onToggle} onOpen={onOpen} empty="You are all caught up." />
-        : rows.length ? rows.map((s) => <StepRow key={s.id} step={s} project={projects.find((p) => p.id === s.projectId)} onToggle={onToggle} onOpen={onOpen} />) : <div className={`border-t border-slate-100 px-5 py-8 ${META}`}>Nothing completed yet.</div>}
+        ? <StepGroups steps={rows} projects={projects} onToggle={onToggle} onOpen={onOpen} showOwner={false} empty="You are all caught up." />
+        : rows.length ? rows.map((s) => <StepRow key={s.id} step={s} project={projects.find((p) => p.id === s.projectId)} onToggle={onToggle} onOpen={onOpen} showOwner={false} />) : <div className={`border-t border-slate-100 px-5 py-8 ${META}`}>Nothing completed yet.</div>}
     </Panel>
   );
 }
