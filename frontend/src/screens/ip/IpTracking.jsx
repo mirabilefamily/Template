@@ -2,61 +2,17 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { TRADEMARKS, COPYRIGHTS, TM_TYPES, IP_TODAY, isLate } from "../../data/ip";
-import { ease, FIELD, LABEL } from "../../components/dev/ui";
+import { TRADEMARKS, COPYRIGHTS, IP_TODAY, isLate } from "../../data/ip";
+import { ease } from "../../components/dev/ui";
 import { Segmented } from "../../components/dev/shared";
-import { Pick } from "../../components/inbound/bits";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../../components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../components/ui/dropdown-menu";
 import IpOverview from "./IpOverview";
 import { Trademarks, Copyrights, Deadlines } from "./IpTables";
 import MarkDrawer from "./MarkDrawer";
-import { CrPhoto, PhotoPick } from "../../components/ip/bits";
+import { AddMark, AddCopyright } from "./AddDialogs";
 import CopyrightDrawer from "./CopyrightDrawer";
 
 const NO_FILTER = { win: "all", kind: "All", progress: "All" };
-
-const AddMark = ({ open, onClose, onCreate }) => {
-  const blank = { mark: "", country: "", classes: "25", type: TM_TYPES[0] };
-  const [d, setD] = useState(blank);
-  const set = (k) => (e) => setD((p) => ({ ...p, [k]: e.target ? e.target.value : e }));
-  const ok = d.mark.trim() && d.country.trim() && d.classes.trim();
-  return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent data-testid="ip-add-dialog" className="sm:max-w-md">
-        <form onSubmit={(e) => { e.preventDefault(); if (!ok) return; onCreate(d); setD(blank); }} className="space-y-4">
-          <DialogHeader><DialogTitle>Add trademark</DialogTitle><DialogDescription>It starts as Pending. Add its numbers and deadlines once it is filed.</DialogDescription></DialogHeader>
-          <label className="block"><span className={LABEL}>Mark</span><input data-testid="ip-add-mark" autoFocus value={d.mark} onChange={set("mark")} placeholder="For example: GOORIN BROS." className={`${FIELD} mt-1.5`} /></label>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block"><span className={LABEL}>Country or office</span><input data-testid="ip-add-country" value={d.country} onChange={set("country")} placeholder="Japan" className={`${FIELD} mt-1.5`} /></label>
-            <label className="block"><span className={LABEL}>Classes</span><input data-testid="ip-add-classes" value={d.classes} onChange={set("classes")} placeholder="25" className={`${FIELD} mt-1.5`} /></label>
-          </div>
-          <div><div className={`mb-1.5 ${LABEL}`}>Type</div><Pick testId="ip-add-type" value={d.type} onChange={set("type")} options={TM_TYPES} /></div>
-          <DialogFooter className="gap-2"><button type="button" data-testid="ip-add-cancel" onClick={onClose} className="ip-btn-ghost">Cancel</button><button type="submit" data-testid="ip-add-create" disabled={!ok} className="ip-btn-ink disabled:cursor-not-allowed disabled:opacity-50">Add trademark</button></DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-};
-
-const AddCopyright = ({ open, onClose, onCreate }) => {
-  const [title, setTitle] = useState("");
-  const [reg, setReg] = useState("");
-  const [photo, setPhoto] = useState(null);
-  return (
-    <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent data-testid="ip-add-cr-dialog" className="sm:max-w-md">
-        <form onSubmit={(e) => { e.preventDefault(); if (!title.trim()) return; onCreate(title.trim(), reg.trim(), photo); setTitle(""); setReg(""); setPhoto(null); }} className="space-y-4">
-          <DialogHeader><DialogTitle>Add copyright</DialogTitle><DialogDescription>It starts as Pending until the registration is granted.</DialogDescription></DialogHeader>
-          <PhotoPick testId="ip-add-cr-photo" onPick={setPhoto} className="flex items-center gap-3 rounded-xl border border-dashed border-slate-300 p-3 transition-colors hover:border-slate-500"><CrPhoto item={{ photo, title: "New work" }} className="h-14 w-14 rounded-lg" /><span><span className="block text-sm font-medium text-slate-950">{photo ? "Change photo" : "Add a photo of the work"}</span><span className="block text-[13px] text-slate-500">Optional. JPG or PNG.</span></span></PhotoPick>
-          <label className="block"><span className={LABEL}>Title of the work</span><input data-testid="ip-add-cr-title" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Rooster patch artwork" className={`${FIELD} mt-1.5`} /></label>
-          <label className="block"><span className={LABEL}>Case or registration number (optional)</span><input data-testid="ip-add-cr-reg" value={reg} onChange={(e) => setReg(e.target.value)} placeholder="Case 1-..." className={`${FIELD} mt-1.5`} /></label>
-          <DialogFooter className="gap-2"><button type="button" data-testid="ip-add-cr-cancel" onClick={onClose} className="ip-btn-ghost">Cancel</button><button type="submit" data-testid="ip-add-cr-create" disabled={!title.trim()} className="ip-btn-ink disabled:cursor-not-allowed disabled:opacity-50">Add copyright</button></DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-};
 
 export default function IpTracking() {
   const [copyrights, setCopyrights] = useState(COPYRIGHTS);
@@ -105,15 +61,15 @@ export default function IpTracking() {
   };
   const create = (d) => {
     const id = `tm-${Date.now()}`;
-    setMarks((ms) => [{ id, mark: d.mark.trim(), type: d.type, logo: "word", country: d.country.trim(), route: "Local", classes: d.classes.trim(), reg: "Not filed yet", regDate: IP_TODAY, status: "Pending", owner: "Goorin Bros Inc.", goods: "", deadlines: [], history: [{ text: "Added by hand", when: "Just now" }] }, ...ms]);
+    setMarks((ms) => [{ id, mark: d.mark.trim(), type: d.type, logo: d.logo, country: d.country.trim(), route: d.route, classes: d.classes, app: d.app.trim() || undefined, reg: "Not filed yet", regDate: IP_TODAY, status: "Pending", owner: "Goorin Bros Inc.", goods: "", deadlines: [], history: [{ text: "Added by hand", when: "Just now" }] }, ...ms]);
     setDialog(null); setTab("trademarks"); setOpen(id);
     toast.success(`${d.mark.trim()} added`);
   };
 
-  const createCopyright = (title, reg, photo) => {
-    setCopyrights((cs) => [{ id: `c-${Date.now()}`, title, reg: reg || "Not filed yet", regDate: IP_TODAY, status: "Pending", kind: "Visual art", photo }, ...cs]);
+  const createCopyright = (d) => {
+    setCopyrights((cs) => [{ ...d, id: `c-${Date.now()}`, reg: d.reg || "Not filed yet" }, ...cs]);
     setDialog(null); setTab("copyrights");
-    toast.success(`${title} added`);
+    toast.success(`${d.title} added`);
   };
   const deadlines = marks.flatMap((m) => m.deadlines.map((d) => ({ ...d, mark: m })));
   const late = deadlines.filter(isLate).length;

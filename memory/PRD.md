@@ -76,6 +76,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - IP Tracking copyright photos: thumbnail in each Copyrights row, large photo in the side panel with Change photo, optional photo in the Add copyright form. The 10 sample photos are AI-generated placeholder patches (URLs in data/ip.js), not the registered artwork; picked photos are browser-only (object URLs). Self-checked by screenshot + upload clicks.
 
+- IP Tracking add forms redesigned (screens/ip/AddDialogs.jsx): Add trademark has live preview, type cards, office quick-picks, class chips (multi), filing route, optional application no.; Add copyright has drag-and-drop photo area, type and status chips, number and date. Self-checked desktop both forms; phone width checked for copyright only.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
