@@ -24,7 +24,7 @@ export const FORWARDERS = [
   { id: "expeditors", name: "Expeditors", email: "ocean@expeditors.example" },
 ];
 /* Sample replies used when "Check inbox" finds an answer */
-export const SAMPLE_QUOTES = { silq: { price: 4850, days: 24 }, flexport: { price: 5120, days: 21 }, expeditors: { price: 4640, days: 29 } };
+export const SAMPLE_QUOTES = { silq: { price: 4850, days: 24, free: 7, valid: "2026-12-20" }, flexport: { price: 5390, days: 21, free: 5, valid: "2026-12-17" }, expeditors: { price: 4640, days: 29, free: 10, valid: "2026-12-24" } };
 
 const toDate = (iso) => new Date(`${iso}T00:00:00`);
 export const ibDays = (iso) => Math.round((toDate(iso) - toDate(IB_TODAY)) / 864e5);

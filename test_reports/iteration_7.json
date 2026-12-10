@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only testing of Inbound Planner group page, settings nav, modes, lifecycle and responsive. Core group page flow (open from Groups row, summary stats 208/32,670/114/47.1/Dec 14, ShipFill FCL 40' 81%, workflow steps with correct current step 'Freight quotes', Next 'Resend quote requests' -> resend -> Flexport back to 'Waiting for reply' -> label flips to 'Award a quote below', check inbox brings 2 cards with Lowest/Fastest tags, award Expeditors -> Booked -> Mark shipped -> Mark delivered, Delivered has no cancel) all works. Cancel+Undo restores group. New group lifecycle (rec-accept-r1 => CONS-2026-0008 Draft truck, Open group toast, Ask factory -> Confirm list -> 3 waiting -> Check inbox -> 3 quote cards) works. Settings side nav switches all 8 sections. Locations tick/untick updates loc count and destinations. LCL limit = 20 makes ASI China (13.7) show LCL. Responsive 390px: no horizontal overflow on group page or settings. No console errors on module navigation.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GroupPage auto-award log", "issue": "Auto-award booking happens correctly (status -> Booked), but no 'Awarded <group> to <forwarder> automatically (lowest quote)' entry appears in Overview 'Done for you'. Logs only show 'Read the quote from <fwd>' entries.", "selector": "[data-testid^=ib-log-]", "priority": "HIGH"},
+      {"component": "ModeTag (bits.jsx)", "issue": "All transport-mode labels render with a '(assumed)' suffix (e.g. 'Parcel (assumed)', 'Truck (assumed)', 'Ocean (assumed)'). Per the brief, modes are now explicitly defined per supplier so '(assumed)' is misleading copy.", "selector": "[data-testid^=rec-mode-], GroupPage ModeTag", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix auto-award log entry: in InboundPlanner.checkInbox, the `auto.forEach(note(...))` call runs before the setGroups updater executes (React defers the updater until render), so `auto` is still empty. Move the award-detection logic out of the setGroups updater (compute the auto-award list first, then call setGroups AND note). Example: compute `const autos = groups.filter(g => g.status==='quoting' && g.autoAward && g.requests.every(r => r.state==='waiting' || SAMPLE_QUOTES[r.fwd])).map(...)` before setGroups, use it both to set state and to push notes.",
+    "Remove the ' (assumed)' suffix in /app/frontend/src/components/inbound/bits.jsx ModeTag, now that modes are defined per supplier."
+  ],
+  "critical_code_review_comments": [
+    "InboundPlanner.jsx checkInbox: mutating a captured `auto` array inside a setGroups updater is unreliable because React does not run the updater synchronously; the subsequent `auto.forEach` observes an empty array. Compute derived data outside the updater.",
+    "GroupPage.jsx is ~190 lines and well structured; nothing to split.",
+    "ModeTag hardcoded '(assumed)' copy conflicts with the new supplier->mode mapping."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a", "frontend": "~92%"},
+  "seed_data_creation": "",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All data is in-memory and resets on reload. Auto-award triggers group status change but fails to append to 'Done for you' log due to React state-updater timing. ModeTag suffix '(assumed)' appears everywhere a mode is shown.",
+  "rca of the issue": "Auto-award log bug: In InboundPlanner.jsx (lines ~91-107) the checkInbox function declares `const auto = []` and pushes to it inside the setGroups((gs) => gs.map(...)) callback. React defers the state updater to the next render, so when `auto.forEach(...)` runs immediately after setGroups is queued, `auto` is still empty, and no note() is called. Reproduction: toggle gp-auto-award on CONS-2026-0007, click Resend, click Check inbox; status becomes Booked (Expeditors $4,640) but Overview 'Done for you' never shows 'Awarded CONS-2026-0007 to Expeditors automatically (lowest quote)'. Fix: compute the auto-award list before calling setGroups so note() has data to log."
+}

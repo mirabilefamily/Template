@@ -93,7 +93,7 @@ export default function InboundPlanner() {
       setChecked("just now");
       if (!waiting.length) return toast("No new replies");
       const auto = [];
-      setGroups((gs) => gs.map((g) => {
+      const nextGroups = groups.map((g) => {
         if (g.status !== "quoting") return g;
         const requests = g.requests.map((r) => (r.state === "waiting" ? { ...r, state: "quoted", ...SAMPLE_QUOTES[r.fwd] } : r));
         const next = { ...g, updated: "Just now", requests };
@@ -101,9 +101,10 @@ export default function InboundPlanner() {
         const best = requests.reduce((a, b) => (b.price < a.price ? b : a));
         auto.push(`${g.id} to ${fwdName(best.fwd)}`);
         return { ...next, ...booked(g, best) };
-      }));
-      auto.forEach((t) => note(`Awarded ${t} automatically (lowest quote)`));
+      });
+      setGroups(nextGroups);
       waiting.forEach(({ g, r }) => note(`Read the quote from ${fwdName(r.fwd)} for ${g.id}`));
+      auto.forEach((t) => note(`Awarded ${t} automatically (lowest quote)`));
       toast.success(`${waiting.length} new quote${waiting.length > 1 ? "s" : ""} in`, { description: "Sample replies for this mockup." });
     },
     award: (id, fwd) => {
@@ -155,7 +156,7 @@ export default function InboundPlanner() {
         {tab === "overview" && <InboundOverview recs={recs} groups={groups} log={log} dryRun={settings.dryRun} eligible={eligible} lclLimit={lclLimit} api={api} />}
         {tab === "recs" && <Recommendations recs={recs} risk={risk} setRisk={setRisk} lclLimit={lclLimit} onPacking={() => setPacking(true)} api={api} />}
         {tab === "groups" && <Groups groups={groups} stage={stage} setStage={setStage} lclLimit={lclLimit} checked={checked} onPacking={() => setPacking(true)} api={api} />}
-        {tab === "bid" && <BidAward groups={groups} api={api} />}
+        {tab === "bid" && <BidAward groups={groups} priceWeight={settings.priceWeight} api={api} />}
         {tab === "ships" && <Shipments groups={groups} api={api} />}
         {tab === "settings" && <InboundSettings sec={sec} setSec={setSec} settings={settings} set={(k, v) => setSettings((s) => ({ ...s, [k]: v }))} />}
       </motion.main>
