@@ -69,6 +69,7 @@ const Pipeline = ({ recs, groups, dryRun, eligible, api }) => {
             <span className="flex items-center gap-1.5 text-[13px] text-slate-500"><span className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-medium ${s.n ? "bg-[#EC6B5A] text-white" : "border border-slate-300 text-slate-500"}`}>{i + 1}</span>{s.label}</span>
             <span className="mt-2 flex items-baseline gap-1.5"><span className={`font-display text-[28px] font-semibold leading-none tracking-tight ${s.n ? "text-slate-950" : "text-slate-300"}`}>{s.n}</span><span className={META}>{s.unit}</span></span>
             <span className={`mt-1.5 block h-5 truncate ${META}`}>{s.sub}</span>
+            {i < steps.length - 1 && <ChevronRight size={16} className="absolute -right-2 top-1/2 z-10 hidden -translate-y-1/2 rounded-full bg-white text-slate-300 lg:block" />}
           </button>
         ))}
       </div>
@@ -119,14 +120,16 @@ export default function InboundOverview({ recs, groups, log, dryRun, eligible, l
   return (
     <div className="space-y-4">
       <StatStrip stats={stats} />
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_1.15fr]">
-        <Reveal><Attention recs={recs} groups={groups} api={api} /></Reveal>
-        <Reveal delay={0.05}><NextReady recs={recs} groups={groups} api={api} /></Reveal>
-      </div>
       <Reveal><Pipeline recs={recs} groups={groups} dryRun={dryRun} eligible={eligible} api={api} /></Reveal>
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <Reveal><Fill recs={recs} lclLimit={lclLimit} api={api} /></Reveal>
-        <Reveal delay={0.05}><Done log={log} api={api} /></Reveal>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_1.15fr]">
+        <div className="space-y-4">
+          <Reveal><Attention recs={recs} groups={groups} api={api} /></Reveal>
+          <Reveal delay={0.05}><Fill recs={recs} lclLimit={lclLimit} api={api} /></Reveal>
+        </div>
+        <div className="space-y-4">
+          <Reveal delay={0.05}><NextReady recs={recs} groups={groups} api={api} /></Reveal>
+          <Reveal delay={0.1}><Done log={log} api={api} /></Reveal>
+        </div>
       </div>
     </div>
   );
