@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, Check, ChevronDown, X } from "lucide-react";
 import { ibDate, ibDays, load } from "../../data/inbound";
 import { LABEL, META } from "../../components/dev/ui";
-import { RiskTag, FillBar } from "../../components/inbound/bits";
+import { RiskTag } from "../../components/inbound/bits";
+import { ShipFill } from "../../components/inbound/ShipFill";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "../../components/ui/sheet";
 import { Checkbox } from "../../components/ui/checkbox";
 
@@ -63,7 +64,7 @@ export default function RecDrawer({ rec, lclLimit, onClose, api }) {
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <div className={`mb-2.5 ${LABEL}`}>Container load</div>
-            <FillBar cbm={cbm} lclLimit={lclLimit} testId="rec-drawer-fill" />
+            <ShipFill cbm={cbm} lclLimit={lclLimit} testId="rec-drawer-fill" />
             <p className={`mt-2.5 ${META}`}>{l.type === "LCL" ? `Ship LCL: ${cbm} CBM is within the ${l.cap} CBM LCL limit.` : `Ship in a ${l.type} container: ${cbm} of ${l.cap} CBM used.`} Volume comes from Fulfil carton sizes.</p>
           </div>
           {rec.note && (

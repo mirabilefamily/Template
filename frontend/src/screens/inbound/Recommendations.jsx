@@ -2,36 +2,37 @@ import { useState } from "react";
 import { AlertTriangle, ArrowRight, Check, FileUp, Search, Ship, SlidersHorizontal, X } from "lucide-react";
 import { ibDate, ibIn } from "../../data/inbound";
 import { Panel, META, LABEL, FIELD } from "../../components/dev/ui";
-import { RiskTag, FillBar, Seg, Pick, Empty } from "../../components/inbound/bits";
+import { ShipFill } from "../../components/inbound/ShipFill";
+import { RiskTag, Seg, Pick, Empty } from "../../components/inbound/bits";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../../components/ui/dialog";
 
 const SORTS = { "Target date": (a, b) => a.ready.localeCompare(b.ready), "Most POs": (a, b) => b.pos - a.pos, "Largest volume": (a, b) => b.cbm - a.cbm };
 
 const Card = ({ rec, lclLimit, api }) => (
-  <Panel className="flex flex-col p-5" data-testid={`rec-card-${rec.id}`}>
-    <div className="flex items-start justify-between gap-4">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2"><h3 className="text-base font-semibold text-slate-950">{rec.supplier}</h3>{rec.risk && <RiskTag />}</div>
-        <div className={`mt-0.5 flex flex-wrap items-center gap-x-2 ${META}`}><span>{rec.origin} → {rec.dest}</span><span className="inline-flex items-center gap-1"><Ship size={13} />Ocean (assumed)</span></div>
+  <Panel className="grid grid-cols-1 gap-x-10 gap-y-5 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:p-6" data-testid={`rec-card-${rec.id}`}>
+    <div className="flex min-w-0 flex-col">
+      <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-semibold text-slate-950">{rec.supplier}</h3>{rec.risk && <RiskTag />}</div>
+      <div className={`mt-0.5 flex flex-wrap items-center gap-x-2 ${META}`}><span>{rec.origin} → {rec.dest}</span><span className="inline-flex items-center gap-1"><Ship size={13} />Ocean (assumed)</span></div>
+      <div className="mt-4 grid grid-cols-4 overflow-hidden rounded-xl border border-slate-200">
+        {[["POs", rec.pos], ["Units", rec.units.toLocaleString("en-US")], ["SKUs", rec.skus], ["CBM", rec.cbm]].map(([k, v], i) => (
+          <div key={k} className={`px-3.5 py-2.5 ${i ? "border-l border-slate-200" : ""}`}><div className={LABEL}>{k}</div><div className="mt-0.5 text-base font-semibold tabular-nums text-slate-950">{v}</div></div>
+        ))}
       </div>
-      <div className="shrink-0 text-right">
+      {rec.note && <div className="mt-3 flex gap-2 rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700"><AlertTriangle size={15} className="mt-0.5 shrink-0" /><span>{rec.note}</span></div>}
+      {rec.flags.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{rec.flags.map((f) => <span key={f} className="rounded-md bg-amber-50 px-2 py-0.5 text-[13px] font-medium text-amber-800">{f}</span>)}</div>}
+      <div className="mt-3 truncate font-mono text-[12px] text-slate-500" data-testid={`rec-pos-${rec.id}`}>{rec.poList.map((p) => p.id).join(", ")}{rec.pos > rec.poList.length && ` +${rec.pos - rec.poList.length} more`}</div>
+    </div>
+    <div className="flex min-w-0 flex-col">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div className={LABEL}>Cargo-ready</div>
-        <div className={`text-base font-semibold ${rec.risk ? "text-rose-700" : "text-slate-950"}`} data-testid={`rec-ready-${rec.id}`}>{ibDate(rec.ready)} <span className="text-[13px] font-normal">· {ibIn(rec.ready)}</span></div>
-        {rec.arriveBy && <div className={META}>Arrive by {ibDate(rec.arriveBy)}</div>}
+        <div className="text-right"><span className={`text-base font-semibold ${rec.risk ? "text-rose-700" : "text-slate-950"}`} data-testid={`rec-ready-${rec.id}`}>{ibDate(rec.ready)} <span className="text-[13px] font-normal">· {ibIn(rec.ready)}</span></span>{rec.arriveBy && <span className={`ml-3 ${META}`}>Arrive by {ibDate(rec.arriveBy)}</span>}</div>
       </div>
-    </div>
-    <div className="mt-4 grid grid-cols-4 overflow-hidden rounded-xl border border-slate-200">
-      {[["POs", rec.pos], ["Units", rec.units.toLocaleString("en-US")], ["SKUs", rec.skus], ["CBM", rec.cbm]].map(([k, v], i) => (
-        <div key={k} className={`px-3.5 py-2.5 ${i ? "border-l border-slate-200" : ""}`}><div className={LABEL}>{k}</div><div className="mt-0.5 text-base font-semibold tabular-nums text-slate-950">{v}</div></div>
-      ))}
-    </div>
-    <div className="mt-4"><FillBar cbm={rec.cbm} lclLimit={lclLimit} testId={`rec-fill-${rec.id}`} /></div>
-    {rec.note && <div className="mt-3 flex gap-2 rounded-lg bg-rose-50 px-3 py-2 text-[13px] text-rose-700"><AlertTriangle size={15} className="mt-0.5 shrink-0" /><span>{rec.note}</span></div>}
-    {rec.flags.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{rec.flags.map((f) => <span key={f} className="rounded-md bg-amber-50 px-2 py-0.5 text-[13px] font-medium text-amber-800">{f}</span>)}</div>}
-    <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-      <button data-testid={`rec-review-${rec.id}`} onClick={() => api.openRec(rec.id)} className="ip-btn-ghost">Review POs<ArrowRight size={14} /></button>
-      <button data-testid={`rec-reject-${rec.id}`} onClick={() => api.rejectRec(rec.id)} className="ml-auto flex h-[38px] items-center gap-1.5 rounded-lg px-3 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"><X size={15} />Reject</button>
-      <button data-testid={`rec-accept-${rec.id}`} onClick={() => api.acceptRec(rec.id)} className="ip-btn-ink"><Check size={15} />Accept</button>
+      <div className="mt-3"><ShipFill cbm={rec.cbm} lclLimit={lclLimit} testId={`rec-fill-${rec.id}`} /></div>
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+        <button data-testid={`rec-review-${rec.id}`} onClick={() => api.openRec(rec.id)} className="ip-btn-ghost">Review POs<ArrowRight size={14} /></button>
+        <button data-testid={`rec-reject-${rec.id}`} onClick={() => api.rejectRec(rec.id)} className="ml-auto flex h-[38px] items-center gap-1.5 rounded-lg px-3 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"><X size={15} />Reject</button>
+        <button data-testid={`rec-accept-${rec.id}`} onClick={() => api.acceptRec(rec.id)} className="ip-btn-ink"><Check size={15} />Accept</button>
+      </div>
     </div>
   </Panel>
 );
@@ -83,7 +84,7 @@ export default function Recommendations({ recs, risk, setRisk, lclLimit, onPacki
         {filtered && <button data-testid="recs-clear" onClick={clear} className="flex items-center gap-1 px-2 text-[13px] font-medium text-slate-600 hover:text-slate-950"><X size={14} />Clear</button>}
         <div className="sm:ml-auto"><Pick testId="recs-sort" prefix="Sort" value={sort} onChange={setSort} options={Object.keys(SORTS)} /></div>
       </Panel>
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">{rows.map((r) => <Card key={r.id} rec={r} lclLimit={lclLimit} api={api} />)}</div>
+      <div className="space-y-4">{rows.map((r) => <Card key={r.id} rec={r} lclLimit={lclLimit} api={api} />)}</div>
       {!rows.length && <Panel><Empty testId="recs-empty" title={recs.length ? "No recommendations match these filters" : "Every recommendation is handled"} sub={recs.length ? "Try a different supplier or clear the filters." : "New ones appear after the next refresh from Fulfil."}>{filtered && recs.length > 0 && <button onClick={clear} className="ip-btn-ghost">Clear filters</button>}</Empty></Panel>}
     </div>
   );
