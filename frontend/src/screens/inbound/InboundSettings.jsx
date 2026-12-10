@@ -96,7 +96,7 @@ export default function InboundSettings({ settings, set, sec, setSec }) {
         )}
         {sec === "automation" && (
           <Panel className="overflow-hidden" data-testid="ib-set-automation">
-            <div className={HEAD}><h2 className={TITLE}>Automation</h2><span className={META}>Shown under "Done for you"</span></div>
+            <div className={HEAD}><h2 className={TITLE}>Automation</h2><span className={META}>Latest action shows on Overview</span></div>
             {toggle("autoConfirm", "Confirm matching packing lists", "When every line matches the purchase orders.")}
             {toggle("autoQuote", "Send quote requests", "As soon as a packing list is confirmed.")}
             {toggle("autoAward", "Award the lowest quote", "Default for new groups, once every forwarder has replied. Each group can switch it.")}

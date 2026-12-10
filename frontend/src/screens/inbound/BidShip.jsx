@@ -1,4 +1,5 @@
-import { Award, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeftRight, Award, RefreshCw } from "lucide-react";
 import { addDays, ibDate, ibDays, money } from "../../data/inbound";
 import { Panel, META, LABEL } from "../../components/dev/ui";
 import { StatusTag, Empty } from "../../components/inbound/bits";
@@ -13,28 +14,56 @@ const scoreOf = (r, quoted, w) => Math.round((w * Math.min(...quoted.map((q) => 
 const Good = ({ children, tone = "bg-emerald-50 text-emerald-700" }) => <span className={`rounded-md px-1.5 py-0.5 text-[12px] font-medium ${tone}`}>{children}</span>;
 const Bar = ({ pct, tone }) => <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-200/70"><div className={`h-full rounded-full transition-[width] duration-500 ${tone}`} style={{ width: `${pct}%` }} /></div>;
 
-/* One row of the comparison per attribute; each returns what to show for a quote */
+/* Difference between the two compared quotes: the size of the gap and who it favours */
+const Gap = ({ diff, text, who, phrase }) => (diff === 0
+  ? <div className="text-sm font-light text-slate-500">Same</div>
+  : <><div className="text-sm font-semibold tabular-nums text-slate-950">{text}</div><div className={META}>{who} {phrase}</div></>);
+const eta = (r, c) => addDays(c.ready, r.days + 3);
+const name = (r) => fwdName(r.fwd);
+
+/* One row per attribute: [label, what to show for a quote, the variance between quote a and quote b] */
 const ROWS = [
-  ["Price", (r, c) => <><div className="flex flex-wrap items-baseline gap-x-2"><span className="text-2xl font-semibold tabular-nums text-slate-950" data-testid={`bid-price-${c.id}-${r.fwd}`}>{money(r.price)}</span>{c.many && (r.price === c.minP ? <Good>Lowest</Good> : <span className={META}>+{money(r.price - c.minP)}</span>)}</div><Bar pct={(r.price / c.maxP) * 100} tone={r.price === c.minP ? "bg-emerald-500" : "bg-slate-400"} /><div className={`mt-1 ${META}`}>{money(Math.round(r.price / c.cbm))} per CBM</div></>],
-  ["Transit", (r, c) => <><div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-slate-950">{r.days} days{c.many && (r.days === c.minD ? <Good tone="bg-indigo-50 text-indigo-700">Fastest</Good> : <span className={META}>+{r.days - c.minD} days</span>)}</div><Bar pct={(r.days / c.maxD) * 100} tone={r.days === c.minD ? "bg-indigo-500" : "bg-slate-400"} /></>],
-  ["Arrives", (r, c) => { const eta = addDays(c.ready, r.days + 3); const buf = c.arriveBy ? ibDays(c.arriveBy) - ibDays(eta) : null; return <div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-slate-950">{ibDate(eta)}{buf != null && <Good tone={buf < 0 ? "bg-rose-50 text-rose-700" : buf < 5 ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}>{buf < 0 ? `${-buf} days late` : `${buf} days to spare`}</Good>}</div>; }],
-  ["Free days at port", (r, c) => <div className="flex items-baseline gap-x-2 text-sm font-medium text-slate-950">{r.free} days{c.many && r.free === c.maxF && <Good>Most</Good>}</div>],
-  ["Quote valid until", (r) => <div className="flex items-baseline gap-x-2 text-sm font-medium text-slate-950">{ibDate(r.valid)}<span className={META}>{ibDays(r.valid)} days left</span></div>],
-  ["Score", (r, c) => <><div className="flex items-baseline gap-x-2 text-sm font-medium text-slate-950"><span data-testid={`bid-score-${c.id}-${r.fwd}`}>{c.score(r)}</span><span className={META}>of 100</span></div><Bar pct={c.score(r)} tone={c.best === r.fwd ? "bg-slate-900" : "bg-slate-400"} /></>],
+  ["Price", (r, c) => <><div className="flex flex-wrap items-baseline gap-x-2"><span className="text-2xl font-semibold tabular-nums text-slate-950" data-testid={`bid-price-${c.id}-${r.fwd}`}>{money(r.price)}</span>{c.many && r.price === c.minP && <Good>Lower</Good>}</div><Bar pct={(r.price / c.maxP) * 100} tone={r.price === c.minP ? "bg-emerald-500" : "bg-slate-400"} /><div className={`mt-1 ${META}`}>{money(Math.round(r.price / c.cbm))} per CBM</div></>,
+    (x, y) => <Gap diff={x.price - y.price} text={`${money(Math.abs(x.price - y.price))} · ${((Math.abs(x.price - y.price) / Math.min(x.price, y.price)) * 100).toFixed(1)}%`} who={name(x.price < y.price ? x : y)} phrase="is lower" />],
+  ["Transit", (r, c) => <><div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-slate-950">{r.days} days{c.many && r.days === c.minD && <Good tone="bg-indigo-50 text-indigo-700">Faster</Good>}</div><Bar pct={(r.days / c.maxD) * 100} tone={r.days === c.minD ? "bg-indigo-500" : "bg-slate-400"} /></>,
+    (x, y) => <Gap diff={x.days - y.days} text={`${Math.abs(x.days - y.days)} days`} who={name(x.days < y.days ? x : y)} phrase="is faster" />],
+  ["Arrives", (r, c) => { const buf = c.arriveBy ? ibDays(c.arriveBy) - ibDays(eta(r, c)) : null; return <div className="flex flex-wrap items-baseline gap-x-2 text-sm font-medium text-slate-950">{ibDate(eta(r, c))}{buf != null && <Good tone={buf < 0 ? "bg-rose-50 text-rose-700" : buf < 5 ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700"}>{buf < 0 ? `${-buf} days late` : `${buf} days to spare`}</Good>}</div>; },
+    (x, y) => <Gap diff={x.days - y.days} text={`${Math.abs(x.days - y.days)} days`} who={name(x.days < y.days ? x : y)} phrase="arrives earlier" />],
+  ["Free days at port", (r) => <div className="text-sm font-medium text-slate-950">{r.free} days</div>,
+    (x, y) => <Gap diff={x.free - y.free} text={`${Math.abs(x.free - y.free)} days`} who={name(x.free > y.free ? x : y)} phrase="gives more" />],
+  ["Quote valid until", (r) => <div className="flex items-baseline gap-x-2 text-sm font-medium text-slate-950">{ibDate(r.valid)}<span className={META}>{ibDays(r.valid)} days left</span></div>,
+    (x, y) => <Gap diff={ibDays(x.valid) - ibDays(y.valid)} text={`${Math.abs(ibDays(x.valid) - ibDays(y.valid))} days`} who={name(ibDays(x.valid) > ibDays(y.valid) ? x : y)} phrase="holds longer" />],
+  ["Score", (r, c) => <><div className="flex items-baseline gap-x-2 text-sm font-medium text-slate-950"><span data-testid={`bid-score-${c.id}-${r.fwd}`}>{c.score(r)}</span><span className={META}>of 100</span></div><Bar pct={c.score(r)} tone={c.best === r.fwd ? "bg-slate-900" : "bg-slate-400"} /></>,
+    (x, y, c) => <Gap diff={c.score(x) - c.score(y)} text={`${Math.abs(c.score(x) - c.score(y))} point${Math.abs(c.score(x) - c.score(y)) === 1 ? "" : "s"}`} who={name(c.score(x) > c.score(y) ? x : y)} phrase="scores higher" />],
 ];
 
 const Compare = ({ group, priceWeight, api }) => {
+  const [second, setSecond] = useState(null);
   const quoted = group.requests.filter((r) => r.state === "quoted");
-  const pending = group.requests.length - quoted.length;
   const score = (r) => scoreOf(r, quoted, priceWeight);
-  const best = quoted.length > 1 ? quoted.reduce((a, b) => (score(b) > score(a) ? b : a)) : null;
-  const order = [...group.requests].sort((a, b) => (a.state === "quoted" ? (b.state === "quoted" ? score(b) - score(a) : -1) : b.state === "quoted" ? 1 : 0));
-  const pick = (k, fn) => (quoted.length ? fn(...quoted.map((q) => q[k])) : 0);
-  const c = { id: group.id, cbm: group.cbm, ready: group.ready, arriveBy: group.arriveBy, many: quoted.length > 1, best: best?.fwd, score, minP: pick("price", Math.min), maxP: pick("price", Math.max), minD: pick("days", Math.min), maxD: pick("days", Math.max), maxF: pick("free", Math.max) };
+  const ranked = [...quoted].sort((x, y) => score(y) - score(x));
+  const best = ranked.length > 1 ? ranked[0] : null;
+  const qa = ranked[0];
+  const qb = ranked.slice(1).find((r) => r.fwd === second) || ranked[1];
+  const pair = [qa, qb].filter(Boolean);
+  const rest = group.requests.filter((r) => !pair.includes(r));
+  const of = (k, fn, list = pair) => (list.length ? fn(...list.map((q) => q[k])) : 0);
+  const c = { id: group.id, cbm: group.cbm, ready: group.ready, arriveBy: group.arriveBy, many: pair.length > 1, best: best?.fwd, score, minP: of("price", Math.min), maxP: of("price", Math.max), minD: of("days", Math.min), maxD: of("days", Math.max) };
   const by = (k, v) => fwdName(quoted.find((q) => q[k] === v).fwd);
-  const verdict = best && [best.price === c.minP ? "the lowest price" : `${money(best.price - c.minP)} more than ${by("price", c.minP)}`, best.days === c.minD ? "the fastest transit" : `${best.days - c.minD} days slower than ${by("days", c.minD)}`].join(" and ");
+  const lowP = of("price", Math.min, quoted);
+  const lowD = of("days", Math.min, quoted);
+  const verdict = best && [best.price === lowP ? "the lowest price" : `${money(best.price - lowP)} more than ${by("price", lowP)}`, best.days === lowD ? "the fastest transit" : `${best.days - lowD} days slower than ${by("days", lowD)}`].join(" and ");
+  const pending = group.requests.length - quoted.length;
   const last = ROWS.length + 2;
   const edge = (on) => (on ? "border-x-2 border-x-slate-900 bg-slate-50/80" : "border-x-2 border-x-transparent");
+  const column = (r, col) => {
+    const on = best?.fwd === r.fwd;
+    return [
+      <div key={`h-${r.fwd}`} style={{ gridColumn: col, gridRow: 1 }} className={`flex items-center justify-between gap-2 rounded-t-xl border-t-2 px-4 py-3 ${edge(on)} ${on ? "border-t-slate-900" : "border-t-transparent"}`}><span className="text-base font-semibold text-slate-950">{name(r)}</span>{on ? <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[12px] font-medium text-white" data-testid={`bid-best-${group.id}`}>Best overall</span> : <ReqTag state={r.state} />}</div>,
+      ...ROWS.map(([label, render], i) => <div key={`${r.fwd}-${label}`} data-testid={i === 0 ? `bid-row-${group.id}-${r.fwd}` : undefined} style={{ gridColumn: col, gridRow: i + 2 }} className={`border-t border-slate-100 px-4 py-3 ${edge(on)}`}>{render(r, c)}</div>),
+      <div key={`f-${r.fwd}`} style={{ gridColumn: col, gridRow: last }} className={`rounded-b-xl border-b-2 border-t border-t-slate-100 px-4 py-3.5 ${edge(on)} ${on ? "border-b-slate-900" : "border-b-transparent"}`}><button data-testid={`bid-award-${group.id}-${r.fwd}`} onClick={() => api.award(group.id, r.fwd)} className={`${on ? "ip-btn-ink" : "ip-btn-ghost"} w-full justify-center`}><Award size={15} />Award {name(r)}</button></div>,
+    ];
+  };
   return (
     <Panel className="overflow-hidden" data-testid={`bid-group-${group.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
@@ -43,27 +72,35 @@ const Compare = ({ group, priceWeight, api }) => {
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5" data-testid={`bid-verdict-${group.id}`}>
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white"><Award size={16} /></span>
-        <p className="min-w-[220px] flex-1 text-sm text-slate-700">{best ? <><span className="font-semibold text-slate-950">{fwdName(best.fwd)} is the best overall.</span> It is {verdict}.{pending > 0 && ` ${pending} forwarder${pending > 1 ? "s have" : " has"} not replied yet.`}</> : quoted.length ? <><span className="font-semibold text-slate-950">Only one quote so far.</span> Award it now, or wait for the others to compare.</> : <><span className="font-semibold text-slate-950">No quotes yet.</span> Resend or check the inbox below.</>}</p>
-        {best && <button data-testid={`bid-award-best-${group.id}`} onClick={() => api.award(group.id, best.fwd)} className="ip-btn-ink"><Award size={15} />Award {fwdName(best.fwd)}</button>}
+        <p className="min-w-[220px] flex-1 text-sm text-slate-700">{best ? <><span className="font-semibold text-slate-950">{name(best)} is the best overall.</span> It is {verdict}.{pending > 0 && ` ${pending} forwarder${pending > 1 ? "s have" : " has"} not replied yet.`}</> : quoted.length ? <><span className="font-semibold text-slate-950">Only one quote so far.</span> Award it now, or wait for a second one to compare.</> : <><span className="font-semibold text-slate-950">No quotes yet.</span> Resend or check the inbox below.</>}</p>
+        {best && <button data-testid={`bid-award-best-${group.id}`} onClick={() => api.award(group.id, best.fwd)} className="ip-btn-ink"><Award size={15} />Award {name(best)}</button>}
       </div>
-      <div className="ip-noscroll overflow-x-auto border-t border-slate-100 px-5 py-5">
-        <div className="grid min-w-[760px]" style={{ gridTemplateColumns: `150px repeat(${group.requests.length}, minmax(0, 1fr))`, columnGap: 12 }}>
-          {ROWS.map(([label], i) => <div key={label} style={{ gridColumn: 1, gridRow: i + 2 }} className={`sticky left-0 z-10 flex items-center border-t border-slate-100 bg-white pr-2 ${LABEL}`}>{label}</div>)}
-          {order.map((r, ci) => {
-            const on = best?.fwd === r.fwd;
-            const col = ci + 2;
-            const head = <div key={`h-${r.fwd}`} style={{ gridColumn: col, gridRow: 1 }} className={`flex items-center justify-between gap-2 rounded-t-xl border-t-2 px-4 py-3 ${edge(on)} ${on ? "border-t-slate-900" : "border-t-transparent"}`}><span className="text-base font-semibold text-slate-950">{fwdName(r.fwd)}</span>{on ? <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[12px] font-medium text-white" data-testid={`bid-best-${group.id}`}>Best overall</span> : <ReqTag state={r.state} />}</div>;
-            if (r.state !== "quoted") return [head,
-              <div key={`w-${r.fwd}`} data-testid={`bid-row-${group.id}-${r.fwd}`} style={{ gridColumn: col, gridRow: `2 / ${last + 1}` }} className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center">
-                <p className={META}>{r.state === "failed" ? "The request did not go out, so there is nothing to compare yet." : "Request sent. No reply yet."}</p>
-                {r.state === "failed" ? <button data-testid={`bid-resend-${group.id}-${r.fwd}`} onClick={() => api.act(group.id, "resend")} className="ip-btn-ghost !h-9"><RefreshCw size={14} />Resend</button> : <button data-testid={`bid-check-${group.id}-${r.fwd}`} onClick={api.checkInbox} className="ip-btn-ghost !h-9">Check inbox</button>}
-              </div>];
-            return [head,
-              ...ROWS.map(([label, render], i) => <div key={`${r.fwd}-${label}`} data-testid={i === 0 ? `bid-row-${group.id}-${r.fwd}` : undefined} style={{ gridColumn: col, gridRow: i + 2 }} className={`border-t border-slate-100 px-4 py-3 ${edge(on)}`}>{render(r, c)}</div>),
-              <div key={`f-${r.fwd}`} style={{ gridColumn: col, gridRow: last }} className={`rounded-b-xl border-b-2 border-t border-t-slate-100 px-4 py-3.5 ${edge(on)} ${on ? "border-b-slate-900" : "border-b-transparent"}`}><button data-testid={`bid-award-${group.id}-${r.fwd}`} onClick={() => api.award(group.id, r.fwd)} className={`${on ? "ip-btn-ink" : "ip-btn-ghost"} w-full justify-center`}><Award size={15} />Award</button></div>];
-          })}
+      {qa && (
+        <div className="ip-noscroll overflow-x-auto border-t border-slate-100 px-5 py-5">
+          <div className="grid min-w-[780px]" style={{ gridTemplateColumns: "140px minmax(0,1fr) minmax(0,1fr) 210px", columnGap: 12 }} data-testid={`bid-grid-${group.id}`}>
+            {ROWS.map(([label], i) => <div key={label} style={{ gridColumn: 1, gridRow: i + 2 }} className={`sticky left-0 z-10 flex items-center border-t border-slate-100 bg-white pr-2 ${LABEL}`}>{label}</div>)}
+            {column(qa, 2)}
+            {qb ? column(qb, 3) : <div style={{ gridColumn: 3, gridRow: `1 / ${last + 1}` }} className="flex flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center" data-testid={`bid-second-empty-${group.id}`}><div className="text-sm font-medium text-slate-950">Waiting for a second quote</div><p className={META}>It appears here as soon as another forwarder replies.</p></div>}
+            <div style={{ gridColumn: 4, gridRow: 1 }} className="flex items-center rounded-t-xl bg-[#FFF8F6] px-4 py-3 text-base font-semibold text-slate-950">Variance</div>
+            {ROWS.map(([label, , gap], i) => <div key={`v-${label}`} data-testid={`bid-var-${group.id}-${i}`} style={{ gridColumn: 4, gridRow: i + 2 }} className="flex flex-col justify-center border-t border-[#FBE3DD] bg-[#FFF8F6] px-4 py-3">{qb ? gap(qa, qb, c) : <span className="text-sm font-light text-slate-400">–</span>}</div>)}
+            <div style={{ gridColumn: 4, gridRow: last }} className={`rounded-b-xl border-t border-[#FBE3DD] bg-[#FFF8F6] px-4 py-3.5 ${META}`}>{qb ? `${name(qa)} compared with ${name(qb)}` : "Needs two quotes"}</div>
+          </div>
         </div>
-      </div>
+      )}
+      {rest.length > 0 && (
+        <div className="border-t border-slate-100" data-testid={`bid-rest-${group.id}`}>
+          <div className={`px-5 pt-3 ${LABEL}`}>{qb ? "Not in this comparison" : "Other forwarders"}</div>
+          {rest.map((r) => (
+            <div key={r.fwd} data-testid={r.state === "quoted" ? `bid-other-${group.id}-${r.fwd}` : `bid-row-${group.id}-${r.fwd}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 text-sm">
+              <span className="w-28 font-medium text-slate-950">{name(r)}</span>
+              {r.state === "quoted" ? <span className="flex-1 text-slate-700">{money(r.price)} · {r.days} days · score {score(r)}</span> : <span className="flex flex-1 flex-wrap items-center gap-2"><ReqTag state={r.state} /><span className={META}>{r.state === "failed" ? "The request did not go out." : "Request sent. No reply yet."}</span></span>}
+              {r.state === "quoted" && <button data-testid={`bid-swap-${group.id}-${r.fwd}`} onClick={() => setSecond(r.fwd)} className="ip-btn-ghost !h-9"><ArrowLeftRight size={14} />Compare with {name(qa)}</button>}
+              {r.state === "failed" && <button data-testid={`bid-resend-${group.id}-${r.fwd}`} onClick={() => api.act(group.id, "resend")} className="ip-btn-ghost !h-9"><RefreshCw size={14} />Resend</button>}
+              {r.state === "waiting" && <button data-testid={`bid-check-${group.id}-${r.fwd}`} onClick={api.checkInbox} className="ip-btn-ghost !h-9">Check inbox</button>}
+            </div>
+          ))}
+        </div>
+      )}
       <div className={`border-t border-slate-100 bg-slate-50/70 px-5 py-2.5 ${META}`}>Score weighs price at {priceWeight}% and transit time at {100 - priceWeight}%. <button data-testid={`bid-scoring-${group.id}`} onClick={() => api.go("settings", "scoring")} className="font-medium text-slate-700 underline-offset-2 hover:underline">Change scoring</button></div>
     </Panel>
   );

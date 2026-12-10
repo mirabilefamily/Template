@@ -61,6 +61,10 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - Inbound Overview layout: stats, then pipeline (with step arrows), then two balanced columns (Needs attention + Load fill | Next cargo-ready + Done for you). Bid & award is now an aligned comparison grid (attribute labels in a sticky left column, one column per forwarder, best column outlined), a verdict banner with one-click "Award <best>", and a "Recently awarded" list. Self-checked by screenshot + clicks, no testing agent.
 
+- Inbound Overview simplified to three modules (user found it too busy): "Today" band (headline "N things need you today", four compact numbers, Needs attention actions), Next cargo-ready list (mode icon, fill, date), Inbound pipeline as a vertical 5-step list with the latest automated action as its footer. Load fill and Done for you panels removed. Screenshot-checked desktop + 390px.
+
+- Bid & award now compares exactly two quotes (best overall + runner-up) with a Variance column (gap and who it favours per row); other quotes / pending forwarders listed underneath with "Compare with <best>", Resend, Check inbox. Overview: Next cargo-ready got a footer so it matches the pipeline panel height (measured equal at 1400px). Self-checked, no testing agent.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
