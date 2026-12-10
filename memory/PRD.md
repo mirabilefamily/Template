@@ -69,6 +69,9 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - Inbound Overview polish: attention items colour-coded (rose/amber/indigo) with only the top one as primary button; mini fill bar on each cargo-ready row; connector line down the pipeline steps. Screenshot-checked.
 
+- IP Tracking module added (fourth entry in module switch). Files: screens/ip/* (IpTracking state+api, IpOverview, IpTables = Trademarks/Copyrights/Deadlines, MarkDrawer), components/ip/bits.jsx, data/ip.js. Overview: stats, Needs attention grouped by Overdue / Next 30 days / Next 6 months with inline progress, Renewals by progress (click-through to filtered Deadlines), Filing office checks with one-click "Add renewal". Trademark drawer: facts, status, deadlines (progress, add, remove), filing office, history, archive/delete with undo. "Today" fixed at Dec 10, 2026; 21 sample trademarks, 10 copyrights; mark artwork is a placeholder glyph. Tested by testing agent (iteration_8.json, all passed).
+- IP header button: "Add trademark" on Trademarks, "Add copyright" on Copyrights, plain "Add" with a Trademark / Copyright dropdown on Overview and Deadlines. Add copyright dialog added. Self-checked by clicks.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

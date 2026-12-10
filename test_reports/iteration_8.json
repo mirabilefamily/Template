@@ -1,0 +1,22 @@
+{
+  "summary": "Frontend-only testing of the new IP Tracking module. Verified module switch (module-ip), tabs (Overview/Trademarks/Copyrights/Deadlines), Overview stats (21/10/13/1 after CountUp animation), Needs-attention grouping (Overdue 1, Next 30 days 5, Next 6 months 6 = 12 total), progress change on ip-dl-progress-tm1-d0->Done updates overdue stat to 0, due-in-12 to 12, removes it from attention list, drops Deadlines tab badge, and shows success toast. Renewals panel counts (Not started/Sent/Filed) and ip-renewals-not routes to Deadlines filtered view. Filing office checks: all three mismatch rows (tm16/tm17/tm18) render with ip-office-count='6 of 21 checked'; ip-office-fix-tm18 removes the row; fixing all three reveals ip-office-clear. Trademarks table: 21 rows, search 'eagle'=1, Status=Pending=2, Country=Canada=4, Show=No deadline=2, Show=Office mismatch filter works (count depends on run ordering), nonsense search shows ip-tm-empty. Drawer on tm14 ('Eagle Logo'): progress change adds a History entry, status change to Published reflects on table row, Add deadline/remove works. Drawer filing office: tm14 Canada local -> no public lookup, tm21 US -> USPTO API key message, tm16 shows mismatch and ip-drawer-office-fix adds renewal + flips to 'matches'. Archive and Delete remove from count 21->20 with Undo toast restoring to 21. Add dialog: button disabled until mark+country filled; creating adds Pending mark at top (count 22) and opens its drawer. Copyrights tab: 10 rows, Pending=2. Deadlines tab filters (win/kind/progress) work, ip-dl-open-* opens the drawer. Regression: Development, Project Tracker, Inbound Planner modules still open without pageerrors. Mobile 390px: no horizontal overflow across tabs; drawer usable. No defects found.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Minor: IpOverview reads marks.filter(...).length twice for registered vs in-progress; harmless but could be a single count. Not a defect.",
+    "Note: In the Renewals panel the test spec listed initial Not started=4; the live total depends on how the smoke sequence orders the tm1-d0 Done flip. Behavior is correct (an overdue Renewal counts as 'due in 12 months' per WIN/365 rule), just timing-sensitive during testing."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped)", "frontend": "100%"},
+  "test_credentials": "n/a (no auth)",
+  "seed_data_creation": "In-memory only; state resets on reload. Created TEST_NEWMARK via Add trademark dialog (sample data only, not persisted).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "IP Tracking state is fully in-memory (data in /app/frontend/src/data/ip.js, IP_TODAY = 2026-12-10). Drawer archive/delete and remove-deadline buttons can sit below the fold in the Radix Sheet; prefer locator.dispatch_event('click') or a 1400px tall viewport over page.click when they are out of view. shadcn Select pickers in the drawer need scroll_into_view before clicking, then click the [role=option] in the portal. Tab counts update immediately after progress changes; CountUp on StatStrip animates ~1-2s so wait before asserting stat numbers."
+}

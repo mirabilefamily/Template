@@ -24,7 +24,7 @@ export const ProgressPick = ({ value, onChange, testId }) => (
 export const DueText = ({ d }) => {
   const n = ipDays(d.due);
   const tone = d.progress === "Done" ? "text-slate-500" : n < 0 ? "text-rose-700" : n <= 30 ? "text-amber-700" : "text-slate-950";
-  return <span className="w-28 shrink-0 text-right"><span className={`block text-sm font-medium ${tone}`}>{ipDate(d.due)}</span><span className={`block ${isLate(d) ? "text-[13px] font-medium text-rose-700" : META}`}>{d.progress === "Done" ? "done" : ipRel(d.due)}</span></span>;
+  return <span className="w-32 shrink-0 whitespace-nowrap text-right"><span className={`block text-sm font-medium ${tone}`}>{ipDate(d.due)}</span><span className={`block ${isLate(d) ? "text-[13px] font-medium text-rose-700" : META}`}>{d.progress === "Done" ? "done" : ipRel(d.due)}</span></span>;
 };
 
 export const DeadlineRow = ({ d, api }) => (
