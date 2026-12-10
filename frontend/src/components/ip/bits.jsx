@@ -1,0 +1,55 @@
+import { Crown, Feather, Hexagon } from "lucide-react";
+import { IP_BUCKETS, PROGRESS, ipDate, ipDays, ipRel, isLate } from "../../data/ip";
+import { META } from "../dev/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+
+const LOGO = { castle: Crown, bird: Feather, shape: Hexagon };
+/* Placeholder for the mark's artwork: a glyph for logos, the first letter for wordmarks */
+export const MarkTile = ({ mark, size = "h-10 w-10", icon = 18 }) => {
+  const Icon = LOGO[mark.logo];
+  return <span className={`flex shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-900 ${size}`}>{Icon ? <Icon size={icon} /> : <span className="font-display font-semibold" style={{ fontSize: icon }}>{mark.mark.replace(/[^A-Za-z]/g, "")[0]}</span>}</span>;
+};
+
+const STATUS = { Registered: "bg-emerald-50 text-emerald-700", Granted: "bg-emerald-50 text-emerald-700", Pending: "bg-amber-50 text-amber-800", Published: "bg-indigo-50 text-indigo-700" };
+export const IpStatus = ({ status, ...rest }) => <span className={`inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-medium ${STATUS[status]}`} {...rest}>{status}</span>;
+
+const TONE = { "Not started": "bg-white text-slate-700", "Sent to counsel": "bg-amber-50 text-amber-800 border-amber-200", Filed: "bg-indigo-50 text-indigo-700 border-indigo-200", Done: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+export const ProgressPick = ({ value, onChange, testId }) => (
+  <Select value={value} onValueChange={onChange}>
+    <SelectTrigger data-testid={testId} aria-label="Progress" className={`h-8 w-[150px] shrink-0 gap-1 rounded-lg border-slate-200 text-[13px] font-medium ${TONE[value]}`}><SelectValue /></SelectTrigger>
+    <SelectContent>{PROGRESS.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+  </Select>
+);
+
+export const DueText = ({ d }) => {
+  const n = ipDays(d.due);
+  const tone = d.progress === "Done" ? "text-slate-500" : n < 0 ? "text-rose-700" : n <= 30 ? "text-amber-700" : "text-slate-950";
+  return <span className="w-28 shrink-0 text-right"><span className={`block text-sm font-medium ${tone}`}>{ipDate(d.due)}</span><span className={`block ${isLate(d) ? "text-[13px] font-medium text-rose-700" : META}`}>{d.progress === "Done" ? "done" : ipRel(d.due)}</span></span>;
+};
+
+export const DeadlineRow = ({ d, api }) => (
+  <div data-testid={`ip-dl-${d.id}`} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-slate-100 px-5 py-3 transition-colors duration-200 hover:bg-slate-50/70">
+    <button data-testid={`ip-dl-open-${d.id}`} onClick={() => api.open(d.mark.id)} className="flex min-w-[200px] flex-1 items-center gap-3.5 text-left">
+      <MarkTile mark={d.mark} />
+      <span className="min-w-0"><span className="block truncate text-sm font-medium text-slate-950">{d.mark.mark} <span className="font-light text-slate-500">· {d.mark.country}</span></span><span className={`block truncate ${META}`}>{d.kind} · {d.mark.reg}</span></span>
+    </button>
+    <ProgressPick testId={`ip-dl-progress-${d.id}`} value={d.progress} onChange={(p) => api.setProgress(d.mark.id, d.id, p)} />
+    <DueText d={d} />
+  </div>
+);
+
+/* Deadlines grouped under Overdue / Next 30 days / Next 6 months ... */
+export const DeadlineGroups = ({ rows, api, empty }) => {
+  const sorted = [...rows].sort((a, b) => a.due.localeCompare(b.due));
+  if (!sorted.length) return <div className={`border-t border-slate-100 px-5 py-10 text-center ${META}`} data-testid="ip-dl-empty">{empty}</div>;
+  return IP_BUCKETS.map((b) => {
+    const mine = sorted.filter((d) => b.test(ipDays(d.due)));
+    if (!mine.length) return null;
+    return (
+      <div key={b.id} data-testid={`ip-group-${b.id}`}>
+        <div className={`flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] ${b.id === "overdue" ? "text-rose-700" : "text-slate-500"}`}>{b.label}<span className="font-normal text-slate-400">{mine.length}</span></div>
+        {mine.map((d) => <DeadlineRow key={d.id} d={d} api={api} />)}
+      </div>
+    );
+  });
+};

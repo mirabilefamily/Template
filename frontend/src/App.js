@@ -19,6 +19,7 @@ import Inbox from "./screens/dev/Inbox";
 import Settings from "./screens/dev/Settings";
 import ProjectTracker from "./screens/tracker/ProjectTracker";
 import InboundPlanner from "./screens/inbound/InboundPlanner";
+import IpTracking from "./screens/ip/IpTracking";
 
 const firstCw = (cws, styleId) => cws.find((c) => c.styleId === styleId).id;
 
@@ -65,15 +66,16 @@ function App() {
   return (
     <div className="ip-root min-h-screen" data-testid="development-app">
       <div className="mx-auto max-w-[1560px] px-4 pb-20 pt-6 sm:px-7">
-        {["home", "linesheet", "tracker", "inbound"].includes(page.name) && (
-          <nav data-testid="module-nav" className="mb-5 flex items-center gap-1 text-sm">
-            {[["development", "Development", !["tracker", "inbound"].includes(page.name), () => setPage({ name: "home" })], ["tracker", "Project Tracker", page.name === "tracker", () => setPage({ name: "tracker" })], ["inbound", "Inbound Planner", page.name === "inbound", () => setPage({ name: "inbound" })]].map(([id, label, on, go]) => (
+        {["home", "linesheet", "tracker", "inbound", "ip"].includes(page.name) && (
+          <nav data-testid="module-nav" className="mb-5 flex flex-wrap items-center gap-1 text-sm">
+            {[["development", "Development", !["tracker", "inbound", "ip"].includes(page.name), () => setPage({ name: "home" })], ["tracker", "Project Tracker", page.name === "tracker", () => setPage({ name: "tracker" })], ["inbound", "Inbound Planner", page.name === "inbound", () => setPage({ name: "inbound" })], ["ip", "IP Tracking", page.name === "ip", () => setPage({ name: "ip" })]].map(([id, label, on, go]) => (
               <button key={id} data-testid={`module-${id}`} onClick={() => { go(); top(); }} className={`rounded-full px-3.5 py-1.5 transition-colors duration-200 ${on ? "bg-slate-900 font-medium text-white" : "text-slate-600 hover:bg-slate-200/60 hover:text-slate-950"}`}>{label}</button>
             ))}
           </nav>
         )}
         {page.name === "tracker" && <ProjectTracker />}
         {page.name === "inbound" && <InboundPlanner />}
+        {page.name === "ip" && <IpTracking />}
         {(page.name === "home" || page.name === "linesheet") && (
           <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-start lg:justify-between">
             <div>
