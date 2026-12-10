@@ -1,4 +1,4 @@
-import { Crown, Feather, Hexagon } from "lucide-react";
+import { Crown, Feather, Hexagon, Send } from "lucide-react";
 import { IP_BUCKETS, PROGRESS, ipDate, ipDays, ipRel, isLate } from "../../data/ip";
 import { META } from "../dev/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -45,9 +45,10 @@ export const DeadlineGroups = ({ rows, api, empty }) => {
   return IP_BUCKETS.map((b) => {
     const mine = sorted.filter((d) => b.test(ipDays(d.due)));
     if (!mine.length) return null;
+    const fresh = mine.filter((d) => d.progress === "Not started");
     return (
       <div key={b.id} data-testid={`ip-group-${b.id}`}>
-        <div className={`flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] ${b.id === "overdue" ? "text-rose-700" : "text-slate-500"}`}>{b.label}<span className="font-normal text-slate-400">{mine.length}</span></div>
+        <div className={`flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] ${b.id === "overdue" ? "text-rose-700" : "text-slate-500"}`}>{b.label}<span className="font-normal text-slate-400">{mine.length}</span>{b.id !== "later" && fresh.length > 0 && <button data-testid={`ip-bulk-${b.id}`} onClick={() => api.bulk(fresh, "Sent to counsel")} className="ml-auto flex items-center gap-1.5 text-[12px] font-medium normal-case tracking-normal text-slate-600 transition-colors hover:text-slate-950"><Send size={12} />Send {fresh.length} to counsel</button>}</div>
         {mine.map((d) => <DeadlineRow key={d.id} d={d} api={api} />)}
       </div>
     );

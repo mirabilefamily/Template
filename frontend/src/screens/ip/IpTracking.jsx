@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import IpOverview from "./IpOverview";
 import { Trademarks, Copyrights, Deadlines } from "./IpTables";
 import MarkDrawer from "./MarkDrawer";
+import CopyrightDrawer from "./CopyrightDrawer";
 
 const NO_FILTER = { win: "all", kind: "All", progress: "All" };
 
@@ -61,6 +62,7 @@ export default function IpTracking() {
   const [open, setOpen] = useState(null);
   const [dialog, setDialog] = useState(null);
   const [filter, setFilter] = useState(NO_FILTER);
+  const [crOpen, setCrOpen] = useState(null);
 
   /* Change one mark and record what happened in its history */
   const patch = (id, fn, text) => setMarks((ms) => ms.map((m) => (m.id === id ? { ...m, ...fn(m), history: [{ text, when: "Just now" }, ...m.history] } : m)));
@@ -74,6 +76,21 @@ export default function IpTracking() {
     },
     addDeadline: (id, kind, due) => { patch(id, (m) => ({ deadlines: [...m.deadlines, { id: `${id}-d${Date.now()}`, kind, due, progress: "Not started" }] }), `${kind} deadline added`); toast.success(`${kind} deadline added`); },
     removeDeadline: (id, dlId) => patch(id, (m) => ({ deadlines: m.deadlines.filter((x) => x.id !== dlId) }), "Deadline removed"),
+    update: (id, data) => { patch(id, () => data, "Details edited"); toast.success("Details saved"); },
+    /* Move several deadlines at once, e.g. everything not started in a group goes to counsel */
+    bulk: (rows, progress) => {
+      const ids = new Set(rows.map((d) => d.id));
+      setMarks((ms) => ms.map((m) => (m.deadlines.some((d) => ids.has(d.id)) ? { ...m, deadlines: m.deadlines.map((d) => (ids.has(d.id) ? { ...d, progress } : d)), history: [{ text: `Deadline marked “${progress}”`, when: "Just now" }, ...m.history] } : m)));
+      toast.success(`${rows.length} deadline${rows.length > 1 ? "s" : ""} marked “${progress}”`, { action: { label: "Undo", onClick: () => setMarks((ms) => ms.map((m) => ({ ...m, deadlines: m.deadlines.map((d) => (ids.has(d.id) ? { ...d, progress: "Not started" } : d)) }))) } });
+    },
+    openCr: setCrOpen,
+    setCrStatus: (id, status) => setCopyrights((cs) => cs.map((c) => (c.id === id ? { ...c, status } : c))),
+    removeCr: (id) => {
+      const i = copyrights.findIndex((c) => c.id === id);
+      const item = copyrights[i];
+      setCopyrights((cs) => cs.filter((c) => c.id !== id)); setCrOpen(null);
+      toast(`${item.title} deleted`, { action: { label: "Undo", onClick: () => setCopyrights((cs) => [...cs.slice(0, i), item, ...cs.slice(i)]) } });
+    },
     setStatus: (id, status) => patch(id, () => ({ status }), `Status changed to ${status}`),
     remove: (id, word) => {
       const i = marks.findIndex((m) => m.id === id);
@@ -121,10 +138,11 @@ export default function IpTracking() {
       <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid={`ip-screen-${tab}`}>
         {tab === "overview" && <IpOverview marks={marks} copyrights={copyrights} deadlines={deadlines} api={api} />}
         {tab === "trademarks" && <Trademarks marks={marks} api={api} />}
-        {tab === "copyrights" && <Copyrights copyrights={copyrights} />}
+        {tab === "copyrights" && <Copyrights copyrights={copyrights} api={api} />}
         {tab === "deadlines" && <Deadlines deadlines={deadlines} filter={filter} setFilter={setFilter} api={api} />}
       </motion.main>
       <MarkDrawer mark={marks.find((m) => m.id === open)} onClose={() => setOpen(null)} api={api} />
+      <CopyrightDrawer item={copyrights.find((c) => c.id === crOpen)} onClose={() => setCrOpen(null)} api={api} />
       <AddMark open={dialog === "tm"} onClose={() => setDialog(null)} onCreate={create} />
       <AddCopyright open={dialog === "cr"} onClose={() => setDialog(null)} onCreate={createCopyright} />
     </div>

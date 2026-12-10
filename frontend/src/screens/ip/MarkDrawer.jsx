@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Archive, Check, Lock, Plus, Trash2, X } from "lucide-react";
-import { KINDS, TM_STATUS, catOf, ipDate, officeOf } from "../../data/ip";
+import { useEffect, useState } from "react";
+import { Archive, Check, Lock, Pencil, Plus, Trash2, X } from "lucide-react";
+import { KINDS, TM_STATUS, TM_TYPES, catOf, ipDate, officeOf } from "../../data/ip";
 import { LABEL, META, FIELD } from "../../components/dev/ui";
 import { Pick } from "../../components/inbound/bits";
 import { MarkTile, ProgressPick, DueText } from "../../components/ip/bits";
@@ -24,7 +24,25 @@ const AddDeadline = ({ onAdd }) => {
   );
 };
 
+const EDITABLE = [["reg", "Registration no."], ["app", "Application no."], ["classes", "Classes"], ["owner", "Owner"], ["applied", "Applied", "date"], ["regDate", "Registered", "date"]];
+const EditForm = ({ mark, onSave, onCancel }) => {
+  const [d, setD] = useState({ reg: mark.reg, app: mark.app || "", classes: mark.classes, owner: mark.owner, applied: mark.applied || "", regDate: mark.regDate, type: mark.type, route: mark.route });
+  const set = (k) => (e) => setD((p) => ({ ...p, [k]: e.target ? e.target.value : e }));
+  return (
+    <form data-testid="ip-edit-form" onSubmit={(e) => { e.preventDefault(); if (d.reg.trim() && d.classes.trim() && d.regDate) onSave(d); }} className="flex-1 space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div className="grid grid-cols-2 gap-3">
+        {EDITABLE.map(([k, label, type]) => <label key={k} className="block"><span className={LABEL}>{label}</span><input data-testid={`ip-edit-${k}`} type={type || "text"} value={d[k]} onChange={set(k)} className={`${FIELD} mt-1`} /></label>)}
+        <div><div className={`mb-1 ${LABEL}`}>Type</div><Pick testId="ip-edit-type" value={d.type} onChange={set("type")} options={TM_TYPES} /></div>
+        <div><div className={`mb-1 ${LABEL}`}>Filing route</div><Pick testId="ip-edit-route" value={d.route} onChange={set("route")} options={["Local", "Madrid (WIPO)"]} /></div>
+      </div>
+      <div className="flex gap-2"><button type="submit" data-testid="ip-edit-save" className="ip-btn-ink">Save</button><button type="button" data-testid="ip-edit-cancel" onClick={onCancel} className="ip-btn-ghost">Cancel</button></div>
+    </form>
+  );
+};
+
 export default function MarkDrawer({ mark, onClose, api }) {
+  const [editing, setEditing] = useState(false);
+  useEffect(() => setEditing(false), [mark?.id]);
   if (!mark) return <Sheet open={false} />;
   const o = officeOf(mark);
   const deadlines = [...mark.deadlines].sort((a, b) => a.due.localeCompare(b.due));
@@ -39,12 +57,13 @@ export default function MarkDrawer({ mark, onClose, api }) {
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
           <section className="flex flex-col gap-5 sm:flex-row">
             <MarkTile mark={mark} size="h-28 w-28 !rounded-xl" icon={44} />
-            <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-3.5">
+            {editing ? <EditForm mark={mark} onCancel={() => setEditing(false)} onSave={(d) => { api.update(mark.id, d); setEditing(false); }} /> : <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-3.5">
               <Fact label="Type">{mark.type}</Fact><Fact label="Filing route">{mark.route}</Fact>
               <Fact label="Classes">{mark.classes}</Fact><Fact label="Owner">{mark.owner}</Fact>
               <Fact label="Applied">{mark.applied && ipDate(mark.applied)}</Fact><Fact label="Registered">{ipDate(mark.regDate)}</Fact>
               <div className="col-span-2"><div className={`mb-1 ${LABEL}`}>Status</div><Pick testId="ip-drawer-status" value={mark.status} onChange={(s) => api.setStatus(mark.id, s)} options={TM_STATUS} /></div>
-            </div>
+              <button data-testid="ip-edit-btn" onClick={() => setEditing(true)} className="col-span-2 flex items-center gap-1.5 justify-self-start text-sm font-medium text-slate-700 transition-colors hover:text-slate-950"><Pencil size={14} />Edit details</button>
+            </div>}
           </section>
           {mark.goods && <p className="text-sm font-light leading-relaxed text-slate-700">{mark.goods}</p>}
           <section data-testid="ip-drawer-deadlines">

@@ -13,6 +13,8 @@ const SearchBox = ({ value, onChange, placeholder, testId }) => (
 const Clear = ({ onClick }) => <button data-testid="ip-clear" onClick={onClick} className="flex items-center gap-1 px-2 text-[13px] font-medium text-slate-600 hover:text-slate-950"><X size={14} />Clear</button>;
 const nextOf = (m) => m.deadlines.filter((d) => d.progress !== "Done").sort((a, b) => a.due.localeCompare(b.due))[0];
 
+const far = "9999";
+const SORTS = { "Next deadline": (a, b) => (nextOf(a)?.due || far).localeCompare(nextOf(b)?.due || far), Mark: (a, b) => a.mark.localeCompare(b.mark) || a.country.localeCompare(b.country), Country: (a, b) => a.country.localeCompare(b.country) || a.mark.localeCompare(b.mark) };
 const SHOW = { All: () => true, "Due in 12 months": (m) => { const d = nextOf(m); return d && ipDays(d.due) <= 365; }, "No deadline": (m) => !nextOf(m), "Office mismatch": (m) => officeOf(m).state === "issue" };
 
 export function Trademarks({ marks, api }) {
@@ -20,7 +22,8 @@ export function Trademarks({ marks, api }) {
   const [status, setStatus] = useState("All");
   const [country, setCountry] = useState("All");
   const [show, setShow] = useState("All");
-  const rows = marks.filter((m) => (status === "All" || m.status === status) && (country === "All" || m.country === country) && SHOW[show](m)
+  const [sort, setSort] = useState("Next deadline");
+  const rows = [...marks].sort(SORTS[sort]).filter((m) => (status === "All" || m.status === status) && (country === "All" || m.country === country) && SHOW[show](m)
     && (!q || `${m.mark} ${m.country} ${m.reg} ${m.classes} ${m.type}`.toLowerCase().includes(q.toLowerCase())));
   const filtered = q || status !== "All" || country !== "All" || show !== "All";
   const clear = () => { setQ(""); setStatus("All"); setCountry("All"); setShow("All"); };
@@ -31,6 +34,7 @@ export function Trademarks({ marks, api }) {
         <Pick testId="ip-tm-status" prefix="Status" value={status} onChange={setStatus} options={["All", ...TM_STATUS]} />
         <Pick testId="ip-tm-country" prefix="Country" value={country} onChange={setCountry} options={["All", ...new Set(marks.map((m) => m.country).sort())]} />
         <Pick testId="ip-tm-show" prefix="Show" value={show} onChange={setShow} options={Object.keys(SHOW)} />
+        <Pick testId="ip-tm-sort" prefix="Sort" value={sort} onChange={setSort} options={Object.keys(SORTS)} />
         {filtered && <Clear onClick={clear} />}
         <span className={`ml-auto pr-2 ${META}`} data-testid="ip-tm-count">{rows.length} trademark{rows.length === 1 ? "" : "s"}</span>
       </div>
@@ -57,7 +61,7 @@ export function Trademarks({ marks, api }) {
   );
 }
 
-export function Copyrights({ copyrights }) {
+export function Copyrights({ copyrights, api }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
   const rows = copyrights.filter((c) => (status === "all" || c.status === status) && (!q || `${c.title} ${c.reg}`.toLowerCase().includes(q.toLowerCase())));
@@ -73,7 +77,7 @@ export function Copyrights({ copyrights }) {
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead><tr className={HEADROW}>{["Title", "Type", "Registration", "Date", "Status"].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
             <tbody>{rows.map((c) => (
-              <tr key={c.id} data-testid={`ip-cr-row-${c.id}`} className="border-b border-slate-100 last:border-b-0">
+              <tr key={c.id} data-testid={`ip-cr-row-${c.id}`} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && api.openCr(c.id)} onClick={() => api.openCr(c.id)} className="cursor-pointer border-b border-slate-100 transition-colors duration-200 last:border-b-0 hover:bg-slate-50/70">
                 <td className="py-3 pl-5 pr-4 font-medium text-slate-950">{c.title}</td><td className="px-4 py-3 text-slate-700">{c.kind}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-700">{c.reg}</td><td className="whitespace-nowrap px-4 py-3 text-slate-700">{ipDate(c.regDate)}</td><td className="px-4 py-3"><IpStatus status={c.status} /></td>
               </tr>
