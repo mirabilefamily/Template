@@ -73,7 +73,7 @@ export default function Recommendations({ recs, risk, setRisk, lclLimit, onPacki
         <p className="text-sm font-light text-slate-600"><span className="font-semibold text-slate-950" data-testid="recs-count">{recs.length} recommendations</span> covering {recs.reduce((n, r) => n + r.pos, 0)} POs. Accept one to start a draft group.</p>
         <div className="flex flex-wrap gap-2">
           <button data-testid="recs-packing-btn" onClick={onPacking} className="ip-btn-ghost"><FileUp size={15} />Start from packing list</button>
-          <button data-testid="recs-rules-btn" onClick={() => api.go("settings")} className="ip-btn-ghost"><SlidersHorizontal size={15} />Grouping rules</button>
+          <button data-testid="recs-rules-btn" onClick={() => api.go("settings", "rules")} className="ip-btn-ghost"><SlidersHorizontal size={15} />Grouping rules</button>
         </div>
       </div>
       <Panel className="flex flex-wrap items-center gap-2 p-3">

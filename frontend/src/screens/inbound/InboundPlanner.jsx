@@ -2,13 +2,14 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Download, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { RECS, GROUPS, IB_LOG, FORWARDERS, SAMPLE_QUOTES, addDays } from "../../data/inbound";
+import { RECS, GROUPS, IB_LOG, FORWARDERS, SAMPLE_QUOTES, LOCATIONS, addDays } from "../../data/inbound";
 import { ease, META } from "../../components/dev/ui";
 import { Segmented } from "../../components/dev/shared";
 import InboundOverview from "./InboundOverview";
 import Recommendations, { PackingDialog } from "./Recommendations";
 import RecDrawer from "./RecDrawer";
-import Groups, { GroupDrawer, fwdName } from "./Groups";
+import Groups, { fwdName } from "./Groups";
+import GroupPage from "./GroupPage";
 import { BidAward, Shipments } from "./BidShip";
 import InboundSettings from "./InboundSettings";
 
@@ -24,14 +25,15 @@ export default function InboundPlanner() {
   const [recOpen, setRecOpen] = useState(null);
   const [groupOpen, setGroupOpen] = useState(null);
   const [packing, setPacking] = useState(false);
+  const [sec, setSec] = useState("locations");
   const [updated, setUpdated] = useState("26m ago");
   const [checked, setChecked] = useState("37s ago");
   const [busy, setBusy] = useState(false);
-  const [settings, setSettings] = useState({ lclLimit: 13, targetFill: 85, wait: 7, dryRun: true, autoConfirm: true, autoQuote: true, autoAward: false });
+  const [settings, setSettings] = useState({ lclLimit: 13, targetFill: 85, wait: 7, dryRun: true, autoConfirm: true, autoQuote: true, autoAward: false, locations: LOCATIONS.filter((l) => l.on).map((l) => l.id), priceWeight: 70 });
 
   const note = (text, bad) => setLog((l) => [{ id: `l-${Date.now()}-${l.length}`, text, when: "Just now", bad }, ...l]);
   const patch = (id, fn) => setGroups((gs) => gs.map((g) => (g.id === id ? { ...g, ...fn(g), updated: "Just now" } : g)));
-  const go = (t, arg) => { setTab(t); if (t === "recs") setRisk(arg || "all"); if (t === "groups") setStage(arg || "all"); window.scrollTo({ top: 0 }); };
+  const go = (t, arg) => { setTab(t); setGroupOpen(null); if (t === "recs") setRisk(arg || "all"); if (t === "groups") setStage(arg || "all"); if (t === "settings") setSec(arg || "locations"); window.scrollTo({ top: 0 }); };
 
   /* Accept all of a recommendation, or only part of it: POs left out stay behind as a smaller recommendation */
   const makeGroup = (recId, off = [], status = "draft") => {
@@ -39,7 +41,7 @@ export default function InboundPlanner() {
     const out = rec.poList.filter((p) => off.includes(p.id));
     const sum = (k) => out.reduce((n, p) => n + p[k], 0);
     const id = `CONS-2026-${String(8 + groups.length - GROUPS.length).padStart(4, "0")}`;
-    setGroups((gs) => [{ id, mode: rec.mode, supplier: rec.supplier, origin: rec.origin, dest: rec.dest, ready: rec.ready, pos: rec.pos - out.length, units: rec.units - sum("units"), cbm: +(rec.cbm - sum("cbm")).toFixed(2), status, updated: "Just now" }, ...gs]);
+    setGroups((gs) => [{ id, mode: rec.mode, supplier: rec.supplier, origin: rec.origin, dest: rec.dest, ready: rec.ready, arriveBy: rec.arriveBy, note: rec.note, flags: rec.flags, skus: rec.skus, poList: rec.poList.filter((p) => !off.includes(p.id)), source: status === "asked" ? "packing" : "rec", created: "Just now", autoAward: settings.autoAward, pos: rec.pos - out.length, units: rec.units - sum("units"), cbm: +(rec.cbm - sum("cbm")).toFixed(2), status, updated: "Just now" }, ...gs]);
     setRecs((rs) => rs.flatMap((r) => {
       if (r.id !== recId) return [r];
       if (!out.length) return [];
@@ -49,10 +51,18 @@ export default function InboundPlanner() {
     return { id, rec };
   };
 
+  const booked = (g, q) => { const etd = addDays(g.ready, 3); return { status: "booked", awarded: q.fwd, forwarder: fwdName(q.fwd), cost: q.price, etd, eta: addDays(etd, q.days) }; };
   const api = {
     go,
+    setAuto: (id, v) => patch(id, () => ({ autoAward: v })),
+    remind: (id, fwd) => { note(`Sent a reminder to ${fwdName(fwd)} for ${id}`); toast.success(`Reminder sent to ${fwdName(fwd)}`); },
+    cancelGroup: (id) => {
+      const g = groups.find((x) => x.id === id);
+      setGroups((gs) => gs.filter((x) => x.id !== id)); setGroupOpen(null); setTab("groups");
+      toast(`${id} cancelled`, { description: "Its POs go back to the eligible pool.", action: { label: "Undo", onClick: () => setGroups((gs) => [g, ...gs]) } });
+    },
     openRec: (id) => setRecOpen(id),
-    openGroup: (id) => setGroupOpen(id),
+    openGroup: (id) => { setRecOpen(null); setGroupOpen(id); window.scrollTo({ top: 0 }); },
     acceptRec: (recId, off) => {
       const { id, rec } = makeGroup(recId, off);
       toast.success(`${id} started as a draft`, { description: rec.supplier, action: { label: "Open group", onClick: () => { go("groups"); setGroupOpen(id); } } });
@@ -82,16 +92,25 @@ export default function InboundPlanner() {
       const waiting = groups.filter((g) => g.status === "quoting").flatMap((g) => g.requests.filter((r) => r.state === "waiting").map((r) => ({ g, r })));
       setChecked("just now");
       if (!waiting.length) return toast("No new replies");
-      setGroups((gs) => gs.map((g) => (g.status === "quoting" ? { ...g, updated: "Just now", requests: g.requests.map((r) => (r.state === "waiting" ? { ...r, state: "quoted", ...SAMPLE_QUOTES[r.fwd] } : r)) } : g)));
+      const auto = [];
+      setGroups((gs) => gs.map((g) => {
+        if (g.status !== "quoting") return g;
+        const requests = g.requests.map((r) => (r.state === "waiting" ? { ...r, state: "quoted", ...SAMPLE_QUOTES[r.fwd] } : r));
+        const next = { ...g, updated: "Just now", requests };
+        if (!g.autoAward || requests.some((r) => r.state !== "quoted")) return next;
+        const best = requests.reduce((a, b) => (b.price < a.price ? b : a));
+        auto.push(`${g.id} to ${fwdName(best.fwd)}`);
+        return { ...next, ...booked(g, best) };
+      }));
+      auto.forEach((t) => note(`Awarded ${t} automatically (lowest quote)`));
       waiting.forEach(({ g, r }) => note(`Read the quote from ${fwdName(r.fwd)} for ${g.id}`));
       toast.success(`${waiting.length} new quote${waiting.length > 1 ? "s" : ""} in`, { description: "Sample replies for this mockup." });
     },
     award: (id, fwd) => {
       const g = groups.find((x) => x.id === id);
       const q = g.requests.find((r) => r.fwd === fwd);
-      const etd = addDays(g.ready, 3);
-      patch(id, () => ({ status: "booked", awarded: fwd, forwarder: fwdName(fwd), cost: q.price, etd, eta: addDays(etd, q.days) }));
-      toast.success(`${id} awarded to ${fwdName(fwd)}`, { action: { label: "See shipment", onClick: () => go("ships") } });
+      patch(id, () => booked(g, q));
+      toast.success(`${id} awarded to ${fwdName(fwd)}`);
     },
   };
 
@@ -106,6 +125,17 @@ export default function InboundPlanner() {
     { id: "settings", label: "Settings" },
   ];
   const lclLimit = settings.lclLimit;
+
+  const sel = LOCATIONS.filter((l) => settings.locations.includes(l.id));
+  const eligible = { pos: sel.reduce((n, l) => n + l.pos, 0), warehouses: sel.length };
+  const current = groups.find((g) => g.id === groupOpen);
+  if (current) {
+    return (
+      <motion.div key={current.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid="inbound-planner">
+        <GroupPage group={current} lclLimit={lclLimit} api={api} />
+      </motion.div>
+    );
+  }
 
   return (
     <div data-testid="inbound-planner">
@@ -122,15 +152,14 @@ export default function InboundPlanner() {
       </header>
       <div className="py-4" data-testid="ib-tabs"><Segmented items={tabs} active={tab} onChange={(t) => go(t)} layoutId="ib-tab-pill" testPrefix="ib-tab" /></div>
       <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid={`ib-screen-${tab}`}>
-        {tab === "overview" && <InboundOverview recs={recs} groups={groups} log={log} dryRun={settings.dryRun} lclLimit={lclLimit} api={api} />}
+        {tab === "overview" && <InboundOverview recs={recs} groups={groups} log={log} dryRun={settings.dryRun} eligible={eligible} lclLimit={lclLimit} api={api} />}
         {tab === "recs" && <Recommendations recs={recs} risk={risk} setRisk={setRisk} lclLimit={lclLimit} onPacking={() => setPacking(true)} api={api} />}
         {tab === "groups" && <Groups groups={groups} stage={stage} setStage={setStage} lclLimit={lclLimit} checked={checked} onPacking={() => setPacking(true)} api={api} />}
         {tab === "bid" && <BidAward groups={groups} api={api} />}
         {tab === "ships" && <Shipments groups={groups} api={api} />}
-        {tab === "settings" && <InboundSettings settings={settings} set={(k, v) => setSettings((s) => ({ ...s, [k]: v }))} />}
+        {tab === "settings" && <InboundSettings sec={sec} setSec={setSec} settings={settings} set={(k, v) => setSettings((s) => ({ ...s, [k]: v }))} />}
       </motion.main>
       <RecDrawer rec={recs.find((r) => r.id === recOpen)} lclLimit={lclLimit} onClose={() => setRecOpen(null)} api={api} />
-      <GroupDrawer group={groups.find((g) => g.id === groupOpen)} lclLimit={lclLimit} onClose={() => setGroupOpen(null)} api={api} />
       <PackingDialog open={packing} onClose={() => setPacking(false)} recs={recs} onCreate={api.fromPacking} />
     </div>
   );

@@ -1,75 +1,12 @@
 import { useState } from "react";
-import { Check, ChevronRight, FileUp, Mail, RefreshCw } from "lucide-react";
-import { FORWARDERS, STAGE_OF, STAGES_IB, ibDate, load, money, nextOf } from "../../data/inbound";
-import { Panel, LABEL, META } from "../../components/dev/ui";
-import { StatusTag, FillBar, Seg, Empty } from "../../components/inbound/bits";
-import { Sheet, SheetContent, SheetTitle, SheetDescription } from "../../components/ui/sheet";
+import { ChevronRight, FileUp, Mail, RefreshCw } from "lucide-react";
+import { FORWARDERS, STAGE_OF, STAGES_IB, ibDate, load, nextOf } from "../../data/inbound";
+import { Panel, META } from "../../components/dev/ui";
+import { StatusTag, Seg, Empty } from "../../components/inbound/bits";
 
 const REQ = { quoted: ["Quote in", "bg-emerald-50 text-emerald-700"], waiting: ["Waiting for reply", "bg-slate-100 text-slate-700"], failed: ["Not sent", "bg-rose-50 text-rose-700"] };
 export const fwdName = (id) => FORWARDERS.find((f) => f.id === id).name;
 export const ReqTag = ({ state }) => <span className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-medium ${REQ[state][1]}`}>{REQ[state][0]}</span>;
-
-const Track = ({ status }) => {
-  const idx = STAGES_IB.findIndex((s) => s.id === STAGE_OF[status]);
-  return (
-    <ol className="grid grid-cols-4 gap-1.5" data-testid="group-track">
-      {STAGES_IB.map((s, i) => {
-        const done = i < idx || status === "delivered";
-        return (
-          <li key={s.id} aria-current={i === idx ? "step" : undefined}>
-            <span className={`block h-1.5 rounded-full ${done ? "bg-emerald-500" : i === idx ? "bg-[#EC6B5A]" : "bg-slate-200"}`} />
-            <span className={`mt-1.5 flex items-center gap-1 text-[12px] ${i === idx ? "font-medium text-slate-950" : "font-light text-slate-500"}`}>{done && <Check size={12} className="text-emerald-600" />}{s.label}</span>
-          </li>
-        );
-      })}
-    </ol>
-  );
-};
-
-export function GroupDrawer({ group, lclLimit, onClose, api }) {
-  if (!group) return <Sheet open={false} />;
-  const next = nextOf(group);
-  return (
-    <Sheet open onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" data-testid="group-drawer" data-lenis-prevent className="ip-root flex w-full flex-col gap-0 overflow-hidden border-slate-200 bg-[#FAFAFA] p-0 sm:max-w-[560px]">
-        <div className="border-b border-slate-200 bg-white px-6 py-5">
-          <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">Consolidation group</div>
-          <SheetTitle className="mt-1 flex flex-wrap items-center gap-2.5 text-2xl font-semibold tracking-tight text-slate-950" data-testid="group-drawer-title">{group.id}<StatusTag status={group.status} data-testid="group-drawer-status" /></SheetTitle>
-          <SheetDescription className={`mt-1 ${META}`}>{group.supplier} · {group.origin} → {group.dest}</SheetDescription>
-        </div>
-        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-4"><Track status={group.status} /></div>
-          <div className={`rounded-xl border p-4 ${next.warn ? "border-[#FBD5CD] bg-[#FFF1EE]" : "border-slate-200 bg-white"}`} data-testid="group-next">
-            <div className={LABEL}>Next step</div>
-            <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-              <div><div className="text-base font-semibold text-slate-950" data-testid="group-next-label">{next.label}</div><div className={next.warn ? "text-[13px] text-[#C2412D]" : META}>{next.sub}</div></div>
-              {next.act && <button data-testid="group-next-btn" onClick={() => { if (next.act === "bid") onClose(); api.act(group.id, next.act); }} className="ip-btn-ink">{{ ask: "Ask factory", confirm: "Confirm list", resend: "Resend", bid: "Compare quotes", inbox: "Check inbox", ship: "Mark shipped", deliver: "Mark delivered" }[next.act]}</button>}
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[["POs", group.pos], ["Units", group.units.toLocaleString("en-US")], ["CBM", group.cbm], ["Cargo-ready", ibDate(group.ready)]].map(([k, v]) => (
-              <div key={k} className="rounded-xl border border-slate-200 bg-white px-4 py-3"><div className={LABEL}>{k}</div><div className="mt-1 text-base font-semibold tabular-nums text-slate-950">{v}</div></div>
-            ))}
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4"><div className={`mb-2.5 ${LABEL}`}>Load</div><FillBar cbm={group.cbm} lclLimit={lclLimit} mode={group.mode} /></div>
-          {group.requests && (
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white" data-testid="group-requests">
-              <div className="px-4 py-3 text-base font-semibold text-slate-950">Quote requests</div>
-              {group.requests.map((r) => (
-                <div key={r.fwd} data-testid={`group-req-${r.fwd}`} className="flex items-center gap-3 border-t border-slate-100 px-4 py-3 text-sm">
-                  <span className="min-w-0 flex-1 font-medium text-slate-950">{fwdName(r.fwd)}{group.awarded === r.fwd && <span className="ml-2 rounded-md bg-emerald-50 px-2 py-0.5 text-[13px] text-emerald-700">Awarded</span>}</span>
-                  {r.state === "quoted" && <span className={META}>{money(r.price)} · {r.days} days</span>}
-                  <ReqTag state={r.state} />
-                </div>
-              ))}
-            </div>
-          )}
-          {group.forwarder && <p className={META} data-testid="group-booking">Booked with {group.forwarder} for {money(group.cost)}. Sailing {ibDate(group.etd)}, arriving {ibDate(group.eta)}.</p>}
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
-}
 
 export default function Groups({ groups, stage, setStage, lclLimit, checked, onPacking, api }) {
   const [busy, setBusy] = useState(false);

@@ -1,6 +1,23 @@
 /* Sample data for the Inbound Planner mockup. "Today" is fixed so the sample dates stay meaningful. */
 export const IB_TODAY = "2026-12-10";
-export const ELIGIBLE = { pos: 653, warehouses: 7, noDeadline: 2 };
+export const ELIGIBLE = { noDeadline: 2 };
+const SD = "I3PL, 1601 Landmark Rd Ste 201, San Diego";
+export const LOCATIONS = [
+  { id: "I3PL-GENERAL-B2B", name: "I3PL - General B2B", city: "San Diego, US", shipTo: SD, pos: 310, units: 43575, on: true },
+  { id: "PORT-WAREHOUSE", name: "Port Warehouse", city: "San Francisco, US", shipTo: "Goorin Bros, 583 Shotwell St, San Francisco", pos: 118, units: 267542 },
+  { id: "I3PL-DTC", name: "I3PL - DTC", city: "San Diego, US", shipTo: SD, pos: 88, units: 18495, on: true },
+  { id: "I3PL-CROSS-DOCK-BUCKLE", name: "I3PL - Cross Dock Buckle", city: "San Diego, US", shipTo: SD, pos: 50, units: 13768, on: true },
+  { id: "RMBHM", name: "Raw Material - BHM", city: "Newark, US", shipTo: "Boldhatmakers (BHM), 200 Wright St, Newark", pos: 45, units: 36306 },
+  { id: "I3PL-CROSS-DOCK", name: "I3PL - Cross Dock", city: "San Diego, US", shipTo: SD, pos: 44, units: 62587, on: true },
+  { id: "I3PL-CROSS-DOCK-LIDS-CANADA", name: "I3PL - Cross Dock Lids Canada", city: "San Diego, US", shipTo: SD, pos: 21, units: 10912, on: true },
+  { id: "I3PL-ATS", name: "I3PL - ATS", city: "San Diego, US", shipTo: SD, pos: 96, units: 22140, on: true },
+  { id: "I3PL-WHOLESALE", name: "I3PL - Wholesale", city: "San Diego, US", shipTo: SD, pos: 44, units: 9860, on: true },
+];
+export const SUPPLIERS = [
+  { name: "ASI Global Limited (China)", email: "shipping@asiglobal.example" }, { name: "ASI Global Limited (Vietnam)", email: "vn@asiglobal.example" },
+  { name: "U-Jump (Indonesia)", email: "export@ujump.example" }, { name: "Bollman Hat Company", email: "logistics@bollman.example" },
+  { name: "Boldhatmakers (BHM)", email: "" }, { name: "Dorfman Milano", email: "" },
+];
 export const FORWARDERS = [
   { id: "silq", name: "Silq", email: "quotes@silq.example" },
   { id: "flexport", name: "Flexport", email: "rfq@flexport.example" },
@@ -52,10 +69,15 @@ export const RECS = [
 
 /* status: draft > asked > quoting > booked > transit > delivered */
 export const GROUPS = [
-  { id: "CONS-2026-0007", mode: "ocean", supplier: "ASI Global Limited (Vietnam)", origin: "Vietnam", dest: "I3PL - General B2B, I3PL - Cross Dock", ready: "2026-12-14", pos: 208, units: 32670, cbm: 47.1, status: "quoting", updated: "39m ago",
+  { id: "CONS-2026-0007", mode: "ocean", supplier: "ASI Global Limited (Vietnam)", origin: "Vietnam", dest: "I3PL - General B2B, I3PL - Cross Dock", ready: "2026-12-14", arriveBy: "2027-01-18", pos: 208, units: 32670, skus: 114, cbm: 47.1, status: "quoting", updated: "39m ago", source: "packing", created: "Dec 10, 1:06 AM", autoAward: false,
+    note: "Driven by the launch of SKU 101-2457-VOI01-O/S on Feb 1, 2027, which needs the goods to arrive by Jan 18, 2027.", flags: ["208 ship dates passed"],
+    poList: [{ ...ok("PO614", 50, 0.07, "2026-12-10", "2026-12-14"), status: "sets", why: "Sets the cargo-ready date: it must be ready by Dec 14 to meet the launch of SKU 101-2457-VOI01-O/S after a 35-day ocean transit." }, ok("PO615", 35, 0.05, "2026-12-10", "2026-12-14"), ok("PO617", 90, 0.14, "2026-12-10", "2026-12-14"), ok("PO619", 24, 0.04, "2026-12-10", "2026-12-14"), ok("PO620", 48, 0.07, "2026-12-10", "2026-12-14")],
     requests: [{ fwd: "silq", state: "quoted", ...SAMPLE_QUOTES.silq }, { fwd: "flexport", state: "failed" }, { fwd: "expeditors", state: "waiting" }] },
 ];
 
+export const FLOW = ["Ask the factory", "Packing list", "Freight quotes", "Award", "Fulfil shipment"];
+/* Which workflow step a group is on (5 = all done) */
+export const flowStep = (g) => ({ draft: 0, asked: 1, quoting: g.requests?.every((r) => r.state === "quoted") ? 3 : 2, booked: 4, transit: 4, delivered: 5 }[g.status]);
 export const STAGE_OF = { draft: "packing", asked: "packing", quoting: "quotes", booked: "shipping", transit: "shipping", delivered: "delivered" };
 export const STAGES_IB = [{ id: "packing", label: "Packing list" }, { id: "quotes", label: "Freight quotes" }, { id: "shipping", label: "Shipping" }, { id: "delivered", label: "Delivered" }];
 export const STATUS_LABEL = { draft: ["Draft", "bg-slate-100 text-slate-700"], asked: ["Waiting on factory", "bg-amber-50 text-amber-800"], quoting: ["Out for quotes", "bg-[#FFF1EE] text-[#C2412D]"], booked: ["Booked", "bg-indigo-50 text-indigo-700"], transit: ["In transit", "bg-indigo-50 text-indigo-700"], delivered: ["Delivered", "bg-emerald-50 text-emerald-700"] };

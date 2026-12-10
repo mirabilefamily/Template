@@ -50,7 +50,7 @@ const NextReady = ({ recs, groups, api }) => {
   );
 };
 
-const Pipeline = ({ recs, groups, dryRun, api }) => {
+const Pipeline = ({ recs, groups, dryRun, eligible, api }) => {
   const steps = [
     { id: "recs", label: "Recommendations", n: recs.length, unit: "to accept", sub: recs.length ? `covering ${recs.reduce((n, r) => n + r.pos, 0)} POs` : "all handled", go: () => api.go("recs") },
     ...STAGES_IB.map((s) => {
@@ -72,7 +72,7 @@ const Pipeline = ({ recs, groups, dryRun, api }) => {
           </button>
         ))}
       </div>
-      <div className={`bg-slate-50/70 px-5 py-2.5 ${META}`}>{ELIGIBLE.pos} eligible POs in {ELIGIBLE.warehouses} warehouses · {ELIGIBLE.noDeadline} with no deadline{dryRun && " · Fulfil is in dry run, so nothing is sent to it"}</div>
+      <div className={`bg-slate-50/70 px-5 py-2.5 ${META}`}>{eligible.pos} eligible POs in {eligible.warehouses} warehouses · {ELIGIBLE.noDeadline} with no deadline{dryRun && " · Fulfil is in dry run, so nothing is sent to it"}</div>
     </Panel>
   );
 };
@@ -95,7 +95,7 @@ const Fill = ({ recs, lclLimit, api }) => {
 
 const Done = ({ log, api }) => (
   <Panel className="overflow-hidden" data-testid="ib-done">
-    <div className={HEAD}><h2 className={TITLE}>Done for you</h2><button data-testid="ib-done-automation" onClick={() => api.go("settings")} className={LINK}>Automation<ArrowRight size={14} /></button></div>
+    <div className={HEAD}><h2 className={TITLE}>Done for you</h2><button data-testid="ib-done-automation" onClick={() => api.go("settings", "automation")} className={LINK}>Automation<ArrowRight size={14} /></button></div>
     {log.slice(0, 6).map((l) => (
       <div key={l.id} data-testid={`ib-log-${l.id}`} className="flex items-start gap-3 border-t border-slate-100 px-5 py-3">
         <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${l.bad ? "bg-rose-500" : "bg-emerald-500"}`} />
@@ -106,12 +106,12 @@ const Done = ({ log, api }) => (
   </Panel>
 );
 
-export default function InboundOverview({ recs, groups, log, dryRun, lclLimit, api }) {
+export default function InboundOverview({ recs, groups, log, dryRun, eligible, lclLimit, api }) {
   const risky = recs.filter((r) => r.risk);
   const inRecs = recs.reduce((n, r) => n + r.pos, 0);
   const avg = recs.length ? Math.round(recs.reduce((n, r) => n + load(r.cbm, lclLimit, r.mode).pct, 0) / recs.length) : 0;
   const stats = [
-    { id: "eligible", label: "Eligible POs", value: ELIGIBLE.pos, sub: `in ${ELIGIBLE.warehouses} warehouses` },
+    { id: "eligible", label: "Eligible POs", value: eligible.pos, sub: `in ${eligible.warehouses} warehouses` },
     { id: "inrecs", label: "In recommendations", value: inRecs, sub: `across ${recs.length} recommendations` },
     { id: "fill", label: "Average fill %", value: avg, sub: "of each recommended load" },
     { id: "risk", label: "At-risk POs", value: risky.reduce((n, r) => n + r.pos, 0), sub: risky.length ? "can't be cargo-ready in time" : "everything is on time", tone: risky.length ? "warn" : "good" },
@@ -123,7 +123,7 @@ export default function InboundOverview({ recs, groups, log, dryRun, lclLimit, a
         <Reveal><Attention recs={recs} groups={groups} api={api} /></Reveal>
         <Reveal delay={0.05}><NextReady recs={recs} groups={groups} api={api} /></Reveal>
       </div>
-      <Reveal><Pipeline recs={recs} groups={groups} dryRun={dryRun} api={api} /></Reveal>
+      <Reveal><Pipeline recs={recs} groups={groups} dryRun={dryRun} eligible={eligible} api={api} /></Reveal>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Reveal><Fill recs={recs} lclLimit={lclLimit} api={api} /></Reveal>
         <Reveal delay={0.05}><Done log={log} api={api} /></Reveal>
