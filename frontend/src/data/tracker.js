@@ -1,0 +1,55 @@
+/* Sample data for the Project Tracker mockup. "Today" is fixed so the sample dates stay meaningful. */
+export const ME = "Ryan Mirabile";
+export const TODAY = new Date("2026-12-09T00:00:00");
+
+export const TRACKER_PROJECTS = [
+  { id: "finance", name: "Finance", color: "#5B5BD6", owner: "Stanley Nzessi", due: "2026-12-31", shared: true },
+  { id: "operations", name: "Operations", color: "#EC6B5A", owner: ME, due: "2027-02-15" },
+  { id: "edi", name: "EDI", color: "#2F9E77", owner: ME, due: "2027-01-31", parent: "operations" },
+];
+
+export const TRACKER_STEPS = [
+  { id: "s1", projectId: "finance", title: "Clean up billing@goorin.com Inbox", owner: "Stanley Nzessi", due: "2026-12-11" },
+  { id: "s2", projectId: "finance", title: "Brex Credit Card", owner: "Stanley Nzessi", due: "2026-12-14" },
+  { id: "s3", projectId: "finance", title: "Bill.com Reconciliation", owner: "Stanley Nzessi", due: "2026-12-14" },
+  { id: "s4", projectId: "finance", title: "ASI Invoices that are able to be posted, post them, ones that cannot be posted, add to spreadsheet", owner: "Stanley Nzessi", due: "2026-12-15" },
+  { id: "s5", projectId: "finance", title: "U-Jump Invoices that are able to be posted, post them, ones that cannot be posted, add to spreadsheet", owner: "Stanley Nzessi", due: "2026-12-17" },
+  { id: "s6", projectId: "finance", title: "All other suppliers Invoices that are able to be posted, post them, ones that cannot be posted, add to spreadsheet", owner: "Stanley Nzessi", due: "2026-12-18" },
+  { id: "s7", projectId: "finance", title: "Collect November supplier statements", owner: "Stanley Nzessi", due: "2026-12-07", done: true, doneOn: "2026-12-07" },
+  { id: "s8", projectId: "finance", title: "Set up invoice tracking spreadsheet", owner: ME, due: "2026-12-05", done: true, doneOn: "2026-12-04" },
+  { id: "s9", projectId: "operations", title: "Confirm 3PL holiday cutoff calendar", owner: ME, due: "2026-12-08" },
+  { id: "s10", projectId: "operations", title: "Review Q1 freight budget", owner: ME, due: "2026-12-16" },
+  { id: "s11", projectId: "edi", title: "Nordstrom Setup", owner: ME, due: "2027-01-15" },
+  { id: "s12", projectId: "edi", title: "Buckle Setup", owner: ME, due: "2027-01-15" },
+];
+
+export const TRACKER_ACTIVITY = [
+  { id: "a1", who: "Stanley Nzessi", text: "completed “Collect November supplier statements”", when: "Dec 7" },
+  { id: "a2", who: "Stanley Nzessi", text: "added 6 steps to Finance", when: "Dec 5" },
+  { id: "a3", who: ME, text: "completed “Set up invoice tracking spreadsheet”", when: "Dec 4" },
+  { id: "a4", who: "Stanley Nzessi", text: "shared Finance with you", when: "Dec 3" },
+  { id: "a5", who: ME, text: "created EDI inside Operations", when: "Dec 2" },
+  { id: "a6", who: ME, text: "created Operations", when: "Dec 2" },
+];
+
+const toDate = (iso) => new Date(`${iso}T00:00:00`);
+export const daysTo = (iso) => Math.round((toDate(iso) - TODAY) / 864e5);
+export const fmtDate = (iso) => toDate(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", ...(iso.startsWith("2026") ? {} : { year: "numeric" }) });
+export const monthOf = (iso) => toDate(iso).toLocaleDateString("en-US", { month: "short" });
+export const dayOf = (iso) => toDate(iso).getDate();
+export const initials = (name) => name.split(" ").map((w) => w[0]).join("").slice(0, 2);
+
+export const dueLabel = (n) => {
+  if (n < 0) return `${-n} day${n === -1 ? "" : "s"} overdue`;
+  if (n === 0) return "Today";
+  if (n === 1) return "Tomorrow";
+  return `In ${n} days`;
+};
+
+/* Dec 9, 2026 is a Wednesday, so "this week" runs through Sunday Dec 13 */
+export const BUCKETS = [
+  { id: "overdue", label: "Overdue", test: (n) => n < 0 },
+  { id: "week", label: "This week", test: (n) => n >= 0 && n <= 4 },
+  { id: "next", label: "Next week", test: (n) => n >= 5 && n <= 11 },
+  { id: "later", label: "Later", test: (n) => n >= 12 },
+];
