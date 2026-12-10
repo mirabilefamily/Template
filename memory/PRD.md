@@ -67,6 +67,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - Bid & award polish: variance rows carry an arrow pointing at the better quote, tally footer ("X leads on N, Y on M"), "More" tag on free days, values vertically centred, score hidden until two quotes exist. Screenshot-checked.
 
+- Inbound Overview polish: attention items colour-coded (rose/amber/indigo) with only the top one as primary button; mini fill bar on each cargo-ready row; connector line down the pipeline steps. Screenshot-checked.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

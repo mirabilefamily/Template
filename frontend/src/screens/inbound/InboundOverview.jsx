@@ -9,9 +9,9 @@ const todayLabel = new Date(`${IB_TODAY}T00:00:00`).toLocaleDateString("en-US", 
 const attentionOf = (recs, groups, api) => {
   const risky = recs.filter((r) => r.risk);
   return [
-    ...(risky.length ? [{ id: "risk", icon: AlertTriangle, title: `${risky.reduce((n, r) => n + r.pos, 0)} POs can't be cargo-ready in time`, sub: `In ${risky.length} recommendation${risky.length > 1 ? "s" : ""}. Review them before accepting.`, cta: "Review", run: () => api.go("recs", "risk") }] : []),
-    ...groups.filter((g) => g.status === "quoting" && g.requests.some((r) => r.state === "failed")).map((g) => ({ id: `resend-${g.id}`, icon: MailWarning, title: "A quote request wasn't sent", sub: `${g.id} · ${g.supplier}`, cta: "Resend", run: () => api.act(g.id, "resend") })),
-    ...groups.filter((g) => g.status === "quoting" && g.requests.some((r) => r.state === "quoted")).map((g) => ({ id: `award-${g.id}`, icon: Scale, title: `${g.requests.filter((r) => r.state === "quoted").length} of ${g.requests.length} freight quotes are in`, sub: `${g.id} · ${g.supplier}`, cta: "Compare", run: () => api.go("bid") })),
+    ...(risky.length ? [{ id: "risk", icon: AlertTriangle, title: `${risky.reduce((n, r) => n + r.pos, 0)} POs can't be cargo-ready in time`, sub: `In ${risky.length} recommendation${risky.length > 1 ? "s" : ""}. Review them before accepting.`, cta: "Review", tone: "bg-rose-50 text-rose-700", run: () => api.go("recs", "risk") }] : []),
+    ...groups.filter((g) => g.status === "quoting" && g.requests.some((r) => r.state === "failed")).map((g) => ({ id: `resend-${g.id}`, icon: MailWarning, title: "A quote request wasn't sent", sub: `${g.id} · ${g.supplier}`, cta: "Resend", tone: "bg-amber-50 text-amber-700", run: () => api.act(g.id, "resend") })),
+    ...groups.filter((g) => g.status === "quoting" && g.requests.some((r) => r.state === "quoted")).map((g) => ({ id: `award-${g.id}`, icon: Scale, title: `${g.requests.filter((r) => r.state === "quoted").length} of ${g.requests.length} freight quotes are in`, sub: `${g.id} · ${g.supplier}`, cta: "Compare", tone: "bg-indigo-50 text-indigo-700", run: () => api.go("bid") })),
   ];
 };
 
@@ -35,11 +35,11 @@ const Today = ({ items, stats }) => (
     <div className="border-t border-slate-100 bg-slate-50/60 p-3 lg:border-l lg:border-t-0" data-testid="ib-attention">
       <div className="flex items-center justify-between px-3 pb-2 pt-2"><h3 className={TITLE}>Needs attention</h3>{items.length > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EC6B5A] px-1.5 text-[11px] font-medium text-white" data-testid="ib-attention-count">{items.length}</span>}</div>
       <div className="space-y-2">
-        {items.map((it) => (
-          <div key={it.id} data-testid={`ib-attention-${it.id}`} className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white px-4 py-3.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700"><it.icon size={17} /></span>
+        {items.map((it, i) => (
+          <div key={it.id} data-testid={`ib-attention-${it.id}`} className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition-[border-color,box-shadow] duration-200 hover:border-slate-300 hover:shadow-[0_4px_14px_rgba(0,0,0,0.05)]">
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${it.tone}`}><it.icon size={17} /></span>
             <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-950">{it.title}</span><span className={`block truncate ${META}`}>{it.sub}</span></span>
-            <button data-testid={`ib-attention-btn-${it.id}`} onClick={it.run} className="ip-btn-ink !h-9 shrink-0">{it.cta}</button>
+            <button data-testid={`ib-attention-btn-${it.id}`} onClick={it.run} className={`${i === 0 ? "ip-btn-ink" : "ip-btn-ghost"} !h-9 shrink-0`}>{it.cta}</button>
           </div>
         ))}
         {!items.length && <Empty testId="ib-attention-empty" title="Nothing needs you right now" sub="At-risk POs, unsent requests and quotes waiting on a decision show up here." />}
@@ -64,8 +64,9 @@ const NextReady = ({ recs, groups, lclLimit, api }) => {
         return (
           <button key={r.key} data-testid={`ib-next-${r.key}`} onClick={r.open} className="group flex w-full items-center gap-3.5 border-t border-slate-100 px-5 py-3 text-left transition-colors duration-200 hover:bg-slate-50/70">
             <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${r.risk ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-700"}`}><Icon size={17} /></span>
-            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-slate-950">{r.supplier}</span><span className={`block truncate ${META}`}>{r.status ? r.key : "Recommendation"} · {r.pos} POs · {l.type} {l.pct}% full</span></span>
-            <span className="shrink-0 text-right"><span className="block text-sm font-medium text-slate-950">{ibDate(r.ready)}</span><span className={`block text-[13px] ${r.risk ? "font-medium text-rose-700" : "font-light text-slate-500"}`}>{r.risk ? "At risk" : ibIn(r.ready)}</span></span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-slate-950">{r.supplier}</span><span className={`block truncate ${META}`}>{r.status ? r.key : "Recommendation"} · {r.pos} POs</span></span>
+            <span className="hidden w-52 shrink-0 items-center gap-2.5 sm:flex"><span className="w-14 shrink-0 whitespace-nowrap text-right font-mono text-[11px] text-slate-500">{l.type}</span><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"><span className={`block h-full rounded-full ${l.pct >= 75 ? "bg-emerald-500" : l.pct >= 40 ? "bg-slate-400" : "bg-[#EC6B5A]"}`} style={{ width: `${l.pct}%` }} /></span><span className="w-8 shrink-0 text-right text-[12px] tabular-nums text-slate-700">{l.pct}%</span></span>
+            <span className="w-16 shrink-0 text-right"><span className="block text-sm font-medium text-slate-950">{ibDate(r.ready)}</span><span className={`block text-[13px] ${r.risk ? "font-medium text-rose-700" : "font-light text-slate-500"}`}>{r.risk ? "At risk" : ibIn(r.ready)}</span></span>
             <ChevronRight size={15} className="hidden text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-slate-900 sm:block" />
           </button>
         );
@@ -85,8 +86,9 @@ const Pipeline = ({ recs, groups, log, api }) => {
     <Panel className="overflow-hidden" data-testid="ib-pipeline">
       <div className={HEAD}><h2 className={TITLE}>Inbound pipeline</h2><button data-testid="ib-pipeline-all" onClick={() => api.go("groups")} className={LINK}>All groups<ArrowRight size={14} /></button></div>
       {steps.map((s, i) => (
-        <button key={s.id} data-testid={`ib-pipe-${s.id}`} onClick={s.go} className="group flex min-h-[65px] w-full items-center gap-3.5 border-t border-slate-100 px-5 py-3 text-left transition-colors duration-200 hover:bg-slate-50/70">
-          <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-medium ${s.n ? "bg-[#EC6B5A] text-white" : "border border-slate-300 text-slate-500"}`}>{i + 1}</span>
+        <button key={s.id} data-testid={`ib-pipe-${s.id}`} onClick={s.go} className="group relative flex min-h-[65px] w-full items-center gap-3.5 border-t border-slate-100 px-5 py-3 text-left transition-colors duration-200 hover:bg-slate-50/70">
+          {i < steps.length - 1 && <span aria-hidden="true" className="absolute left-[31.5px] top-1/2 h-full w-px bg-slate-200" />}
+          <span className={`relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-medium ${s.n ? "bg-[#EC6B5A] text-white" : "border border-slate-300 bg-white text-slate-500"}`}>{i + 1}</span>
           <span className="min-w-0 flex-1"><span className={`text-sm ${s.n ? "font-medium text-slate-950" : "text-slate-500"}`}>{s.label}</span>{s.sub && <span className={`ml-2 ${META}`}>{s.sub}</span>}</span>
           <span className={`font-display text-xl font-semibold tabular-nums ${s.n ? "text-slate-950" : "text-slate-300"}`}>{s.n}</span>
           <ChevronRight size={15} className="text-slate-300 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-slate-900" />
