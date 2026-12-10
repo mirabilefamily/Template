@@ -20,7 +20,7 @@ export default function InboundSettings({ settings, set }) {
       <div className="space-y-4">
         <Panel className="overflow-hidden" data-testid="ib-set-rules">
           <div className={HEAD}><h2 className={TITLE}>Grouping rules</h2><span className={META}>Used to build recommendations</span></div>
-          <Row title="LCL limit" sub="Loads at or under this ship as LCL. Larger loads get a container."><Num testId="ib-set-lclLimit" label="LCL limit" value={settings.lclLimit} onChange={(v) => set("lclLimit", v)} unit="CBM" /></Row>
+          <Row title="LCL limit" sub="Ocean loads at or under this ship as LCL. Larger loads get their own container (FCL)."><Num testId="ib-set-lclLimit" label="LCL limit" value={settings.lclLimit} onChange={(v) => set("lclLimit", v)} unit="CBM" /></Row>
           <Row title="Target fill" sub="Recommendations aim to fill a container to at least this much."><Num testId="ib-set-targetFill" label="Target fill" value={settings.targetFill} onChange={(v) => set("targetFill", v)} unit="%" /></Row>
           <Row title="Wait window" sub="How long a ready PO may wait for others before it ships alone."><Num testId="ib-set-wait" label="Wait window" value={settings.wait} onChange={(v) => set("wait", v)} unit="days" /></Row>
         </Panel>

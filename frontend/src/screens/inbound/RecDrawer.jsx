@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, Check, ChevronDown, X } from "lucide-react";
 import { ibDate, ibDays, load } from "../../data/inbound";
 import { LABEL, META } from "../../components/dev/ui";
-import { RiskTag } from "../../components/inbound/bits";
+import { RiskTag, ModeTag } from "../../components/inbound/bits";
 import { ShipFill } from "../../components/inbound/ShipFill";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "../../components/ui/sheet";
 import { Checkbox } from "../../components/ui/checkbox";
@@ -40,7 +40,7 @@ export default function RecDrawer({ rec, lclLimit, onClose, api }) {
   const pos = rec.pos - out.length;
   const units = rec.units - out.reduce((n, p) => n + p.units, 0);
   const cbm = +(rec.cbm - out.reduce((n, p) => n + p.cbm, 0)).toFixed(2);
-  const l = load(cbm, lclLimit);
+  const l = load(cbm, lclLimit, rec.mode);
   const hidden = rec.pos - rec.poList.length;
   const tick = (id) => setOff((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
   return (
@@ -49,7 +49,7 @@ export default function RecDrawer({ rec, lclLimit, onClose, api }) {
         <div className="border-b border-slate-200 bg-white px-6 py-5">
           <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">Recommendation</div>
           <SheetTitle className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-tight text-slate-950" data-testid="rec-drawer-title">{rec.supplier}{rec.risk && <RiskTag />}</SheetTitle>
-          <SheetDescription className={`mt-1 ${META}`}>{rec.origin} → {rec.dest} · Ocean (assumed)</SheetDescription>
+          <SheetDescription className={`mt-1 ${META}`}>{rec.origin} → {rec.dest} · <ModeTag mode={rec.mode} /></SheetDescription>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_1fr_1.4fr]">
@@ -63,9 +63,9 @@ export default function RecDrawer({ rec, lclLimit, onClose, api }) {
             </div>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <div className={`mb-2.5 ${LABEL}`}>Container load</div>
-            <ShipFill cbm={cbm} lclLimit={lclLimit} testId="rec-drawer-fill" />
-            <p className={`mt-2.5 ${META}`}>{l.type === "LCL" ? `Ship LCL: ${cbm} CBM is within the ${l.cap} CBM LCL limit.` : `Ship in a ${l.type} container: ${cbm} of ${l.cap} CBM used.`} Volume comes from Fulfil carton sizes.</p>
+            <div className={`mb-2.5 ${LABEL}`}>Load</div>
+            <ShipFill cbm={cbm} lclLimit={lclLimit} mode={rec.mode} testId="rec-drawer-fill" />
+            <p className={`mt-2.5 ${META}`}>{l.how}: {cbm} of {l.cap} CBM used. Volume comes from Fulfil carton sizes.</p>
           </div>
           {rec.note && (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-4">

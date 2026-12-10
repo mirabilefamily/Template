@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { AlertTriangle, ArrowRight, Check, FileUp, Search, Ship, SlidersHorizontal, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, FileUp, Search, SlidersHorizontal, X } from "lucide-react";
 import { ibDate, ibIn } from "../../data/inbound";
 import { Panel, META, LABEL, FIELD } from "../../components/dev/ui";
 import { ShipFill } from "../../components/inbound/ShipFill";
-import { RiskTag, Seg, Pick, Empty } from "../../components/inbound/bits";
+import { RiskTag, ModeTag, Seg, Pick, Empty } from "../../components/inbound/bits";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "../../components/ui/dialog";
 
 const SORTS = { "Target date": (a, b) => a.ready.localeCompare(b.ready), "Most POs": (a, b) => b.pos - a.pos, "Largest volume": (a, b) => b.cbm - a.cbm };
@@ -12,7 +12,7 @@ const Card = ({ rec, lclLimit, api }) => (
   <Panel className="grid grid-cols-1 gap-x-10 gap-y-5 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:p-6" data-testid={`rec-card-${rec.id}`}>
     <div className="flex min-w-0 flex-col">
       <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-semibold text-slate-950">{rec.supplier}</h3>{rec.risk && <RiskTag />}</div>
-      <div className={`mt-0.5 flex flex-wrap items-center gap-x-2 ${META}`}><span>{rec.origin} → {rec.dest}</span><span className="inline-flex items-center gap-1"><Ship size={13} />Ocean (assumed)</span></div>
+      <div className={`mt-0.5 flex flex-wrap items-center gap-x-2 ${META}`}><span>{rec.origin} → {rec.dest}</span><ModeTag mode={rec.mode} testId={`rec-mode-${rec.id}`} /></div>
       <div className="mt-4 grid grid-cols-4 overflow-hidden rounded-xl border border-slate-200">
         {[["POs", rec.pos], ["Units", rec.units.toLocaleString("en-US")], ["SKUs", rec.skus], ["CBM", rec.cbm]].map(([k, v], i) => (
           <div key={k} className={`px-3.5 py-2.5 ${i ? "border-l border-slate-200" : ""}`}><div className={LABEL}>{k}</div><div className="mt-0.5 text-base font-semibold tabular-nums text-slate-950">{v}</div></div>
@@ -27,7 +27,7 @@ const Card = ({ rec, lclLimit, api }) => (
         <div className={LABEL}>Cargo-ready</div>
         <div className="text-right"><span className={`text-base font-semibold ${rec.risk ? "text-rose-700" : "text-slate-950"}`} data-testid={`rec-ready-${rec.id}`}>{ibDate(rec.ready)} <span className="text-[13px] font-normal">· {ibIn(rec.ready)}</span></span>{rec.arriveBy && <span className={`ml-3 ${META}`}>Arrive by {ibDate(rec.arriveBy)}</span>}</div>
       </div>
-      <div className="mt-3"><ShipFill cbm={rec.cbm} lclLimit={lclLimit} testId={`rec-fill-${rec.id}`} /></div>
+      <div className="mt-3"><ShipFill cbm={rec.cbm} lclLimit={lclLimit} mode={rec.mode} testId={`rec-fill-${rec.id}`} /></div>
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
         <button data-testid={`rec-review-${rec.id}`} onClick={() => api.openRec(rec.id)} className="ip-btn-ghost">Review POs<ArrowRight size={14} /></button>
         <button data-testid={`rec-reject-${rec.id}`} onClick={() => api.rejectRec(rec.id)} className="ml-auto flex h-[38px] items-center gap-1.5 rounded-lg px-3 text-sm text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950"><X size={15} />Reject</button>

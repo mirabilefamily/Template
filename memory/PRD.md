@@ -54,6 +54,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - ShipFill redrawn in a flatter, modern style (curved gradient hull with raked bow, coral keel band, rounded container tiles, soft fading waterline). Screenshot-checked desktop only.
 
+- Inbound transport modes: each recommendation/group has mode ocean | truck | parcel (BHM = parcel, Bollman + Dorfman = truck, others ocean). load(cbm, lclLimit, mode) in data/inbound.js: parcel cap 3 CBM; truck LTL <= 15 CBM else FTL 85; ocean LCL <= lclLimit (default now 13) else FCL 20' (28) / FCL 40' (58). ShipFill draws a container ship (36 boxes), semi truck (26) or cut-away delivery van (10 taped parcels). Screenshot-checked only.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

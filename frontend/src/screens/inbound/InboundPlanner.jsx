@@ -27,7 +27,7 @@ export default function InboundPlanner() {
   const [updated, setUpdated] = useState("26m ago");
   const [checked, setChecked] = useState("37s ago");
   const [busy, setBusy] = useState(false);
-  const [settings, setSettings] = useState({ lclLimit: 15, targetFill: 85, wait: 7, dryRun: true, autoConfirm: true, autoQuote: true, autoAward: false });
+  const [settings, setSettings] = useState({ lclLimit: 13, targetFill: 85, wait: 7, dryRun: true, autoConfirm: true, autoQuote: true, autoAward: false });
 
   const note = (text, bad) => setLog((l) => [{ id: `l-${Date.now()}-${l.length}`, text, when: "Just now", bad }, ...l]);
   const patch = (id, fn) => setGroups((gs) => gs.map((g) => (g.id === id ? { ...g, ...fn(g), updated: "Just now" } : g)));
@@ -39,7 +39,7 @@ export default function InboundPlanner() {
     const out = rec.poList.filter((p) => off.includes(p.id));
     const sum = (k) => out.reduce((n, p) => n + p[k], 0);
     const id = `CONS-2026-${String(8 + groups.length - GROUPS.length).padStart(4, "0")}`;
-    setGroups((gs) => [{ id, supplier: rec.supplier, origin: rec.origin, dest: rec.dest, ready: rec.ready, pos: rec.pos - out.length, units: rec.units - sum("units"), cbm: +(rec.cbm - sum("cbm")).toFixed(2), status, updated: "Just now" }, ...gs]);
+    setGroups((gs) => [{ id, mode: rec.mode, supplier: rec.supplier, origin: rec.origin, dest: rec.dest, ready: rec.ready, pos: rec.pos - out.length, units: rec.units - sum("units"), cbm: +(rec.cbm - sum("cbm")).toFixed(2), status, updated: "Just now" }, ...gs]);
     setRecs((rs) => rs.flatMap((r) => {
       if (r.id !== recId) return [r];
       if (!out.length) return [];

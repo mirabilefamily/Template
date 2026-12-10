@@ -19,9 +19,16 @@ export const addDays = (iso, n) => { const d = toDate(iso); d.setDate(d.getDate(
 export const money = (n) => `$${n.toLocaleString("en-US")}`;
 
 /* Which container a volume fits, and how full it is */
-export const load = (cbm, lclLimit = 15) => {
-  const [type, cap] = cbm <= lclLimit ? ["LCL", lclLimit] : cbm <= 28 ? ["20'", 28] : ["40'", 58];
-  return { type, cap, pct: Math.min(100, Math.round((cbm / cap) * 100)), unit: type === "LCL" ? `${cap} CBM LCL limit` : `${cap} CBM in a ${type} container` };
+const LTL_LIMIT = 15;
+export const load = (cbm, lclLimit = 13, mode = "ocean") => {
+  const pick = () => {
+    if (mode === "parcel") return ["Parcel", 3, "3 CBM parcel limit", "Ship by parcel carrier"];
+    if (mode === "truck") return cbm <= LTL_LIMIT ? ["LTL", LTL_LIMIT, `${LTL_LIMIT} CBM LTL limit`, "Ship LTL on a shared truck"] : ["FTL", 85, "85 CBM in a 53' trailer", "Ship on a full truck"];
+    if (cbm <= lclLimit) return ["LCL", lclLimit, `${lclLimit} CBM LCL limit`, "Ship LCL in a shared container"];
+    return cbm <= 28 ? ["FCL 20'", 28, "28 CBM in a 20' container", "Ship FCL in its own 20' container"] : ["FCL 40'", 58, "58 CBM in a 40' container", "Ship FCL in its own 40' container"];
+  };
+  const [type, cap, unit, how] = pick();
+  return { type, cap, unit, how, pct: Math.min(100, Math.round((cbm / cap) * 100)) };
 };
 
 const late = (id, units, cbm, readyBy, sku) => ({ id, units, cbm, ready: "2026-12-10", readyBy, status: "late", warnings: 3, why: `Already behind on its own: it needed to be ready by ${ibDate(readyBy)} for the launch of SKU ${sku}. Its ship date has passed, so grouping does not hold it back any further.` });
@@ -29,23 +36,23 @@ const ok = (id, units, cbm, ready, readyBy) => ({ id, units, cbm, ready, readyBy
 const RISK_NOTE = "Every dated PO is already behind, so the target is when all POs are ready. Some POs can't make their own dates even if shipped alone.";
 
 export const RECS = [
-  { id: "r1", supplier: "Bollman Hat Company", origin: "Los Angeles, United States", dest: "I3PL - DTC", ready: "2026-12-10", pos: 5, units: 1598, skus: 35, cbm: 13.3, risk: true, note: RISK_NOTE, flags: ["5 past due", "5 ship dates passed", "5 launch conflicts"],
+  { id: "r1", mode: "truck", supplier: "Bollman Hat Company", origin: "Los Angeles, United States", dest: "I3PL - DTC", ready: "2026-12-10", pos: 5, units: 1598, skus: 35, cbm: 13.3, risk: true, note: RISK_NOTE, flags: ["5 past due", "5 ship dates passed", "5 launch conflicts"],
     poList: [late("PO1151", 30, 0.25, "2026-09-13", "100-0333-BRN02-L"), late("PO1152", 660, 5.47, "2026-09-13", "100-0333-BRN02-M"), late("PO1325", 420, 3.5, "2026-10-02", "100-0412-BLK01-L"), late("PO1326", 288, 2.4, "2026-10-02", "100-0412-BLK01-M"), late("PO1334", 200, 1.68, "2026-10-20", "100-0518-NVY03-L")] },
-  { id: "r2", supplier: "Boldhatmakers (BHM)", origin: "Newark, United States", dest: "I3PL - DTC", ready: "2026-12-10", pos: 9, units: 1448, skus: 14, cbm: 1.86, risk: true, note: RISK_NOTE, flags: ["9 past due", "9 ship dates passed", "9 launch conflicts"],
+  { id: "r2", mode: "parcel", supplier: "Boldhatmakers (BHM)", origin: "Newark, United States", dest: "I3PL - DTC", ready: "2026-12-10", pos: 9, units: 1448, skus: 14, cbm: 1.86, risk: true, note: RISK_NOTE, flags: ["9 past due", "9 ship dates passed", "9 launch conflicts"],
     poList: ["PO608", "PO609", "PO1306", "PO1307", "PO1190", "PO1191", "PO1192", "PO1193", "PO1201"].map((id, i) => late(id, i === 8 ? 168 : 160, i === 8 ? 0.18 : 0.21, "2026-09-28", `101-2345-OL00${i + 1}`)) },
-  { id: "r3", supplier: "U-Jump (Indonesia)", origin: "Indonesia", dest: "I3PL (5 warehouses)", ready: "2026-12-14", arriveBy: "2027-01-18", pos: 189, units: 25883, skus: 28, cbm: 28.2, flags: [],
+  { id: "r3", mode: "ocean", supplier: "U-Jump (Indonesia)", origin: "Indonesia", dest: "I3PL (5 warehouses)", ready: "2026-12-14", arriveBy: "2027-01-18", pos: 189, units: 25883, skus: 28, cbm: 28.2, flags: [],
     poList: [ok("PO2040", 312, 0.34, "2026-12-11", "2026-12-20"), ok("PO2041", 144, 0.16, "2026-12-11", "2026-12-20"), ok("PO2058", 480, 0.52, "2026-12-12", "2026-12-22"), ok("PO2059", 96, 0.1, "2026-12-14", "2026-12-22"), ok("PO2073", 240, 0.26, "2026-12-14", "2026-12-28")] },
-  { id: "r4", supplier: "ASI Global Limited (China)", origin: "China", dest: "I3PL (3 warehouses)", ready: "2026-12-14", arriveBy: "2027-01-18", pos: 178, units: 9558, skus: 17, cbm: 13.7, flags: [],
+  { id: "r4", mode: "ocean", supplier: "ASI Global Limited (China)", origin: "China", dest: "I3PL (3 warehouses)", ready: "2026-12-14", arriveBy: "2027-01-18", pos: 178, units: 9558, skus: 17, cbm: 13.7, flags: [],
     poList: [ok("PO1702", 72, 0.1, "2026-12-10", "2026-12-21"), ok("PO1703", 48, 0.07, "2026-12-12", "2026-12-21"), ok("PO1711", 120, 0.17, "2026-12-13", "2026-12-24"), ok("PO1718", 60, 0.09, "2026-12-14", "2026-12-24"), ok("PO1725", 36, 0.05, "2026-12-14", "2026-12-30")] },
-  { id: "r5", supplier: "Boldhatmakers (BHM)", origin: "Newark, United States", dest: "I3PL - DTC", ready: "2026-12-15", pos: 5, units: 1667, skus: 9, cbm: 2.1, risk: true, note: "Two POs can't make their own dates even if shipped alone.", flags: ["2 past due", "2 launch conflicts"],
+  { id: "r5", mode: "parcel", supplier: "Boldhatmakers (BHM)", origin: "Newark, United States", dest: "I3PL - DTC", ready: "2026-12-15", pos: 5, units: 1667, skus: 9, cbm: 2.1, risk: true, note: "Two POs can't make their own dates even if shipped alone.", flags: ["2 past due", "2 launch conflicts"],
     poList: [late("PO1402", 320, 0.4, "2026-11-20", "101-2390-GRY01"), late("PO1403", 347, 0.44, "2026-11-20", "101-2390-GRY02"), ok("PO1410", 400, 0.5, "2026-12-15", "2026-12-22"), ok("PO1411", 300, 0.38, "2026-12-15", "2026-12-22"), ok("PO1415", 300, 0.38, "2026-12-14", "2026-12-29")] },
-  { id: "r6", supplier: "Dorfman Milano", origin: "Guadalajara, Mexico", dest: "I3PL - General B2B", ready: "2026-12-21", arriveBy: "2027-01-08", pos: 48, units: 3120, skus: 12, cbm: 9.4, flags: [],
+  { id: "r6", mode: "truck", supplier: "Dorfman Milano", origin: "Guadalajara, Mexico", dest: "I3PL - General B2B", ready: "2026-12-21", arriveBy: "2027-01-08", pos: 48, units: 3120, skus: 12, cbm: 9.4, flags: [],
     poList: [ok("PO1880", 96, 0.29, "2026-12-17", "2026-12-28"), ok("PO1881", 60, 0.18, "2026-12-18", "2026-12-28"), ok("PO1890", 72, 0.22, "2026-12-21", "2026-12-30"), ok("PO1894", 48, 0.14, "2026-12-21", "2026-12-30")] },
 ];
 
 /* status: draft > asked > quoting > booked > transit > delivered */
 export const GROUPS = [
-  { id: "CONS-2026-0007", supplier: "ASI Global Limited (Vietnam)", origin: "Vietnam", dest: "I3PL - General B2B, I3PL - Cross Dock", ready: "2026-12-14", pos: 208, units: 32670, cbm: 47.1, status: "quoting", updated: "39m ago",
+  { id: "CONS-2026-0007", mode: "ocean", supplier: "ASI Global Limited (Vietnam)", origin: "Vietnam", dest: "I3PL - General B2B, I3PL - Cross Dock", ready: "2026-12-14", pos: 208, units: 32670, cbm: 47.1, status: "quoting", updated: "39m ago",
     requests: [{ fwd: "silq", state: "quoted", ...SAMPLE_QUOTES.silq }, { fwd: "flexport", state: "failed" }, { fwd: "expeditors", state: "waiting" }] },
 ];
 

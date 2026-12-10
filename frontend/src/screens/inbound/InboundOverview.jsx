@@ -78,14 +78,14 @@ const Pipeline = ({ recs, groups, dryRun, api }) => {
 };
 
 const Fill = ({ recs, lclLimit, api }) => {
-  const rows = [...recs].sort((a, b) => load(b.cbm, lclLimit).pct - load(a.cbm, lclLimit).pct).slice(0, 5);
+  const rows = [...recs].sort((a, b) => load(b.cbm, lclLimit, b.mode).pct - load(a.cbm, lclLimit, a.mode).pct).slice(0, 5);
   return (
     <Panel className="overflow-hidden" data-testid="ib-fill">
-      <div className={HEAD}><h2 className={TITLE}>Container fill</h2><button data-testid="ib-fill-all" onClick={() => api.go("recs")} className={LINK}>Recommendations<ArrowRight size={14} /></button></div>
+      <div className={HEAD}><h2 className={TITLE}>Load fill</h2><button data-testid="ib-fill-all" onClick={() => api.go("recs")} className={LINK}>Recommendations<ArrowRight size={14} /></button></div>
       {rows.map((r) => (
         <button key={r.id} data-testid={`ib-fill-${r.id}`} onClick={() => api.openRec(r.id)} className="block w-full border-t border-slate-100 px-5 py-3 text-left transition-colors duration-200 hover:bg-slate-50/70">
           <span className="mb-1.5 flex items-baseline justify-between gap-3"><span className="truncate text-sm font-medium text-slate-950">{r.supplier}</span><span className={`shrink-0 ${META}`}>{r.cbm} CBM</span></span>
-          <FillBar cbm={r.cbm} lclLimit={lclLimit} compact />
+          <FillBar cbm={r.cbm} lclLimit={lclLimit} mode={r.mode} compact />
         </button>
       ))}
       {!rows.length && <div className="border-t border-slate-100"><Empty title="No open recommendations" sub="Fill shows here for each recommended load." /></div>}
@@ -109,7 +109,7 @@ const Done = ({ log, api }) => (
 export default function InboundOverview({ recs, groups, log, dryRun, lclLimit, api }) {
   const risky = recs.filter((r) => r.risk);
   const inRecs = recs.reduce((n, r) => n + r.pos, 0);
-  const avg = recs.length ? Math.round(recs.reduce((n, r) => n + load(r.cbm, lclLimit).pct, 0) / recs.length) : 0;
+  const avg = recs.length ? Math.round(recs.reduce((n, r) => n + load(r.cbm, lclLimit, r.mode).pct, 0) / recs.length) : 0;
   const stats = [
     { id: "eligible", label: "Eligible POs", value: ELIGIBLE.pos, sub: `in ${ELIGIBLE.warehouses} warehouses` },
     { id: "inrecs", label: "In recommendations", value: inRecs, sub: `across ${recs.length} recommendations` },

@@ -51,7 +51,7 @@ export function GroupDrawer({ group, lclLimit, onClose, api }) {
               <div key={k} className="rounded-xl border border-slate-200 bg-white px-4 py-3"><div className={LABEL}>{k}</div><div className="mt-1 text-base font-semibold tabular-nums text-slate-950">{v}</div></div>
             ))}
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4"><div className={`mb-2.5 ${LABEL}`}>Container load</div><FillBar cbm={group.cbm} lclLimit={lclLimit} /></div>
+          <div className="rounded-xl border border-slate-200 bg-white p-4"><div className={`mb-2.5 ${LABEL}`}>Load</div><FillBar cbm={group.cbm} lclLimit={lclLimit} mode={group.mode} /></div>
           {group.requests && (
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white" data-testid="group-requests">
               <div className="px-4 py-3 text-base font-semibold text-slate-950">Quote requests</div>
@@ -92,7 +92,7 @@ export default function Groups({ groups, stage, setStage, lclLimit, checked, onP
             <table className="w-full min-w-[860px] text-left text-sm">
               <thead><tr className="border-y border-slate-100 bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500">{["Group", "Stage", "Next step", "Supplier and lane", "Cargo-ready", "Load", "Updated"].map((h) => <th key={h} className="px-4 py-2.5 font-semibold first:pl-5">{h}</th>)}<th /></tr></thead>
               <tbody>
-                {rows.map((g) => { const next = nextOf(g); const l = load(g.cbm, lclLimit); return (
+                {rows.map((g) => { const next = nextOf(g); const l = load(g.cbm, lclLimit, g.mode); return (
                   <tr key={g.id} data-testid={`group-row-${g.id}`} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && api.openGroup(g.id)} onClick={() => api.openGroup(g.id)} className="group cursor-pointer border-b border-slate-100 align-top transition-colors duration-200 last:border-b-0 hover:bg-slate-50/70">
                     <td className="py-3.5 pl-5 pr-4"><div className="font-medium text-slate-950">{g.id}</div><div className={META}>{g.pos} POs · {g.units.toLocaleString("en-US")} units</div></td>
                     <td className="px-4 py-3.5"><StatusTag status={g.status} /></td>
