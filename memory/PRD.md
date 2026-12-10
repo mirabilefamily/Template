@@ -52,6 +52,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 - Inbound Planner module added (third entry in module switch). Files: screens/inbound/* (InboundPlanner state+api, InboundOverview, Recommendations, RecDrawer, Groups + GroupDrawer, BidShip, InboundSettings), components/inbound/bits.jsx + ShipFill.jsx, data/inbound.js. Flow: accept recommendation (whole or part) -> draft group -> ask factory -> confirm list -> quotes (resend / check inbox gives sample replies) -> award -> shipment booked -> shipped -> delivered. Settings: LCL limit is live; dry-run toggle drives header chip; automation toggles, target fill, wait window are display-only. "Today" fixed at Dec 10, 2026. Tested by testing agent (iteration_6.json, all passed).
 - Recommendation cards are now full width with the container load drawn as a cargo ship (ShipFill, 28 deck boxes); same ship in the recommendation drawer. Screenshot-checked desktop + 390px only.
 
+- ShipFill redrawn in a flatter, modern style (curved gradient hull with raked bow, coral keel band, rounded container tiles, soft fading waterline). Screenshot-checked desktop only.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
