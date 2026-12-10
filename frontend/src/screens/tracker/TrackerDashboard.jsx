@@ -31,7 +31,7 @@ const Mine = ({ steps, projects, onToggle, onOpen, onAll }) => {
   return (
     <Panel className="overflow-hidden" data-testid="tracker-mine">
       <div className={HEAD}><h2 className={`${TITLE} flex items-center gap-2`}>Assigned to me {rows.length > 0 && <Badge data-testid="mine-count">{rows.length}</Badge>}</h2><button data-testid="mine-view-all" onClick={onAll} className="flex items-center gap-1 text-[13px] font-medium text-slate-600 transition-colors hover:text-slate-950">My tasks<ChevronRight size={14} /></button></div>
-      {rows.map((s) => <StepRow key={s.id} step={s} project={projects.find((p) => p.id === s.projectId)} onToggle={onToggle} onOpen={onOpen} showTile={false} />)}
+      {rows.map((s) => <StepRow key={s.id} step={s} project={projects.find((p) => p.id === s.projectId)} onToggle={onToggle} onOpen={onOpen} showTile={false} showOwner={false} />)}
       {!rows.length && <div className={`border-t border-slate-100 px-5 py-6 ${META}`}>You are all caught up.</div>}
     </Panel>
   );

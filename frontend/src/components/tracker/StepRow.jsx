@@ -10,7 +10,7 @@ export const CheckDot = ({ done, onClick, testId, label }) => (
 
 const dueTone = (n) => (n < 0 ? "bg-rose-50 font-medium text-rose-700" : n <= 2 ? "bg-amber-50 font-medium text-amber-800" : "font-light text-slate-500");
 
-export const StepRow = ({ step, project, onToggle, onOpen, showProject = true, showTile = true }) => {
+export const StepRow = ({ step, project, onToggle, onOpen, showProject = true, showTile = true, showOwner = true }) => {
   const n = daysTo(step.due);
   return (
     <div data-testid={`step-row-${step.id}`} className="flex items-center gap-3.5 border-t border-slate-100 px-5 py-3 transition-colors duration-200 hover:bg-slate-50/70">
@@ -24,8 +24,9 @@ export const StepRow = ({ step, project, onToggle, onOpen, showProject = true, s
       <button data-testid={`step-open-${step.id}`} onClick={() => onOpen(step.projectId)} className="min-w-0 flex-1 text-left">
         <span className={`line-clamp-2 text-sm ${step.done ? "font-light text-slate-500 line-through" : "font-medium text-slate-950"}`}>{step.title}</span>
         <span className={`mt-0.5 flex flex-wrap items-center gap-x-1.5 ${META}`}>
-          {showProject && <><span className="h-2 w-2 rounded-full" style={{ background: project.color }} /><span className="text-slate-700">{project.name}</span><span>·</span></>}
-          <span>{step.owner}</span>
+          {showProject && <><span className="h-2 w-2 rounded-full" style={{ background: project.color }} /><span className="text-slate-700">{project.name}</span></>}
+          {showProject && showOwner && <span>·</span>}
+          {showOwner && <span>{step.owner}</span>}
           {!showTile && <><span>·</span><span>{fmtDate(step.due)}</span></>}
         </span>
       </button>
