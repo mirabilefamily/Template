@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronDown, Plus } from "lucide-react";
+import { ArrowRight, ChevronDown, Copyright, Plus, Stamp } from "lucide-react";
 import { toast } from "sonner";
 import { TRADEMARKS, COPYRIGHTS, IP_TODAY, isLate } from "../../data/ip";
 import { ease } from "../../components/dev/ui";
@@ -71,6 +71,7 @@ export default function IpTracking() {
     setDialog(null); setTab("copyrights");
     toast.success(`${d.title} added`);
   };
+  const ADD_OPTIONS = [{ id: "tm", icon: Stamp, label: "Trademark", sub: "A mark in a country or office", count: marks.length }, { id: "cr", icon: Copyright, label: "Copyright", sub: "A work with its photo", count: copyrights.length }];
   const deadlines = marks.flatMap((m) => m.deadlines.map((d) => ({ ...d, mark: m })));
   const late = deadlines.filter(isLate).length;
   const tabs = [{ id: "overview", label: "Overview" }, { id: "trademarks", label: "Trademarks", count: marks.length }, { id: "copyrights", label: "Copyrights", count: copyrights.length }, { id: "deadlines", label: "Deadlines", count: late || undefined }];
@@ -86,10 +87,17 @@ export default function IpTracking() {
           <button data-testid="ip-add-btn" onClick={() => setDialog(tab === "copyrights" ? "cr" : "tm")} className="ip-btn-ink shrink-0 self-start"><Plus size={15} />{tab === "copyrights" ? "Add copyright" : "Add trademark"}</button>
         ) : (
           <DropdownMenu>
-            <DropdownMenuTrigger asChild><button data-testid="ip-add-btn" className="ip-btn-ink shrink-0 self-start"><Plus size={15} />Add<ChevronDown size={14} className="opacity-70" /></button></DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="ip-root min-w-[170px]">
-              <DropdownMenuItem data-testid="ip-add-option-tm" onSelect={() => setDialog("tm")}>Trademark</DropdownMenuItem>
-              <DropdownMenuItem data-testid="ip-add-option-cr" onSelect={() => setDialog("cr")}>Copyright</DropdownMenuItem>
+            <DropdownMenuTrigger asChild><button data-testid="ip-add-btn" className="ip-btn-ink group shrink-0 self-start"><Plus size={15} />Add<span className="-mr-1 ml-0.5 flex h-5 items-center border-l border-white/20 pl-2"><ChevronDown size={14} className="transition-transform duration-200 group-data-[state=open]:rotate-180" /></span></button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={8} data-testid="ip-add-menu" className="ip-root w-[290px] rounded-2xl border-slate-200 bg-white p-1.5 shadow-[0_18px_50px_-12px_rgba(24,24,27,0.25)]">
+              <div className="px-2.5 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">Add to IP Tracking</div>
+              {ADD_OPTIONS.map(({ id, icon: Icon, label, sub, count }) => (
+                <DropdownMenuItem key={id} data-testid={`ip-add-option-${id}`} onSelect={() => setDialog(id)} className="group/opt cursor-pointer gap-3 rounded-xl p-2.5 focus:bg-slate-100">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-slate-200 bg-white text-slate-900 transition-colors duration-200 group-focus/opt:border-slate-900 group-focus/opt:bg-slate-900 group-focus/opt:text-white"><Icon size={18} /></span>
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-950">{label}</span><span className="block text-[13px] font-light text-slate-500">{sub}</span></span>
+                  <span className="text-[13px] tabular-nums text-slate-400 transition-opacity duration-200 group-focus/opt:opacity-0">{count}</span>
+                  <ArrowRight size={15} className="absolute right-3.5 -translate-x-1 text-slate-900 opacity-0 transition-[opacity,transform] duration-200 group-focus/opt:translate-x-0 group-focus/opt:opacity-100" />
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
