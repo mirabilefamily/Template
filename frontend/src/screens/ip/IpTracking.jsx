@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import IpOverview from "./IpOverview";
 import { Trademarks, Copyrights, Deadlines } from "./IpTables";
 import MarkDrawer from "./MarkDrawer";
+import { CrPhoto, PhotoPick } from "../../components/ip/bits";
 import CopyrightDrawer from "./CopyrightDrawer";
 
 const NO_FILTER = { win: "all", kind: "All", progress: "All" };
@@ -41,11 +42,13 @@ const AddMark = ({ open, onClose, onCreate }) => {
 const AddCopyright = ({ open, onClose, onCreate }) => {
   const [title, setTitle] = useState("");
   const [reg, setReg] = useState("");
+  const [photo, setPhoto] = useState(null);
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent data-testid="ip-add-cr-dialog" className="sm:max-w-md">
-        <form onSubmit={(e) => { e.preventDefault(); if (!title.trim()) return; onCreate(title.trim(), reg.trim()); setTitle(""); setReg(""); }} className="space-y-4">
+        <form onSubmit={(e) => { e.preventDefault(); if (!title.trim()) return; onCreate(title.trim(), reg.trim(), photo); setTitle(""); setReg(""); setPhoto(null); }} className="space-y-4">
           <DialogHeader><DialogTitle>Add copyright</DialogTitle><DialogDescription>It starts as Pending until the registration is granted.</DialogDescription></DialogHeader>
+          <PhotoPick testId="ip-add-cr-photo" onPick={setPhoto} className="flex items-center gap-3 rounded-xl border border-dashed border-slate-300 p-3 transition-colors hover:border-slate-500"><CrPhoto item={{ photo, title: "New work" }} className="h-14 w-14 rounded-lg" /><span><span className="block text-sm font-medium text-slate-950">{photo ? "Change photo" : "Add a photo of the work"}</span><span className="block text-[13px] text-slate-500">Optional. JPG or PNG.</span></span></PhotoPick>
           <label className="block"><span className={LABEL}>Title of the work</span><input data-testid="ip-add-cr-title" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="For example: Rooster patch artwork" className={`${FIELD} mt-1.5`} /></label>
           <label className="block"><span className={LABEL}>Case or registration number (optional)</span><input data-testid="ip-add-cr-reg" value={reg} onChange={(e) => setReg(e.target.value)} placeholder="Case 1-..." className={`${FIELD} mt-1.5`} /></label>
           <DialogFooter className="gap-2"><button type="button" data-testid="ip-add-cr-cancel" onClick={onClose} className="ip-btn-ghost">Cancel</button><button type="submit" data-testid="ip-add-cr-create" disabled={!title.trim()} className="ip-btn-ink disabled:cursor-not-allowed disabled:opacity-50">Add copyright</button></DialogFooter>
@@ -84,6 +87,7 @@ export default function IpTracking() {
       toast.success(`${rows.length} deadline${rows.length > 1 ? "s" : ""} marked “${progress}”`, { action: { label: "Undo", onClick: () => setMarks((ms) => ms.map((m) => ({ ...m, deadlines: m.deadlines.map((d) => (ids.has(d.id) ? { ...d, progress: "Not started" } : d)) }))) } });
     },
     openCr: setCrOpen,
+    setCrPhoto: (id, photo) => { setCopyrights((cs) => cs.map((c) => (c.id === id ? { ...c, photo } : c))); toast.success("Photo updated"); },
     setCrStatus: (id, status) => setCopyrights((cs) => cs.map((c) => (c.id === id ? { ...c, status } : c))),
     removeCr: (id) => {
       const i = copyrights.findIndex((c) => c.id === id);
@@ -106,8 +110,8 @@ export default function IpTracking() {
     toast.success(`${d.mark.trim()} added`);
   };
 
-  const createCopyright = (title, reg) => {
-    setCopyrights((cs) => [{ id: `c-${Date.now()}`, title, reg: reg || "Not filed yet", regDate: IP_TODAY, status: "Pending", kind: "Visual art" }, ...cs]);
+  const createCopyright = (title, reg, photo) => {
+    setCopyrights((cs) => [{ id: `c-${Date.now()}`, title, reg: reg || "Not filed yet", regDate: IP_TODAY, status: "Pending", kind: "Visual art", photo }, ...cs]);
     setDialog(null); setTab("copyrights");
     toast.success(`${title} added`);
   };

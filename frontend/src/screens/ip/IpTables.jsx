@@ -3,7 +3,7 @@ import { Search, X } from "lucide-react";
 import { KINDS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate, officeOf } from "../../data/ip";
 import { Panel, META, FIELD } from "../../components/dev/ui";
 import { Seg, Pick, Empty } from "../../components/inbound/bits";
-import { MarkTile, IpStatus, DeadlineGroups } from "../../components/ip/bits";
+import { MarkTile, IpStatus, DeadlineGroups, CrPhoto } from "../../components/ip/bits";
 
 const HEADROW = "border-y border-slate-100 bg-slate-50 text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500";
 const TH = "px-4 py-2.5 font-semibold first:pl-5";
@@ -75,10 +75,10 @@ export function Copyrights({ copyrights, api }) {
       {rows.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead><tr className={HEADROW}>{["Title", "Type", "Registration", "Date", "Status"].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
+            <thead><tr className={HEADROW}>{["Work", "Type", "Registration", "Date", "Status"].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
             <tbody>{rows.map((c) => (
               <tr key={c.id} data-testid={`ip-cr-row-${c.id}`} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && api.openCr(c.id)} onClick={() => api.openCr(c.id)} className="cursor-pointer border-b border-slate-100 transition-colors duration-200 last:border-b-0 hover:bg-slate-50/70">
-                <td className="py-3 pl-5 pr-4 font-medium text-slate-950">{c.title}</td><td className="px-4 py-3 text-slate-700">{c.kind}</td>
+                <td className="py-2.5 pl-5 pr-4 font-medium text-slate-950"><span className="flex items-center gap-3"><CrPhoto item={c} />{c.title}</span></td><td className="px-4 py-3 text-slate-700">{c.kind}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-700">{c.reg}</td><td className="whitespace-nowrap px-4 py-3 text-slate-700">{ipDate(c.regDate)}</td><td className="px-4 py-3"><IpStatus status={c.status} /></td>
               </tr>
             ))}</tbody>

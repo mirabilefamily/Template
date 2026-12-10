@@ -74,6 +74,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - IP Tracking pass 2: "Send N to counsel" bulk action on each deadline group (undo), "Edit details" form in the trademark side panel (numbers, classes, owner, dates, type, route), copyright rows open a side panel (status, delete with undo), Trademarks sort (Next deadline default / Mark / Country). Self-checked by screenshot + clicks, no testing agent.
 
+- IP Tracking copyright photos: thumbnail in each Copyrights row, large photo in the side panel with Change photo, optional photo in the Add copyright form. The 10 sample photos are AI-generated placeholder patches (URLs in data/ip.js), not the registered artwork; picked photos are browser-only (object URLs). Self-checked by screenshot + upload clicks.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

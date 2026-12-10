@@ -1,7 +1,8 @@
-import { Trash2 } from "lucide-react";
+import { ImagePlus, Trash2 } from "lucide-react";
 import { ipDate } from "../../data/ip";
 import { LABEL, META } from "../../components/dev/ui";
 import { Pick } from "../../components/inbound/bits";
+import { CrPhoto, PhotoPick } from "../../components/ip/bits";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "../../components/ui/sheet";
 
 const Fact = ({ label, children }) => <div><div className={LABEL}>{label}</div><div className="mt-0.5 text-sm font-medium text-slate-950">{children}</div></div>;
@@ -17,6 +18,10 @@ export default function CopyrightDrawer({ item, onClose, api }) {
           <SheetDescription className={`mt-1 ${META}`}>{item.reg}</SheetDescription>
         </div>
         <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+          <div className="relative" data-testid="ip-cr-drawer-photo">
+            <CrPhoto item={item} className="aspect-[4/3] w-full rounded-xl" />
+            <PhotoPick testId="ip-cr-photo-input" onPick={(photo) => api.setCrPhoto(item.id, photo)} className="absolute bottom-3 right-3 inline-flex h-9 items-center gap-2 rounded-[10px] border border-slate-200 bg-white/95 px-3 text-sm font-medium text-slate-900 shadow-sm backdrop-blur transition-colors hover:border-slate-400"><ImagePlus size={15} />{item.photo ? "Change photo" : "Add photo"}</PhotoPick>
+          </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-3.5">
             <Fact label="Type">{item.kind}</Fact><Fact label="Owner">Goorin Bros Inc.</Fact>
             <Fact label={item.status === "Granted" ? "Registered" : "Filed"}>{ipDate(item.regDate)}</Fact><Fact label="Renewal">None needed</Fact>

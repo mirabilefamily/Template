@@ -1,4 +1,4 @@
-import { Crown, Feather, Hexagon, Send } from "lucide-react";
+import { Crown, Feather, Hexagon, ImagePlus, Send } from "lucide-react";
 import { IP_BUCKETS, PROGRESS, ipDate, ipDays, ipRel, isLate } from "../../data/ip";
 import { META } from "../dev/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -54,3 +54,18 @@ export const DeadlineGroups = ({ rows, api, empty }) => {
     );
   });
 };
+
+/* Photo of a copyrighted work. Sample photos have a wide margin, so they are zoomed to fill the frame. */
+export const CrPhoto = ({ item, className = "h-11 w-11 rounded-lg" }) => (
+  <span className={`flex shrink-0 items-center justify-center overflow-hidden border border-slate-200 bg-slate-100 text-slate-400 ${className}`}>
+    {item.photo ? <img src={item.photo} alt={item.title} loading="lazy" className={`h-full w-full object-cover ${item.photo.startsWith("blob:") ? "" : "scale-[1.7]"}`} /> : <ImagePlus size={16} />}
+  </span>
+);
+
+/* Pick a photo from the device; kept in the browser only for this mockup */
+export const PhotoPick = ({ testId, onPick, children, className }) => (
+  <label className={`cursor-pointer ${className}`}>
+    <input data-testid={testId} type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files[0]; if (f) onPick(URL.createObjectURL(f)); e.target.value = ""; }} />
+    {children}
+  </label>
+);
