@@ -1,5 +1,5 @@
 import { Crown, Feather, Hexagon, ImagePlus, Send } from "lucide-react";
-import { IP_BUCKETS, PROGRESS, ipDate, ipDays, ipRel, isLate } from "../../data/ip";
+import { IP_BUCKETS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate } from "../../data/ip";
 import { META } from "../dev/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
@@ -7,7 +7,7 @@ const LOGO = { castle: Crown, bird: Feather, shape: Hexagon };
 /* Placeholder for the mark's artwork: a glyph for logos, the first letter for wordmarks */
 export const MarkTile = ({ mark, size = "h-10 w-10", icon = 18 }) => {
   const Icon = LOGO[mark.logo];
-  return <span className={`flex shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-900 ${size}`}>{Icon ? <Icon size={icon} /> : <span className="font-display font-semibold" style={{ fontSize: icon }}>{mark.mark.replace(/[^A-Za-z]/g, "")[0]}</span>}</span>;
+  return <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white text-slate-900 ${size}`}>{mark.photo ? <img src={mark.photo} alt={mark.mark} className="h-full w-full object-cover" /> : Icon ? <Icon size={icon} /> : <span className="font-display font-semibold" style={{ fontSize: icon }}>{mark.mark.replace(/[^A-Za-z]/g, "")[0]}</span>}</span>;
 };
 
 const STATUS = { Registered: "bg-emerald-50 text-emerald-700", Granted: "bg-emerald-50 text-emerald-700", Pending: "bg-amber-50 text-amber-800", Published: "bg-indigo-50 text-indigo-700" };
@@ -18,6 +18,14 @@ export const ProgressPick = ({ value, onChange, testId }) => (
   <Select value={value} onValueChange={onChange}>
     <SelectTrigger data-testid={testId} aria-label="Progress" className={`h-8 w-[150px] shrink-0 gap-1 rounded-lg border-slate-200 text-[13px] font-medium ${TONE[value]}`}><SelectValue /></SelectTrigger>
     <SelectContent>{PROGRESS.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+  </Select>
+);
+
+const STATUS_RING = { Registered: "border-emerald-200", Pending: "border-amber-200", Published: "border-indigo-200" };
+export const StatusPick = ({ value, onChange, testId }) => (
+  <Select value={value} onValueChange={onChange}>
+    <SelectTrigger data-testid={testId} aria-label="Status" className={`h-8 w-auto shrink-0 gap-1.5 rounded-lg px-2.5 text-[13px] font-medium ${STATUS[value]} ${STATUS_RING[value]}`}><SelectValue /></SelectTrigger>
+    <SelectContent>{TM_STATUS.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
   </Select>
 );
 

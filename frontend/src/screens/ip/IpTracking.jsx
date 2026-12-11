@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown, Copyright, Plus, Stamp } from "lucide-react";
 import { toast } from "sonner";
-import { TRADEMARKS, COPYRIGHTS, IP_TODAY, isLate } from "../../data/ip";
+import { TRADEMARKS, COPYRIGHTS, IP_TODAY, ipDate, isLate } from "../../data/ip";
 import { ease } from "../../components/dev/ui";
 import { Segmented } from "../../components/dev/shared";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../components/ui/dropdown-menu";
@@ -12,7 +12,7 @@ import MarkDrawer from "./MarkDrawer";
 import { AddMark, AddCopyright } from "./AddDialogs";
 import CopyrightDrawer from "./CopyrightDrawer";
 
-const NO_FILTER = { win: "all", kind: "All", progress: "All" };
+const NO_FILTER = { win: "all", kind: "All", progress: "All", month: null };
 
 export default function IpTracking() {
   const [copyrights, setCopyrights] = useState(COPYRIGHTS);
@@ -35,6 +35,9 @@ export default function IpTracking() {
     },
     addDeadline: (id, kind, due) => { patch(id, (m) => ({ deadlines: [...m.deadlines, { id: `${id}-d${Date.now()}`, kind, due, progress: "Not started" }] }), `${kind} deadline added`); toast.success(`${kind} deadline added`); },
     removeDeadline: (id, dlId) => patch(id, (m) => ({ deadlines: m.deadlines.filter((x) => x.id !== dlId) }), "Deadline removed"),
+    setDue: (id, dlId, due) => { patch(id, (m) => ({ deadlines: m.deadlines.map((d) => (d.id === dlId ? { ...d, due } : d)) }), `Due date changed to ${ipDate(due)}`); toast.success("Due date changed"); },
+    setPhoto: (id, photo) => { patch(id, () => ({ photo }), "Picture changed"); toast.success("Picture updated"); },
+    sendDoc: (id) => { patch(id, (m) => ({ docs: [{ name: "Power of attorney", when: "Sent just now", state: "Awaiting signature" }, ...(m.docs || [])] }), "Power of attorney sent for signature"); toast.success("Sent for signature"); },
     update: (id, data) => { patch(id, () => data, "Details edited"); toast.success("Details saved"); },
     /* Move several deadlines at once, e.g. everything not started in a group goes to counsel */
     bulk: (rows, progress) => {

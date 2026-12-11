@@ -80,6 +80,11 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - IP Tracking Add menu restyled: split-style Add button with rotating chevron; menu has a heading, icon tile, label, one-line description and current count per option, with hover highlight and arrow. Self-checked desktop.
 
+- IP Tracking pass 3 (self-checked by screenshot + clicks, desktop; phone width checked for page overflow and drawer Details tab only):
+  - Trademark side panel rebuilt (screens/ip/MarkDrawer.jsx): picture + status in header, tabs Details / Filing office / History; details card, deadline cards with Send to counsel + change due date + remove, Documents with Send for signature (mock), office check with status/expiry/last checked + Check now, attorney card, office history and history as timelines. Attorney and office history are sample values from data/ip.js officeInfo().
+  - Overview: "Next 12 months" month chart (screens/ip/IpExtras.jsx MonthTimeline); clicking a month filters the Deadlines tab (filter.month chip).
+  - Trademarks: List / Coverage toggle; Coverage is a marks x countries grid, cells open the mark.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

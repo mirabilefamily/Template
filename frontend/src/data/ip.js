@@ -73,6 +73,18 @@ export const officeOf = (m) => {
 /* Sample patch photos (generated placeholders, not the registered artwork) */
 const CR_IMG = "https://static.prod-images.emergentagent.com/jobs/efe491ec-d594-4b46-ac89-008b15af0622/images/";
 const CR_PHOTO = {"c1": "2f4300d992236ffbcf101afe0d5e379c996783ba01396830abff95d2387eb1c8", "c2": "9d3e3baa9304277ea305c3ac82544d1a20d92218732a029cd9bf932ce1084a53", "c3": "cda63842242c2a68cb30bd2213a3bff9fe3e1d58a1a00314582cb5dea4e4e46a", "c4": "55c8c71de8e7442032fea5e8bb777f01bce3fd4b82e440841a9ff780f5c36574", "c5": "dc01adced29900b6acc2655a4f29d5687d674dc0272c8423be973de970c18cb9", "c6": "e020b5a3cd1f281d2ea9fc35d11232974da796fb5a990e3f56833f64e5720a7f", "c7": "87ffd92de5c902f81ff4dce39b1dd4d7e225fc213c1da238708e830ce2f2b3e0", "c8": "b24a2130cdabc0c53f90e720c65601fa1db033d6fc20c718a19eef42beede5aa", "c9": "6d8b6ca3454b070889cfaf712fe35b3d0c1384f4f5a18852e54914d366ab84db", "c10": "749fc52f43c1165d295c67ff02c178738bb6d062799a89a89038112b8a9665ad"};
+/* What the office record holds for marks that have a public lookup (sample values) */
+const OFFICE_STATUS = { Registered: "Protection granted", Published: "Published for opposition", Pending: "Under examination" };
+export const officeInfo = (m) => m.office && {
+  src: m.office.src, status: OFFICE_STATUS[m.status], checked: "Dec 10, 2026, 6:45 PM",
+  attorney: { name: "Margarita Wallach, Esq.", firm: "McCarter & English, LLP", address: "250 W. 55th Street, 13th Floor, New York NY 10019" },
+  events: [
+    m.status !== "Pending" && { text: m.status === "Registered" ? "Statement of grant of protection" : "Published for opposition", when: ipDate(m.regDate.replace(/^(\d{4})/, (y) => +y + 1)) },
+    { text: "Change in the name or address of the representative", when: "Nov 10, 2025" },
+    { text: m.office.src === "WIPO" ? "International registration" : "Registration", when: ipDate(m.regDate) },
+  ].filter(Boolean).sort((a, b) => new Date(b.when) - new Date(a.when)),
+};
+
 const cr = (id, title, reg, regDate, status = "Granted") => ({ id, title, reg, regDate, status, kind: "Visual art", photo: `${CR_IMG}${CR_PHOTO[id]}.jpeg` });
 export const COPYRIGHTS = [
   cr("c1", "Rooster patch artwork", "VA 2-104-551", "2018-03-12"), cr("c2", "Black Sheep patch artwork", "VA 2-104-552", "2018-03-12"),

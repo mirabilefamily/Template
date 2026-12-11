@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Search, X } from "lucide-react";
+import { Search, X, List, Grid3x3 } from "lucide-react";
+import { Coverage, monthLabel } from "./IpExtras";
 import { KINDS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate, officeOf } from "../../data/ip";
 import { Panel, META, FIELD } from "../../components/dev/ui";
 import { Seg, Pick, Empty } from "../../components/inbound/bits";
@@ -23,6 +24,7 @@ export function Trademarks({ marks, api }) {
   const [country, setCountry] = useState("All");
   const [show, setShow] = useState("All");
   const [sort, setSort] = useState("Next deadline");
+  const [view, setView] = useState("list");
   const rows = [...marks].sort(SORTS[sort]).filter((m) => (status === "All" || m.status === status) && (country === "All" || m.country === country) && SHOW[show](m)
     && (!q || `${m.mark} ${m.country} ${m.reg} ${m.classes} ${m.type}`.toLowerCase().includes(q.toLowerCase())));
   const filtered = q || status !== "All" || country !== "All" || show !== "All";
@@ -34,11 +36,12 @@ export function Trademarks({ marks, api }) {
         <Pick testId="ip-tm-status" prefix="Status" value={status} onChange={setStatus} options={["All", ...TM_STATUS]} />
         <Pick testId="ip-tm-country" prefix="Country" value={country} onChange={setCountry} options={["All", ...new Set(marks.map((m) => m.country).sort())]} />
         <Pick testId="ip-tm-show" prefix="Show" value={show} onChange={setShow} options={Object.keys(SHOW)} />
-        <Pick testId="ip-tm-sort" prefix="Sort" value={sort} onChange={setSort} options={Object.keys(SORTS)} />
+        {view === "list" && <Pick testId="ip-tm-sort" prefix="Sort" value={sort} onChange={setSort} options={Object.keys(SORTS)} />}
         {filtered && <Clear onClick={clear} />}
-        <span className={`ml-auto pr-2 ${META}`} data-testid="ip-tm-count">{rows.length} trademark{rows.length === 1 ? "" : "s"}</span>
+        <span className={`ml-auto ${META}`} data-testid="ip-tm-count">{rows.length} trademark{rows.length === 1 ? "" : "s"}</span>
+        <div className="inline-flex rounded-lg bg-[#EFEFEF] p-0.5" data-testid="ip-tm-view">{[["list", List, "List"], ["coverage", Grid3x3, "Coverage"]].map(([id, Icon, label]) => <button key={id} data-testid={`ip-tm-view-${id}`} aria-pressed={view === id} onClick={() => setView(id)} className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${view === id ? "bg-white font-semibold text-slate-950 shadow-[0_1px_2px_rgba(0,0,0,0.12)]" : "text-slate-600 hover:text-slate-950"}`}><Icon size={14} />{label}</button>)}</div>
       </div>
-      {rows.length > 0 ? (
+      {rows.length > 0 && view === "coverage" ? <Coverage marks={rows} api={api} /> : rows.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] text-left text-sm">
             <thead><tr className={HEADROW}>{["Mark", "Country", "Classes", "Registration", "Status", "Next deadline"].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
@@ -94,15 +97,16 @@ const WIN = { all: () => true, overdue: (n) => n < 0, 365: (n) => n >= 0 && n <=
 export function Deadlines({ deadlines, filter, setFilter, api }) {
   const set = (k) => (v) => setFilter((f) => ({ ...f, [k]: v }));
   const count = (w) => deadlines.filter((d) => d.progress !== "Done" && WIN[w](ipDays(d.due))).length;
-  const rows = deadlines.filter((d) => WIN[filter.win](ipDays(d.due)) && (filter.kind === "All" || d.kind === filter.kind) && (filter.progress === "All" ? d.progress !== "Done" : d.progress === filter.progress));
-  const filtered = filter.win !== "all" || filter.kind !== "All" || filter.progress !== "All";
+  const rows = deadlines.filter((d) => (!filter.month || d.due.startsWith(filter.month)) && WIN[filter.win](ipDays(d.due)) && (filter.kind === "All" || d.kind === filter.kind) && (filter.progress === "All" ? d.progress !== "Done" : d.progress === filter.progress));
+  const filtered = filter.month || filter.win !== "all" || filter.kind !== "All" || filter.progress !== "All";
   return (
     <Panel className="overflow-hidden" data-testid="ip-deadlines">
       <div className="flex flex-wrap items-center gap-2 p-3">
         <Seg testPrefix="ip-dl-win" value={filter.win} onChange={set("win")} items={[["all", "All", count("all")], ["overdue", "Overdue", count("overdue")], ["365", "Next 12 months", count("365")], ["later", "Later", count("later")]]} />
         <Pick testId="ip-dl-kind" prefix="Type" value={filter.kind} onChange={set("kind")} options={["All", ...KINDS]} />
         <Pick testId="ip-dl-progress" prefix="Progress" value={filter.progress} onChange={set("progress")} options={["All", ...PROGRESS]} />
-        {filtered && <Clear onClick={() => setFilter({ win: "all", kind: "All", progress: "All" })} />}
+        {filter.month && <button data-testid="ip-dl-month" onClick={() => set("month")(null)} className="flex h-10 items-center gap-1.5 rounded-lg border border-slate-900 bg-slate-900 px-3 text-sm font-medium text-white">{monthLabel(filter.month)}<X size={14} /></button>}
+        {filtered && <Clear onClick={() => setFilter({ win: "all", kind: "All", progress: "All", month: null })} />}
         <span className={`ml-auto pr-2 ${META}`} data-testid="ip-dl-count">{rows.length} deadline{rows.length === 1 ? "" : "s"}</span>
       </div>
       <DeadlineGroups rows={rows} api={api} empty="No deadlines match these filters." />

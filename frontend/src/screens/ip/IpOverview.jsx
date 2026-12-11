@@ -3,6 +3,7 @@ import { ipDays, isLate, officeOf } from "../../data/ip";
 import { Panel, Reveal, TITLE, META, HEAD, LINK } from "../../components/dev/ui";
 import { StatStrip } from "../../components/dev/shared";
 import { MarkTile, DeadlineGroups } from "../../components/ip/bits";
+import { MonthTimeline } from "./IpExtras";
 
 const BAR = { "Not started": "bg-slate-300", "Sent to counsel": "bg-amber-400", Filed: "bg-indigo-500" };
 
@@ -64,6 +65,7 @@ export default function IpOverview({ marks, copyrights, deadlines, api }) {
   return (
     <div className="space-y-4">
       <StatStrip stats={stats} />
+      <Reveal><MonthTimeline deadlines={deadlines} api={api} /></Reveal>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Reveal>
           <Panel className="overflow-hidden" data-testid="ip-attention">
