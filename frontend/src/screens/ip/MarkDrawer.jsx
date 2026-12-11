@@ -6,7 +6,7 @@ import { LABEL, META, FIELD } from "../../components/dev/ui";
 import { Pick } from "../../components/inbound/bits";
 import { MarkTile, Wordmark, ProgressPick, StatusPick, PhotoPick, IP_SHEET, SheetMenu, MenuItem, SectionTitle } from "../../components/ip/bits";
 import { Sheet, SheetContent } from "../../components/ui/sheet";
-import { PanelHead, PanelTabs, ConfirmBar, Steps, Stat, StatSub, StatusCell, DateChip, DuePill } from "../../components/ip/panel";
+import { PanelTitle, PanelBody, PanelContent, PanelTabs, Rail, ArtFrame, ConfirmBar, Steps, DateChip, DuePill, OfficeBanner, Timeline } from "../../components/ip/panel";
 
 const Fact = ({ label, children }) => <div><div className={LABEL}>{label}</div><div className="mt-0.5 text-sm font-medium text-slate-950">{children || <span className="font-light text-slate-400">Not set</span>}</div></div>;
 
@@ -46,19 +46,6 @@ const ICON_BTN = "flex h-8 w-8 items-center justify-center rounded-lg text-slate
 const Card = ({ className = "", ...p }) => <div className={`rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04)] ${className}`} {...p} />;
 const Head = SectionTitle;
 const LINK = "flex items-center gap-1.5 text-[13px] font-medium text-slate-700 transition-colors hover:text-slate-950";
-
-/* A vertical timeline: newest first, a dot per entry */
-const Timeline = ({ rows }) => (
-  <ol className="relative ml-1.5 space-y-4 border-l border-slate-200 pl-5">
-    {rows.map((r, i) => (
-      <li key={i} className="relative">
-        <span className={`absolute -left-[25.5px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-[#F6F6F7] ${i === 0 ? "bg-slate-900" : "bg-slate-300"}`} />
-        <div className="text-sm text-slate-900">{r.text}</div>
-        <div className={META}>{[r.when, r.by].filter(Boolean).join(" · ")}</div>
-      </li>
-    ))}
-  </ol>
-);
 
 const APPROVAL = { needs: ["Needs approval", "bg-amber-50 text-amber-800"], requested: ["Approval requested", "bg-indigo-50 text-indigo-700"], approved: ["Approved", "bg-emerald-50 text-emerald-700"] };
 
@@ -111,12 +98,13 @@ const Details = ({ mark, api }) => {
   const [editing, setEditing] = useState(false);
   const [showDone, setShowDone] = useState(false);
   const info = officeInfo(mark);
+  const o = officeOf(mark);
   const all = [...mark.deadlines].sort((a, b) => a.due.localeCompare(b.due));
   const done = all.filter((d) => d.progress === "Done");
   const deadlines = showDone ? all : all.filter((d) => d.progress !== "Done");
   return (
     <>
-      {info?.details && <button data-testid="ip-drawer-office-status" onClick={() => api.tab("office")} className="flex w-full items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-left transition-colors duration-200 hover:border-emerald-400"><Check size={16} className="mt-0.5 shrink-0 text-emerald-700" /><span className="min-w-0 flex-1"><span className="block text-[12px] text-emerald-800/80">{info.src} status · checked {info.checked}</span><span className="block text-sm font-medium text-emerald-900">{info.status}</span></span><ChevronRight size={16} className="mt-0.5 shrink-0 text-emerald-700" /></button>}
+      <OfficeBanner testId="ip-drawer-office-status" onClick={() => api.tab("office")} tone={o.state === "ok" ? "ok" : o.state === "issue" ? "issue" : "quiet"} label={info ? `${info.src} status · checked ${info.checked}` : "Filing office"} text={info?.details ? info.status : o.text} />
       <section data-testid="ip-drawer-deadlines">
         <Head title={`Deadlines${deadlines.length ? ` · ${deadlines.length}` : ""}`}>{done.length > 0 && <button data-testid="ip-drawer-show-done" onClick={() => setShowDone(!showDone)} className={LINK}>{showDone ? "Hide done" : `Show done (${done.length})`}</button>}</Head>
         <div className="space-y-2.5">
@@ -129,8 +117,8 @@ const Details = ({ mark, api }) => {
         <Head title="Details">{!editing && <button data-testid="ip-edit-btn" onClick={() => setEditing(true)} className={LINK}><Pencil size={13} />Edit</button>}</Head>
         {editing ? <EditForm mark={mark} onCancel={() => setEditing(false)} onSave={(d) => { api.update(mark.id, d); setEditing(false); }} /> : (
           <Card className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 sm:grid-cols-3">
-            <Fact label="Applied">{mark.applied && ipDate(mark.applied)}</Fact><Fact label="Registered">{mark.status === "Registered" && ipDate(mark.regDate)}</Fact><Fact label="Owner">{mark.owner}</Fact>
-            <Fact label="Registration no.">{!mark.reg.startsWith("App.") && mark.reg}</Fact><Fact label="Application no.">{mark.app || (mark.reg.startsWith("App.") && mark.reg.slice(5))}</Fact><Fact label="Attorney">{mark.attorney?.name}</Fact>
+            <Fact label="Applied">{mark.applied && ipDate(mark.applied)}</Fact><Fact label="Registered">{mark.status === "Registered" && ipDate(mark.regDate)}</Fact><Fact label="Country">{mark.country}</Fact>
+            <Fact label="Registration no.">{!mark.reg.startsWith("App.") && mark.reg}</Fact><Fact label="Application no.">{mark.app || (mark.reg.startsWith("App.") && mark.reg.slice(5))}</Fact><Fact label="Imported from">Master IP List</Fact>
             {mark.goods && <div className="col-span-full border-t border-slate-100 pt-3.5"><Clamp text={mark.goods} /></div>}
           </Card>
         )}
@@ -250,30 +238,27 @@ export default function MarkDrawer({ mark, onClose, api: base }) {
   const tabs = [["details", "Overview", late ? "bg-rose-600" : needs ? "bg-amber-500" : null], info?.details && ["mark", "Mark and goods"], ["office", "Filing office", o.state === "issue" ? "bg-amber-500" : null], ["history", "History"]].filter(Boolean);
   return (
     <Sheet open onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" data-testid="ip-drawer" data-lenis-prevent className={`${IP_SHEET} sm:max-w-[640px]`}>
+      <SheetContent side="right" data-testid="ip-drawer" data-lenis-prevent className={`${IP_SHEET} sm:max-w-[900px]`}>
         <SheetMenu testId="ip-drawer-menu">
           <MenuItem icon={Copy} data-testid="ip-drawer-copy" onSelect={() => { navigator.clipboard?.writeText(mark.reg.replace(/^App\. /, "")); toast.success("Number copied"); }}>Copy number</MenuItem>
           <MenuItem icon={Archive} data-testid="ip-drawer-archive" onSelect={() => api.remove(mark.id, "archived")}>Archive</MenuItem>
           <MenuItem icon={Trash2} danger data-testid="ip-drawer-delete" onSelect={() => setConfirm(true)}>Delete</MenuItem>
         </SheetMenu>
-        <PanelHead titleTestId="ip-drawer-title" eyebrow={`Trademark · ${mark.country}`} title={mark.mark} steps={<Steps {...stepsOf(mark)} />}
-          sub={<>{number}{mark.app && ` · App. ${mark.app}`}{mark.photo && <button data-testid="ip-drawer-picture-remove" onClick={() => api.setPhoto(mark.id, null)} className="ml-2 text-slate-500 underline-offset-2 hover:text-rose-600 hover:underline">Remove picture</button>}</>}
-          art={<PhotoPick testId="ip-drawer-picture" onPick={(photo) => api.setPhoto(mark.id, photo)} className="group relative block shrink-0">
-            <MarkTile mark={mark} size="h-[76px] w-[76px] !rounded-2xl !bg-[#F6F6F7] !border-slate-200/70" icon={28} />
-            <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-slate-900/70 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100" title={mark.photo ? "Replace picture" : "Add picture"}><ImagePlus size={18} /></span>
-          </PhotoPick>}>
-          <StatusCell><StatusPick testId="ip-drawer-status" value={mark.status} onChange={(st) => api.setStatus(mark.id, st)} /></StatusCell>
-          <Stat label="Next deadline" tone={next && isLate(next) ? "text-rose-700" : "text-slate-950"}>{next ? <>{ipDate(next.due)}<StatSub>{next.kind}</StatSub></> : <span className="font-light text-slate-400">None tracked</span>}</Stat>
-          <Stat label="Type">{mark.type.replace(" Mark", "")}<StatSub>Class {mark.classes}</StatSub></Stat>
-          <Stat label="Filing route">{mark.route}<StatSub>{mark.owner}</StatSub></Stat>
-        </PanelHead>
-        <PanelTabs tabs={tabs} value={tab} onChange={setTab} testPrefix="ip-drawer-tab" />
-        <div key={tab} className="flex-1 space-y-7 overflow-y-auto px-6 py-6">
-          {tab === "details" && <Details key={mark.id} mark={mark} api={api} />}
-          {tab === "mark" && <MarkTab key={mark.id} mark={mark} />}
-          {tab === "office" && <Office key={mark.id} mark={mark} api={api} />}
-          {tab === "history" && <section data-testid="ip-drawer-history"><Head title="History" /><Timeline rows={mark.history} /></section>}
-        </div>
+        <PanelTitle titleTestId="ip-drawer-title" eyebrow={`Trademark · ${mark.country}`} title={mark.mark} number={<>{number}{mark.app && ` · App. ${mark.app}`}</>}
+          chip={next ? <DuePill data-testid="ip-drawer-next" tone={isLate(next) ? "late" : ipDays(next.due) <= 30 ? "soon" : ""}>{next.kind} · {ipDate(next.due)} · {ipRel(next.due)}</DuePill> : <DuePill data-testid="ip-drawer-next" tone="quiet">No open deadlines</DuePill>} />
+        <PanelBody rail={<Rail
+          art={<ArtFrame has={!!mark.photo} pickTestId="ip-drawer-picture" removeTestId="ip-drawer-picture-remove" onPick={(photo) => api.setPhoto(mark.id, photo)} onRemove={() => api.setPhoto(mark.id, null)}><MarkTile mark={mark} size="h-full w-full !rounded-none !border-0 !bg-transparent" icon={56} /></ArtFrame>}
+          status={<StatusPick testId="ip-drawer-status" value={mark.status} onChange={(st) => api.setStatus(mark.id, st)} />}
+          steps={<Steps {...stepsOf(mark)} />}
+          facts={[["Type", mark.type.replace(" Mark", "")], [mark.classes.includes(",") ? "Classes" : "Class", mark.classes, mark.classNote], ["Filing route", mark.route], ["Owner", mark.owner], ["Attorney", mark.attorney?.name, mark.attorney?.firm]]} />}>
+          <PanelTabs tabs={tabs} value={tab} onChange={setTab} testPrefix="ip-drawer-tab" />
+          <PanelContent tab={tab}>
+            {tab === "details" && <Details key={mark.id} mark={mark} api={api} />}
+            {tab === "mark" && <MarkTab key={mark.id} mark={mark} />}
+            {tab === "office" && <Office key={mark.id} mark={mark} api={api} />}
+            {tab === "history" && <section data-testid="ip-drawer-history"><Head title="History" /><Timeline rows={mark.history} /></section>}
+          </PanelContent>
+        </PanelBody>
         {confirm && <ConfirmBar testId="ip-drawer-confirm" onKeep={() => setConfirm(false)} onDelete={() => api.remove(mark.id, "deleted")}>Delete <span className="font-medium">{mark.mark}</span> ({mark.country})? You can undo right after.</ConfirmBar>}
       </SheetContent>
     </Sheet>
