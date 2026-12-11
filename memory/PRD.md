@@ -106,6 +106,10 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - IP Tracking pass 9, Overview: four action tiles under the summary (Overdue, Due in 30 days, Waiting for approval, Filing office gaps), each with count, one-line context and one action (send to counsel draft, approve, add missing renewals); a cleared tile shows "All clear". Separate "Waiting for approval" and "Filing office checks" panels removed (the US "needs USPTO key" note now lives only in Settings). Needs-attention groups capped at 4. Self-checked desktop by clicks; phone overflow check only.
 
+- IP Tracking pass 10:
+  - New Overview (screens/ip/IpOverview.jsx rewritten; previous version not kept in repo): hero sentence with "Send N to counsel", four stats beside it, "The year ahead" runway (Overdue column + 12 months, one tile per deadline, click opens the mark), "Up next" agenda (7 nearest + anything waiting approval, with Approve or progress pick), Portfolio (status bar, country chips that filter Trademarks, filing office gaps with Add renewals). Viewed on desktop only; buttons on it not clicked this pass.
+  - Trademark and copyright side panels share components/ip/panel.jsx (PanelHead, Steps, Stat, PanelTabs, ConfirmBar, DateChip, DuePill): same header, progress line, four-fact strip (Status, Next deadline, Type, fourth fact), tab names (Overview / Filing office / History), section order (deadlines before details), deadline card style, delete bar, 640px width. Copyright panel clicked through on desktop; trademark panel viewed.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

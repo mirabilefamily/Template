@@ -5,13 +5,13 @@ import { ipDate, ipRel } from "../../data/ip";
 import { FIELD, LABEL, META } from "../../components/dev/ui";
 import { CrPhoto, PhotoPick, IP_SHEET, SheetMenu, MenuItem, SectionTitle } from "../../components/ip/bits";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../components/ui/select";
-import { Sheet, SheetContent, SheetTitle, SheetDescription } from "../../components/ui/sheet";
+import { Sheet, SheetContent } from "../../components/ui/sheet";
+import { PanelHead, PanelTabs, ConfirmBar, Steps, Stat, StatSub, StatusCell, DateChip, DuePill } from "../../components/ip/panel";
 
 const TONE = { Granted: "border-emerald-200 bg-emerald-50 text-emerald-700", Pending: "border-amber-200 bg-amber-50 text-amber-800" };
 const LINK = "flex items-center gap-1.5 text-[13px] font-medium text-slate-700 transition-colors hover:text-slate-950";
 const Card = ({ className = "", ...p }) => <div className={`rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04)] ${className}`} {...p} />;
 const Fact = ({ label, children }) => <div className="min-w-0"><div className={LABEL}>{label}</div><div className="mt-0.5 truncate text-sm font-medium text-slate-950">{children || <span className="font-light text-slate-400">Not set</span>}</div></div>;
-const Stat = ({ label, children }) => <div className="min-w-0 py-3 pr-3 sm:px-4 sm:first:pl-0"><div className="text-[12px] text-slate-500">{label}</div><div className="mt-0.5 truncate text-sm font-medium text-slate-950">{children || <span className="font-light text-slate-400">Not set</span>}</div></div>;
 
 const EDIT = [["title", "Title", "col-span-2"], ["kind", "Type of work"], ["claimant", "Claimant"], ["patch", "Patch #"], ["reg", "Registration or case no."], ["regDate", "Date", "", "date"]];
 const EditForm = ({ item, onSave, onCancel }) => {
@@ -44,13 +44,31 @@ const Details = ({ item, set }) => {
   const deadlines = item.deadlines || [];
   return (
     <>
-      <div className="relative flex items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6" data-testid="ip-cr-drawer-photo">
+      <section>
+      <SectionTitle title="Artwork" />
+      <div className="relative flex items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(24,24,27,0.04)]" data-testid="ip-cr-drawer-photo">
         <CrPhoto item={item} className="aspect-square w-full max-w-[300px] rounded-xl !border-0 shadow-[0_18px_40px_-20px_rgba(24,24,27,0.45)]" />
         <div className="absolute bottom-3 right-3 flex gap-2">
           {item.photo && <button data-testid="ip-cr-photo-remove" onClick={() => set({ photo: null }, "Photo removed")} className="inline-flex h-9 items-center rounded-[10px] border border-slate-200 bg-white/95 px-3 text-sm font-medium text-slate-900 shadow-sm backdrop-blur transition-colors hover:border-slate-400">Remove</button>}
           <PhotoPick testId="ip-cr-photo-input" onPick={(photo) => set({ photo }, "Photo changed")} className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-slate-200 bg-white/95 px-3 text-sm font-medium text-slate-900 shadow-sm backdrop-blur transition-colors hover:border-slate-400"><ImagePlus size={15} />{item.photo ? "Change photo" : "Add photo"}</PhotoPick>
         </div>
       </div>
+      </section>
+      <section data-testid="ip-cr-drawer-deadlines">
+        <SectionTitle title={`Deadlines${deadlines.length ? ` · ${deadlines.length}` : ""}`} />
+        <div className="space-y-2.5">
+          {deadlines.map((d) => (
+            <Card key={d.id} className="flex items-center gap-3.5 p-3.5" data-testid={`ip-cr-dl-${d.id}`}>
+              <DateChip due={d.due} />
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-slate-950">{d.what}</span><span className={`block ${META}`}>{ipDate(d.due)}</span></span>
+              <DuePill>{ipRel(d.due)}</DuePill>
+              <button aria-label="Remove deadline" onClick={() => set({ deadlines: deadlines.filter((x) => x.id !== d.id) }, "Deadline removed")} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-rose-600"><X size={15} /></button>
+            </Card>
+          ))}
+          {!deadlines.length && <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" data-testid="ip-cr-dl-empty"><Check size={16} className="mt-0.5 shrink-0 text-emerald-700" />Nothing to renew. Copyright registrations don't expire on a cycle; add a deadline only if something is due.</div>}
+          <AddDeadline onAdd={(what, due) => set({ deadlines: [...deadlines, { id: `d${Date.now()}`, what, due }] }, `Deadline added: ${what}`)} />
+        </div>
+      </section>
       <section>
         <SectionTitle title="Details">{!editing && <button data-testid="ip-cr-edit-btn" onClick={() => setEditing(true)} className={LINK}><Pencil size={13} />Edit</button>}</SectionTitle>
         {editing ? <EditForm item={item} onCancel={() => setEditing(false)} onSave={(d) => { set(d, "Details edited"); setEditing(false); }} /> : (
@@ -59,20 +77,6 @@ const Details = ({ item, set }) => {
             <Fact label={item.status === "Granted" ? "Registration no." : "Case no."}>{item.reg}</Fact><Fact label={item.status === "Granted" ? "Registered" : "Filed"}>{ipDate(item.regDate)}</Fact><Fact label="Country">United States</Fact>
           </Card>
         )}
-      </section>
-      <section data-testid="ip-cr-drawer-deadlines">
-        <SectionTitle title={`Deadlines${deadlines.length ? ` · ${deadlines.length}` : ""}`} />
-        <div className="space-y-2.5">
-          {deadlines.map((d) => (
-            <Card key={d.id} className="flex items-center gap-3.5 p-3.5" data-testid={`ip-cr-dl-${d.id}`}>
-              <span className="flex h-[52px] w-[52px] shrink-0 flex-col items-center justify-center rounded-xl bg-slate-100 text-slate-950"><span className="text-[10px] font-semibold uppercase leading-none tracking-[0.1em] opacity-70">{ipDate(d.due).split(" ")[0]}</span><span className="mt-1 font-display text-lg font-semibold leading-none">{+d.due.slice(8)}</span></span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-slate-950">{d.what}</span><span className={`block ${META}`}>{ipDate(d.due)} · {ipRel(d.due)}</span></span>
-              <button aria-label="Remove deadline" onClick={() => set({ deadlines: deadlines.filter((x) => x.id !== d.id) }, "Deadline removed")} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-rose-600"><X size={15} /></button>
-            </Card>
-          ))}
-          {!deadlines.length && <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" data-testid="ip-cr-dl-empty"><Check size={16} className="mt-0.5 shrink-0 text-emerald-700" />Nothing to renew. Copyright registrations don't expire on a cycle; add a deadline only if something is due.</div>}
-          <AddDeadline onAdd={(what, due) => set({ deadlines: [...deadlines, { id: `d${Date.now()}`, what, due }] }, `Deadline added: ${what}`)} />
-        </div>
       </section>
     </>
   );
@@ -104,40 +108,29 @@ export default function CopyrightDrawer({ item, onClose, api }) {
   if (!item) return <Sheet open={false} />;
   const granted = item.status === "Granted";
   const set = (data, text) => api.patchCr(item.id, data, text);
+  const nextDl = [...(item.deadlines || [])].sort((a, b) => a.due.localeCompare(b.due))[0];
   return (
     <Sheet open onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" data-testid="ip-cr-drawer" data-lenis-prevent className={`${IP_SHEET} sm:max-w-[600px]`}>
+      <SheetContent side="right" data-testid="ip-cr-drawer" data-lenis-prevent className={`${IP_SHEET} sm:max-w-[640px]`}>
         <SheetMenu testId="ip-cr-drawer-menu">
           <MenuItem icon={Copy} onSelect={() => { navigator.clipboard?.writeText(item.reg); toast.success("Number copied"); }}>Copy number</MenuItem>
           <MenuItem icon={Archive} data-testid="ip-cr-drawer-archive" onSelect={() => api.removeCr(item.id, "archived")}>Archive</MenuItem>
           <MenuItem icon={Trash2} danger data-testid="ip-cr-drawer-delete" onSelect={() => setConfirm(true)}>Delete</MenuItem>
         </SheetMenu>
-        <div className="border-b border-slate-200 bg-white px-6 pt-6">
-          <div className="flex items-center gap-4 pr-20">
-            <CrPhoto item={item} className="h-[76px] w-[76px] rounded-2xl" />
-            <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">Copyright · United States</div>
-              <SheetTitle className="mt-1 text-xl font-semibold leading-tight sm:text-2xl tracking-tight text-slate-950" data-testid="ip-cr-drawer-title">{item.title}</SheetTitle>
-              <SheetDescription className={`mt-1 ${META}`}>{granted ? `Reg. ${item.reg}` : item.reg}</SheetDescription>
-            </div>
-          </div>
-          <div className="mt-5 grid grid-cols-2 divide-slate-100 border-t border-slate-100 sm:grid-cols-4 sm:divide-x" data-testid="ip-cr-drawer-facts">
-            <div className="py-3 pr-3 sm:px-4 sm:first:pl-0"><div className="mb-1 text-[12px] text-slate-500">Status</div>
-              <Select value={item.status} onValueChange={(s) => set({ status: s }, `Status changed to ${s}`)}>
-                <SelectTrigger data-testid="ip-cr-drawer-status" aria-label="Status" className={`h-8 w-auto gap-1.5 rounded-lg px-2.5 text-[13px] font-medium ${TONE[item.status]}`}><SelectValue /></SelectTrigger>
-                <SelectContent>{["Granted", "Pending"].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <Stat label={granted ? "Registered" : "Filed"}>{ipDate(item.regDate)}</Stat>
-            <Stat label="Type of work">{item.kind}</Stat>
-            <Stat label="Patch #">{item.patch}</Stat>
-          </div>
-        </div>
-        <div className="border-b border-slate-200 bg-white px-6 py-2.5">
-          <div className="flex gap-1" role="tablist">
-            {[["details", "Details"], ["office", "Filing office"], ["history", "History"]].map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} data-testid={`ip-cr-drawer-tab-${id}`} onClick={() => setTab(id)} className={`rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200 ${tab === id ? "bg-slate-900 font-medium text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}>{label}</button>)}
-          </div>
-        </div>
+        <PanelHead titleTestId="ip-cr-drawer-title" eyebrow="Copyright · United States" title={item.title} sub={granted ? `Reg. ${item.reg}` : item.reg}
+          steps={<Steps steps={[["Filed", !granted && ipDate(item.regDate)], ["Registered", granted && ipDate(item.regDate)]]} at={0} done={granted} />}
+          art={<CrPhoto item={item} className="h-[76px] w-[76px] rounded-2xl" />}>
+          <StatusCell>
+            <Select value={item.status} onValueChange={(st) => set({ status: st }, `Status changed to ${st}`)}>
+              <SelectTrigger data-testid="ip-cr-drawer-status" aria-label="Status" className={`h-8 w-auto gap-1.5 rounded-lg px-2.5 text-[13px] font-medium ${TONE[item.status]}`}><SelectValue /></SelectTrigger>
+              <SelectContent>{["Granted", "Pending"].map((st) => <SelectItem key={st} value={st}>{st}</SelectItem>)}</SelectContent>
+            </Select>
+          </StatusCell>
+          <Stat label="Next deadline">{nextDl ? <>{ipDate(nextDl.due)}<StatSub>{nextDl.what}</StatSub></> : <span className="font-light text-slate-400">None needed</span>}</Stat>
+          <Stat label="Type">{item.kind}<StatSub>Patch {item.patch || "not set"}</StatSub></Stat>
+          <Stat label="Claimant">{item.claimant}<StatSub>United States</StatSub></Stat>
+        </PanelHead>
+        <PanelTabs tabs={[["details", "Overview"], ["office", "Filing office"], ["history", "History"]]} value={tab} onChange={setTab} testPrefix="ip-cr-drawer-tab" />
         <div key={tab} className="flex-1 space-y-7 overflow-y-auto px-6 py-6">
           {tab === "details" && <Details key={item.id} item={item} set={set} />}
           {tab === "office" && <Office key={item.id} item={item} />}
@@ -150,13 +143,7 @@ export default function CopyrightDrawer({ item, onClose, api }) {
             </section>
           )}
         </div>
-        {confirm && (
-          <div className="flex items-center gap-2 border-t border-rose-200 bg-rose-50 px-6 py-4" data-testid="ip-cr-drawer-confirm">
-            <span className="min-w-0 flex-1 text-sm text-rose-900">Delete <span className="font-medium">{item.title}</span>? You can undo right after.</span>
-            <button data-testid="ip-cr-drawer-confirm-cancel" onClick={() => setConfirm(false)} className="ip-btn-ghost shrink-0">Keep it</button>
-            <button data-testid="ip-cr-drawer-confirm-delete" onClick={() => api.removeCr(item.id, "deleted")} className="inline-flex h-[38px] shrink-0 items-center gap-2 rounded-[10px] bg-rose-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-rose-700"><Trash2 size={15} />Delete</button>
-          </div>
-        )}
+        {confirm && <ConfirmBar testId="ip-cr-drawer-confirm" onKeep={() => setConfirm(false)} onDelete={() => api.removeCr(item.id, "deleted")}>Delete <span className="font-medium">{item.title}</span>? You can undo right after.</ConfirmBar>}
       </SheetContent>
     </Sheet>
   );

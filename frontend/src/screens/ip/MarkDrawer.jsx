@@ -5,7 +5,8 @@ import { KINDS, TM_TYPES, catOf, ipDate, ipDays, ipRel, isLate, officeOf, office
 import { LABEL, META, FIELD } from "../../components/dev/ui";
 import { Pick } from "../../components/inbound/bits";
 import { MarkTile, Wordmark, ProgressPick, StatusPick, PhotoPick, IP_SHEET, SheetMenu, MenuItem, SectionTitle } from "../../components/ip/bits";
-import { Sheet, SheetContent, SheetTitle, SheetDescription } from "../../components/ui/sheet";
+import { Sheet, SheetContent } from "../../components/ui/sheet";
+import { PanelHead, PanelTabs, ConfirmBar, Steps, Stat, StatSub, StatusCell, DateChip, DuePill } from "../../components/ip/panel";
 
 const Fact = ({ label, children }) => <div><div className={LABEL}>{label}</div><div className="mt-0.5 text-sm font-medium text-slate-950">{children || <span className="font-light text-slate-400">Not set</span>}</div></div>;
 
@@ -68,9 +69,9 @@ const DeadlineCard = ({ mark, d, api }) => {
   return (
     <Card data-testid={`ip-drawer-dl-${d.id}`} className={`p-4 ${isLate(d) ? "!border-rose-200" : ""} ${d.progress === "Done" ? "opacity-70" : ""}`}>
       <div className="flex items-center gap-3.5">
-        <span className={`flex h-[52px] w-[52px] shrink-0 flex-col items-center justify-center rounded-xl ${isLate(d) ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-950"}`}><span className="text-[10px] font-semibold uppercase leading-none tracking-[0.1em] opacity-70">{ipDate(d.due).split(" ")[0]}</span><span className="mt-1 font-display text-lg font-semibold leading-none">{+d.due.slice(8)}</span></span>
+        <DateChip due={d.due} late={isLate(d)} />
         <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold text-slate-950">{d.kind}</div><div className={META}>{ipDate(d.due)}{catOf(d.kind) !== d.kind && ` · ${catOf(d.kind)}`}</div></div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium ${d.progress === "Done" ? "bg-emerald-50 text-emerald-700" : isLate(d) ? "bg-rose-50 text-rose-700" : ipDays(d.due) <= 30 ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-700"}`}>{d.progress === "Done" ? "Done" : ipRel(d.due)}</span>
+        <DuePill tone={d.progress === "Done" ? "done" : isLate(d) ? "late" : ipDays(d.due) <= 30 ? "soon" : ""}>{d.progress === "Done" ? "Done" : ipRel(d.due)}</DuePill>
       </div>
       {ap && d.progress !== "Done" && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 px-3 py-2" data-testid={`ip-drawer-dl-approval-${d.id}`}>
@@ -227,28 +228,12 @@ const Office = ({ mark, api }) => {
   );
 };
 
-/* Where the mark is on its way to registration */
 const AT = { Pending: 0, Published: 1, Allowed: 2, Registered: 3 };
-const Lifecycle = ({ mark }) => {
-  if (!(mark.status in AT)) return <div className="flex items-center gap-2.5 rounded-xl bg-slate-100 px-4 py-3 text-sm text-slate-700" data-testid="ip-drawer-lifecycle"><Info size={15} className="shrink-0" />{mark.status === "Refused" ? "The office refused this application. It is kept for reference." : "This mark is no longer in force. It is kept for reference."}</div>;
-  const us = mark.country === "United States";
-  const steps = [["Filed", 0, mark.applied && ipDate(mark.applied)], ["Published", 1], us && ["Allowed", 2], ["Registered", 3, mark.status === "Registered" && ipDate(mark.regDate)]].filter(Boolean);
-  const at = AT[mark.status];
-  return (
-    <ol className="flex items-start" data-testid="ip-drawer-lifecycle">
-      {steps.map(([label, n, when], i) => { const done = n < at || at === 3; const now = n === at && at !== 3; return (
-        <li key={label} className="relative flex flex-1 flex-col items-center text-center">
-          {i > 0 && <span className={`absolute right-1/2 top-[9px] h-0.5 w-full -translate-y-1/2 ${n <= at ? "bg-slate-900" : "bg-slate-200"}`} />}
-          <span className={`relative z-10 flex h-[18px] w-[18px] items-center justify-center rounded-full ${done ? "bg-slate-900 text-white" : now ? "bg-white ring-[5px] ring-inset ring-slate-900" : "bg-white ring-2 ring-inset ring-slate-200"}`}>{done && <Check size={11} strokeWidth={3} />}</span>
-          <span className={`mt-1.5 text-[12px] ${now || done ? "font-medium text-slate-950" : "text-slate-400"}`}>{label}</span>
-          <span className="text-[11px] font-light text-slate-500">{when || (now ? "Now" : "\u00a0")}</span>
-        </li>
-      ); })}
-    </ol>
-  );
+const stepsOf = (mark) => {
+  if (!(mark.status in AT)) return { closed: mark.status === "Refused" ? "The office refused this application. It is kept for reference." : "This mark is no longer in force. It is kept for reference." };
+  const all = [["Filed", 0, mark.applied && ipDate(mark.applied)], ["Published", 1], mark.country === "United States" && ["Allowed", 2], ["Registered", 3, mark.status === "Registered" && ipDate(mark.regDate)]].filter(Boolean);
+  return { steps: all.map(([l, , w]) => [l, w]), at: all.findIndex(([, n]) => n >= AT[mark.status]), done: mark.status === "Registered" };
 };
-
-const Stat = ({ label, children, tone = "text-slate-950" }) => <div className="min-w-0 py-3 pr-3 sm:px-4 sm:first:pl-0"><div className="text-[12px] text-slate-500">{label}</div><div className={`mt-0.5 truncate text-sm font-medium ${tone}`}>{children}</div></div>;
 
 export default function MarkDrawer({ mark, onClose, api: base }) {
   const [tab, setTab] = useState("details");
@@ -271,44 +256,25 @@ export default function MarkDrawer({ mark, onClose, api: base }) {
           <MenuItem icon={Archive} data-testid="ip-drawer-archive" onSelect={() => api.remove(mark.id, "archived")}>Archive</MenuItem>
           <MenuItem icon={Trash2} danger data-testid="ip-drawer-delete" onSelect={() => setConfirm(true)}>Delete</MenuItem>
         </SheetMenu>
-        <div className="border-b border-slate-200 bg-white px-6 pt-6">
-          <div className="flex items-center gap-4 pr-20">
-            <PhotoPick testId="ip-drawer-picture" onPick={(photo) => api.setPhoto(mark.id, photo)} className="group relative block shrink-0">
-              <MarkTile mark={mark} size="h-[76px] w-[76px] !rounded-2xl !bg-[#F6F6F7] !border-slate-200/70" icon={28} />
-              <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-slate-900/70 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100" title={mark.photo ? "Replace picture" : "Add picture"}><ImagePlus size={18} /></span>
-            </PhotoPick>
-            <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">{mark.type} · {mark.country}</div>
-              <SheetTitle className="mt-1 text-xl font-semibold leading-tight sm:text-2xl tracking-tight text-slate-950" data-testid="ip-drawer-title">{mark.mark}</SheetTitle>
-              <SheetDescription className={`mt-1 ${META}`}>{number}{mark.app && ` · App. ${mark.app}`}{mark.photo && <button data-testid="ip-drawer-picture-remove" onClick={() => api.setPhoto(mark.id, null)} className="ml-2 text-slate-500 underline-offset-2 hover:text-rose-600 hover:underline">Remove picture</button>}</SheetDescription>
-            </div>
-          </div>
-          <div className="mt-5"><Lifecycle mark={mark} /></div>
-          <div className="mt-4 grid grid-cols-2 divide-slate-100 border-t border-slate-100 sm:grid-cols-4 sm:divide-x" data-testid="ip-drawer-facts">
-            <div className="py-3 pr-3 sm:px-4 sm:first:pl-0"><div className="mb-1 text-[12px] text-slate-500">Status</div><StatusPick testId="ip-drawer-status" value={mark.status} onChange={(s) => api.setStatus(mark.id, s)} /></div>
-            <Stat label="Next deadline" tone={next && isLate(next) ? "text-rose-700" : "text-slate-950"}>{next ? <>{ipDate(next.due)}<span className="block truncate text-[12px] font-light text-slate-500">{next.kind}</span></> : <span className="font-light text-slate-400">None tracked</span>}</Stat>
-            <Stat label={mark.classes.includes(",") ? "Classes" : "Class"}>{mark.classes}{mark.classNote && <span className="block truncate text-[12px] font-light text-slate-500">{mark.classNote}</span>}</Stat>
-            <Stat label="Filing route">{mark.route}<span className="block truncate text-[12px] font-light text-slate-500">{mark.owner}</span></Stat>
-          </div>
-        </div>
-        <div className="border-b border-slate-200 bg-white px-6 py-2.5">
-          <div className="ip-noscroll flex gap-1 overflow-x-auto" role="tablist">
-            {tabs.map(([id, label, dot]) => <button key={id} role="tab" aria-selected={tab === id} data-testid={`ip-drawer-tab-${id}`} onClick={() => setTab(id)} className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] transition-colors duration-200 ${tab === id ? "bg-slate-900 font-medium text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"}`}>{label}{dot && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />}</button>)}
-          </div>
-        </div>
+        <PanelHead titleTestId="ip-drawer-title" eyebrow={`Trademark · ${mark.country}`} title={mark.mark} steps={<Steps {...stepsOf(mark)} />}
+          sub={<>{number}{mark.app && ` · App. ${mark.app}`}{mark.photo && <button data-testid="ip-drawer-picture-remove" onClick={() => api.setPhoto(mark.id, null)} className="ml-2 text-slate-500 underline-offset-2 hover:text-rose-600 hover:underline">Remove picture</button>}</>}
+          art={<PhotoPick testId="ip-drawer-picture" onPick={(photo) => api.setPhoto(mark.id, photo)} className="group relative block shrink-0">
+            <MarkTile mark={mark} size="h-[76px] w-[76px] !rounded-2xl !bg-[#F6F6F7] !border-slate-200/70" icon={28} />
+            <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-slate-900/70 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100" title={mark.photo ? "Replace picture" : "Add picture"}><ImagePlus size={18} /></span>
+          </PhotoPick>}>
+          <StatusCell><StatusPick testId="ip-drawer-status" value={mark.status} onChange={(st) => api.setStatus(mark.id, st)} /></StatusCell>
+          <Stat label="Next deadline" tone={next && isLate(next) ? "text-rose-700" : "text-slate-950"}>{next ? <>{ipDate(next.due)}<StatSub>{next.kind}</StatSub></> : <span className="font-light text-slate-400">None tracked</span>}</Stat>
+          <Stat label="Type">{mark.type.replace(" Mark", "")}<StatSub>Class {mark.classes}</StatSub></Stat>
+          <Stat label="Filing route">{mark.route}<StatSub>{mark.owner}</StatSub></Stat>
+        </PanelHead>
+        <PanelTabs tabs={tabs} value={tab} onChange={setTab} testPrefix="ip-drawer-tab" />
         <div key={tab} className="flex-1 space-y-7 overflow-y-auto px-6 py-6">
           {tab === "details" && <Details key={mark.id} mark={mark} api={api} />}
           {tab === "mark" && <MarkTab key={mark.id} mark={mark} />}
           {tab === "office" && <Office key={mark.id} mark={mark} api={api} />}
           {tab === "history" && <section data-testid="ip-drawer-history"><Head title="History" /><Timeline rows={mark.history} /></section>}
         </div>
-        {confirm && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-rose-200 bg-rose-50 px-6 py-4" data-testid="ip-drawer-confirm">
-            <span className="min-w-[200px] flex-1 text-sm text-rose-900">Delete <span className="font-medium">{mark.mark}</span> ({mark.country}) and its {mark.deadlines.length} deadline{mark.deadlines.length === 1 ? "" : "s"}?</span>
-            <button data-testid="ip-drawer-confirm-cancel" onClick={() => setConfirm(false)} className="ip-btn-ghost">Keep it</button>
-            <button data-testid="ip-drawer-confirm-delete" onClick={() => api.remove(mark.id, "deleted")} className="inline-flex h-[38px] items-center gap-2 rounded-[10px] bg-rose-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-rose-700"><Trash2 size={15} />Delete</button>
-          </div>
-        )}
+        {confirm && <ConfirmBar testId="ip-drawer-confirm" onKeep={() => setConfirm(false)} onDelete={() => api.remove(mark.id, "deleted")}>Delete <span className="font-medium">{mark.mark}</span> ({mark.country})? You can undo right after.</ConfirmBar>}
       </SheetContent>
     </Sheet>
   );
