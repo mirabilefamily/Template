@@ -55,12 +55,13 @@ export const DeadlineRow = ({ d, api }) => (
 const Group = ({ b, mine, api, limit }) => {
   const [all, setAll] = useState(false);
   const fresh = mine.filter((d) => d.progress === "Not started" && (!d.approval || d.approval === "approved"));
-  const shown = limit && !all ? mine.slice(0, limit) : mine;
+  const cut = limit && mine.length > limit + 1;
+  const shown = cut && !all ? mine.slice(0, limit) : mine;
   return (
     <div data-testid={`ip-group-${b.id}`}>
       <div className={`flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] ${b.id === "overdue" ? "text-rose-700" : "text-slate-500"}`}>{b.label}<span className="font-normal text-slate-400">{mine.length}</span>{b.id !== "later" && fresh.length > 0 && <button data-testid={`ip-bulk-${b.id}`} onClick={() => api.draft(fresh)} className="ml-auto flex items-center gap-1.5 text-[12px] font-medium normal-case tracking-normal text-slate-600 transition-colors hover:text-slate-950"><Send size={12} />Send {fresh.length} to counsel</button>}</div>
       {shown.map((d) => <DeadlineRow key={d.id} d={d} api={api} />)}
-      {limit && mine.length > limit && <button data-testid={`ip-group-more-${b.id}`} onClick={() => setAll(!all)} className="flex w-full items-center justify-center gap-1.5 border-t border-slate-100 py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950">{all ? "Show fewer" : `Show ${mine.length - limit} more`}<ChevronDown size={13} className={`transition-transform duration-200 ${all ? "rotate-180" : ""}`} /></button>}
+      {cut && <button data-testid={`ip-group-more-${b.id}`} onClick={() => setAll(!all)} className="flex w-full items-center justify-center gap-1.5 border-t border-slate-100 py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950">{all ? "Show fewer" : `Show ${mine.length - limit} more`}<ChevronDown size={13} className={`transition-transform duration-200 ${all ? "rotate-180" : ""}`} /></button>}
     </div>
   );
 };

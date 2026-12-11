@@ -104,6 +104,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
   - Copyright panel rebuilt (screens/ip/CopyrightDrawer.jsx): thumbnail header, facts strip, tabs Details / Filing office / History, photo with Remove + Change, editable details (title, type, claimant, patch #, number, date), own deadlines list with Add deadline, Copyright Office record card, real history log, Archive. Copyright deadlines are NOT shown on the Deadlines tab or Overview.
   - Settings uses the same shell.
 
+- IP Tracking pass 9, Overview: four action tiles under the summary (Overdue, Due in 30 days, Waiting for approval, Filing office gaps), each with count, one-line context and one action (send to counsel draft, approve, add missing renewals); a cleared tile shows "All clear". Separate "Waiting for approval" and "Filing office checks" panels removed (the US "needs USPTO key" note now lives only in Settings). Needs-attention groups capped at 4. Self-checked desktop by clicks; phone overflow check only.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
