@@ -122,6 +122,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - IP Tracking pass 13, Overview redone as a board (screens/ip/IpOverview.jsx): slim summary strip (headline sentence + 4 clickable numbers); "Open deadlines" board with four columns (Needs approval, Not started, With counsel, Filed), one card per open deadline, each card's button moves it to the next step (Approve, Send to counsel via draft dialog, Mark filed, Mark done), 4 cards per column with Show more, "Send all" on Not started; below: Portfolio and Copyrights cards kept. The hero + runway + Up next design was replaced. Self-checked by clicks on desktop; phone: stacks, no overflow. No testing agent.
 
+- IP Tracking pass 14, Overview rebuilt from the user's picks (to-do list + charts and numbers + calendar; keep headline sentence, year strip, board columns; minimal-to-balanced): Hero (headline, note chips, Send to counsel, progress bar, 4 numbers), "The year ahead" strip where clicking a month (or Overdue) filters the to-do, "To do" panel with List / Board switch (list = shared DeadlineRow, board = four step columns with move-along buttons), Portfolio card. Copyright thumbnails card removed from Overview. Self-checked by clicks on desktop; phone: overflow check only. No testing agent.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

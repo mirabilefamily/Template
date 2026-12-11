@@ -1,30 +1,86 @@
 import { useState } from "react";
-import { ArrowRight, Check, Plus, Send } from "lucide-react";
+import { ArrowRight, Check, Columns3, List, Plus, Send, X } from "lucide-react";
 import { IP_TODAY, TM_STATUS, ipDate, ipDays, ipRel, isLate, isClosed, officeOf } from "../../data/ip";
 import { Panel, Reveal, CountUp, TITLE, META, HEAD, LINK } from "../../components/dev/ui";
-import { MarkTile, CrPhoto } from "../../components/ip/bits";
+import { MarkTile, DeadlineRow } from "../../components/ip/bits";
+import { monthLabel } from "./IpExtras";
 
+const mon = (ym, opts) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-US", opts);
+const fresh = (rows) => rows.filter((d) => d.progress === "Not started" && (!d.approval || d.approval === "approved"));
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
-/* A slim strip: where things stand in one sentence, with the four numbers beside it */
-const Summary = ({ late, month, stats }) => (
-  <Panel className="flex flex-col gap-x-8 gap-y-4 px-6 py-5 lg:flex-row lg:items-center" data-testid="ip-hero">
-    <div className="min-w-0 flex-1">
-      <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">Today · {ipDate(IP_TODAY)}</div>
-      <h2 className="mt-1.5 text-xl font-semibold leading-snug tracking-tight text-slate-950 sm:text-2xl" data-testid="ip-hero-line">
-        {late.length ? <><span className="text-rose-600">{plural(late.length, "deadline")} overdue</span>{month.length ? <>, {month.length} more due in 30 days.</> : "."}</> : month.length ? <>{plural(month.length, "deadline")} due in the next 30 days.</> : <>Nothing is due in the next 30 days.</>}
-      </h2>
-    </div>
-    <div className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4 lg:shrink-0" data-testid="stat-strip">
-      {stats.map((k) => (
-        <button key={k.id} data-testid={`stat-${k.id}`} onClick={k.go} className="group text-left">
-          <span className="block font-display text-2xl font-semibold leading-none tracking-tight text-slate-950"><CountUp value={k.value} /></span>
-          <span className="mt-1.5 flex items-center gap-1 whitespace-nowrap text-[13px] text-slate-600 transition-colors group-hover:text-slate-950">{k.label}<ArrowRight size={12} className="opacity-0 transition-opacity duration-200 group-hover:opacity-100" /></span>
-        </button>
-      ))}
-    </div>
-  </Panel>
-);
+/* One sentence that says where things stand, with the one thing to do about it */
+const Hero = ({ late, month, waiting, gaps, stats, open, api }) => {
+  const send = fresh([...late, ...month]);
+  const stand = [["Not started", "bg-slate-300"], ["Sent to counsel", "bg-amber-400"], ["Filed", "bg-indigo-500"]].map(([p, c]) => [p, c, open.filter((d) => d.progress === p).length]);
+  return (
+    <Panel className="grid overflow-hidden lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" data-testid="ip-hero">
+      <div className="p-6 sm:p-8">
+        <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">Today · {ipDate(IP_TODAY)}</div>
+        <h2 className="mt-3 max-w-xl text-[26px] font-semibold leading-[1.2] tracking-tight text-slate-950 sm:text-[32px]" data-testid="ip-hero-line">
+          {late.length ? <><span className="text-rose-600">{plural(late.length, "deadline")} overdue</span>{month.length ? <> and {month.length} more due in the next 30 days.</> : "."}</> : month.length ? <>{plural(month.length, "deadline")} due in the next 30 days.</> : <>Nothing is due in the next 30 days.</>}
+        </h2>
+        <div className="mt-4 flex flex-wrap items-center gap-2" data-testid="ip-hero-notes">
+          {waiting.length > 0 && <button data-testid="ip-hero-approval" onClick={() => api.open(waiting[0].mark.id)} className="inline-flex h-8 items-center gap-2 rounded-full bg-amber-50 px-3 text-[13px] font-medium text-amber-800 transition-colors hover:bg-amber-100"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{waiting.length} waiting for approval</button>}
+          {gaps.length > 0 && <a href="#ip-office" data-testid="ip-hero-gaps" onClick={(e) => { e.preventDefault(); document.querySelector('[data-testid="ip-office"]')?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className="inline-flex h-8 items-center gap-2 rounded-full bg-slate-100 px-3 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-200"><span className="h-1.5 w-1.5 rounded-full bg-slate-500" />{plural(gaps.length, "filing office gap")}</a>}
+          {!waiting.length && !gaps.length && <span className={META}>No approvals waiting and every checked mark matches its filing office.</span>}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {send.length > 0 && <button data-testid="ip-hero-send" onClick={() => api.draft(send)} className="ip-btn-ink"><Send size={15} />Send {send.length} to counsel</button>}
+          <button data-testid="ip-hero-all" onClick={() => api.go("deadlines")} className="ip-btn-ghost">All deadlines<ArrowRight size={15} /></button>
+        </div>
+        <div className="mt-7 max-w-xl border-t border-slate-100 pt-4" data-testid="ip-hero-progress">
+          <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-slate-100">{stand.map(([p, c, n]) => n > 0 && <span key={p} className={`${c} transition-[width] duration-500`} style={{ width: `${(n / (open.length || 1)) * 100}%` }} />)}</div>
+          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1">{stand.map(([p, c, n]) => <button key={p} data-testid={`ip-renewals-${p.split(" ")[0].toLowerCase()}`} onClick={() => api.go("deadlines", { progress: p })} className="flex items-center gap-1.5 text-[13px] text-slate-600 transition-colors hover:text-slate-950"><span className={`h-2 w-2 rounded-full ${c}`} /><span className="font-medium tabular-nums text-slate-950">{n}</span>{p.toLowerCase()}</button>)}</div>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 grid-rows-2 border-t border-slate-100 bg-[#FAFAFA] lg:border-l lg:border-t-0" data-testid="stat-strip">
+        {stats.map((k, i) => (
+          <button key={k.id} data-testid={`stat-${k.id}`} onClick={k.go} className={`group flex min-w-0 flex-col justify-center border-slate-100 px-6 py-5 text-left transition-colors duration-200 hover:bg-white ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t" : ""}`}>
+            <div className="font-display text-[30px] font-semibold leading-none tracking-tight text-slate-950"><CountUp value={k.value} /></div>
+            <div className="mt-2 flex items-center gap-1 text-sm text-slate-950">{k.label}<ArrowRight size={13} className="text-slate-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100" /></div>
+            <div className={`truncate ${META}`}>{k.sub}</div>
+          </button>
+        ))}
+      </div>
+    </Panel>
+  );
+};
+
+/* The year laid out left to right: every deadline is a tile sitting in its month */
+const Runway = ({ open, api, pick, setPick }) => {
+  const [y, m] = IP_TODAY.split("-").map(Number);
+  const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(y, m - 1 + i, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; });
+  const late = open.filter(isLate);
+  const cols = [{ id: "overdue", label: "Overdue", rows: late, go: { win: "overdue" } }, ...months.map((ym) => ({ id: ym, label: mon(ym, { month: "short" }), year: ym.endsWith("-01") || ym === months[0] ? ym.slice(0, 4) : "", rows: open.filter((d) => d.due.startsWith(ym) && !isLate(d)), go: { month: ym } }))];
+  return (
+    <Panel className="overflow-hidden" data-testid="ip-runway">
+      <div className={HEAD}><h2 className={TITLE}>The year ahead <span className="ml-1.5 text-[13px] font-light text-slate-500">Click a month to see only its deadlines</span></h2><div className={`flex shrink-0 items-center gap-3 whitespace-nowrap ${META}`}><span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-slate-900 bg-white" />Renewal</span><span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-dashed border-slate-400 bg-white" />Use filing</span></div></div>
+      <div className="ip-noscroll overflow-x-auto border-t border-slate-100">
+        <div className="grid min-w-[860px]" style={{ gridTemplateColumns: cols.map((c, i) => (i === 0 ? "minmax(0,1fr)" : c.rows.length ? "minmax(0,1.5fr)" : "minmax(0,0.6fr)")).join(" ") }}>
+          {cols.map((c, i) => (
+            <div key={c.id} data-testid={`ip-run-${c.id}`} className={`flex min-h-[132px] flex-col border-slate-100 ${i ? "border-l" : ""} ${c.id === "overdue" ? "bg-rose-50/50" : i === 1 ? "bg-slate-50" : ""}`}>
+              <div className="flex flex-1 flex-wrap-reverse content-start items-end justify-center gap-1.5 px-1.5 pb-2.5 pt-3">
+                {c.rows.slice(0, 6).map((d) => (
+                  <button key={d.id} data-testid={`ip-run-tile-${d.id}`} onClick={() => api.open(d.mark.id)} title={`${d.mark.mark} (${d.mark.country}) · ${d.kind} · ${ipDate(d.due)} · ${d.progress}`} className={`relative rounded-[10px] transition-transform duration-200 hover:-translate-y-0.5 ${d.kind === "Renewal" ? "ring-1 ring-slate-900" : "ring-1 ring-dashed ring-slate-300"} ${d.progress !== "Not started" ? "opacity-60" : ""}`}>
+                    <MarkTile mark={d.mark} size="h-9 w-9" icon={15} />
+                    {d.progress !== "Not started" && <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-600 text-white"><Check size={9} strokeWidth={3} /></span>}
+                  </button>
+                ))}
+                {!c.rows.length && <span className="mb-3.5 h-1 w-1 rounded-full bg-slate-200" />}
+                {c.rows.length > 6 && <button onClick={() => setPick(pick === c.id ? null : c.id)} className="w-full text-center text-[12px] font-medium text-slate-600 hover:text-slate-950">+{c.rows.length - 6} more</button>}
+              </div>
+              <button disabled={!c.rows.length} onClick={() => setPick(pick === c.id ? null : c.id)} data-testid={`ip-month-${c.id}`} aria-pressed={pick === c.id} className={`border-t px-1 py-2 text-center transition-colors enabled:hover:bg-slate-100 ${pick === c.id ? "border-slate-900 bg-slate-900 !text-white enabled:hover:bg-slate-900" : "border-slate-100"} ${c.id === "overdue" ? "text-rose-700" : c.rows.length ? "text-slate-950" : "text-slate-400"}`}>
+                <span className="block text-[12px] font-medium">{c.label}{c.rows.length > 0 && <span className="ml-1 font-normal opacity-60">{c.rows.length}</span>}</span>
+                <span className={`block text-[11px] font-light ${pick === c.id ? "text-white/70" : "text-slate-400"}`}>{c.year || (i === 1 ? "Now" : "\u00a0")}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Panel>
+  );
+};
 
 /* Every open deadline as a card in the column for its current step; the button moves it to the next step */
 const Card = ({ d, act, api }) => { const late = isLate(d); const n = ipDays(d.due); return (
@@ -58,19 +114,29 @@ const Column = ({ col, api }) => {
   );
 };
 
-const Works = ({ copyrights, api }) => {
-  const pending = copyrights.filter((c) => c.status !== "Granted").length;
+/* The to-do: one prioritised list, or the same deadlines as a board. A month picked in the year strip narrows both. */
+const Todo = ({ rows, cols, pick, setPick, view, setView, api }) => {
+  const [all, setAll] = useState(false);
+  const shown = all ? rows : rows.slice(0, 6);
   return (
-    <Panel className="overflow-hidden" data-testid="ip-works">
-      <div className={HEAD}><h2 className={TITLE}>Copyrights</h2><button onClick={() => api.go("copyrights")} className={LINK}>{copyrights.length - pending} granted{pending > 0 && ` · ${pending} pending`}<ArrowRight size={14} /></button></div>
-      <div className="grid grid-cols-5 gap-2 border-t border-slate-100 p-4">
-        {copyrights.slice(0, 10).map((c) => (
-          <button key={c.id} data-testid={`ip-work-${c.id}`} onClick={() => api.openCr(c.id)} title={`${c.title} · ${c.status}`} className="group relative overflow-hidden rounded-xl transition-transform duration-200 hover:-translate-y-0.5">
-            <CrPhoto item={c} className="aspect-square w-full rounded-xl" />
-            {c.status !== "Granted" && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-white" />}
-          </button>
-        ))}
+    <Panel className="overflow-hidden" data-testid="ip-attention">
+      <div className={`${HEAD} flex-wrap gap-y-2`}>
+        <h2 className={TITLE}>To do <span className="ml-1 font-normal text-slate-400" data-testid="ip-attention-count">{rows.length}</span></h2>
+        {pick && <button data-testid="ip-todo-month" onClick={() => setPick(null)} className="mr-auto inline-flex h-7 items-center gap-1.5 rounded-full bg-slate-900 px-2.5 text-[12px] font-medium text-white">{pick === "overdue" ? "Overdue" : monthLabel(pick)}<X size={12} /></button>}
+        <div className="inline-flex rounded-lg bg-[#EFEFEF] p-0.5" data-testid="ip-todo-view">{[["list", List, "List"], ["board", Columns3, "Board"]].map(([id, Icon, label]) => <button key={id} data-testid={`ip-todo-view-${id}`} aria-pressed={view === id} onClick={() => setView(id)} className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${view === id ? "bg-white font-semibold text-slate-950 shadow-[0_1px_2px_rgba(0,0,0,0.12)]" : "text-slate-600 hover:text-slate-950"}`}><Icon size={14} />{label}</button>)}</div>
       </div>
+      {view === "board" ? (
+        <div className="grid grid-cols-1 items-start gap-3 border-t border-slate-100 p-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="ip-board">{cols.map((c) => <Column key={c.id} col={c} api={api} />)}</div>
+      ) : (
+        <>
+          {shown.map((d) => <DeadlineRow key={d.id} d={d} api={api} />)}
+          {!rows.length && <div className={`border-t border-slate-100 px-5 py-10 text-center ${META}`}>Nothing to do here.</div>}
+          <div className="flex items-center gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-2.5">
+            {rows.length > 6 ? <button data-testid="ip-agenda-more" onClick={() => setAll(!all)} className={LINK}>{all ? "Show fewer" : `Show ${rows.length - 6} more`}</button> : <span className={META}>{plural(rows.length, "deadline")}</span>}
+            <button data-testid="ip-all-deadlines" onClick={() => api.go("deadlines")} className={`ml-auto ${LINK}`}>Open Deadlines<ArrowRight size={14} /></button>
+          </div>
+        </>
+      )}
     </Panel>
   );
 };
@@ -103,6 +169,8 @@ const Portfolio = ({ marks, gaps, api }) => {
 };
 
 export default function IpOverview({ marks, copyrights, deadlines, api }) {
+  const [pick, setPick] = useState(null);
+  const [view, setView] = useState("list");
   const live = marks.filter((m) => !isClosed(m));
   const open = deadlines.filter((d) => d.progress !== "Done").sort((a, b) => a.due.localeCompare(b.due));
   const late = open.filter(isLate);
@@ -111,31 +179,26 @@ export default function IpOverview({ marks, copyrights, deadlines, api }) {
   const waiting = (d) => d.approval && d.approval !== "approved";
   const gaps = live.filter((m) => officeOf(m).state === "issue");
   const stats = [
-    { id: "tm", go: () => api.go("trademarks"), label: "Trademarks", value: live.length },
-    { id: "cr", go: () => api.go("copyrights"), label: "Copyrights", value: copyrights.length },
-    { id: "due", go: () => api.go("deadlines", { win: "365" }), label: "Due in 12 months", value: year.length },
-    { id: "countries", go: () => api.go("trademarks"), label: "Countries", value: new Set(live.map((m) => m.country)).size },
+    { id: "tm", go: () => api.go("trademarks"), label: "Trademarks", value: live.length, sub: `${live.filter((m) => m.status === "Registered").length} registered` },
+    { id: "cr", go: () => api.go("copyrights"), label: "Copyrights", value: copyrights.length, sub: `${copyrights.filter((c) => c.status === "Granted").length} granted` },
+    { id: "due", go: () => api.go("deadlines", { win: "365" }), label: "Due in 12 months", value: year.length, sub: `${year.filter((d) => d.kind === "Renewal").length} renewals` },
+    { id: "countries", go: () => api.go("trademarks"), label: "Countries", value: new Set(live.map((m) => m.country)).size, sub: "and offices" },
   ];
+  const rows = !pick ? open : pick === "overdue" ? late : open.filter((d) => d.due.startsWith(pick) && !isLate(d));
   const step = (p) => ({ run: (d) => api.setProgress(d.mark.id, d.id, p) });
   const cols = [
-    { id: "approval", label: "Needs approval", dot: "bg-amber-500", rows: open.filter(waiting), act: { label: "Approve", run: (d) => api.setApproval(d.mark.id, d.id, "approved") } },
-    { id: "todo", label: "Not started", dot: "bg-slate-400", rows: open.filter((d) => d.progress === "Not started" && !waiting(d)), act: { label: "Send to counsel", run: (d) => api.draft([d]) }, bulk: { label: "Send all", run: (rows) => api.draft(rows) } },
-    { id: "counsel", label: "With counsel", dot: "bg-amber-400", rows: open.filter((d) => d.progress === "Sent to counsel" && !waiting(d)), act: { label: "Mark filed", ...step("Filed") } },
-    { id: "filed", label: "Filed", dot: "bg-indigo-500", rows: open.filter((d) => d.progress === "Filed" && !waiting(d)), act: { label: "Mark done", ...step("Done") } },
+    { id: "approval", label: "Needs approval", dot: "bg-amber-500", rows: rows.filter(waiting), act: { label: "Approve", run: (d) => api.setApproval(d.mark.id, d.id, "approved") } },
+    { id: "todo", label: "Not started", dot: "bg-slate-400", rows: rows.filter((d) => d.progress === "Not started" && !waiting(d)), act: { label: "Send to counsel", run: (d) => api.draft([d]) }, bulk: { label: "Send all", run: (r) => api.draft(r) } },
+    { id: "counsel", label: "With counsel", dot: "bg-amber-400", rows: rows.filter((d) => d.progress === "Sent to counsel" && !waiting(d)), act: { label: "Mark filed", ...step("Filed") } },
+    { id: "filed", label: "Filed", dot: "bg-indigo-500", rows: rows.filter((d) => d.progress === "Filed" && !waiting(d)), act: { label: "Mark done", ...step("Done") } },
   ];
+  const todo = <Reveal delay={0.1}><Todo rows={rows} cols={cols} pick={pick} setPick={setPick} view={view} setView={setView} api={api} /></Reveal>;
+  const portfolio = <Reveal delay={0.15}><Portfolio marks={live} gaps={gaps} api={api} /></Reveal>;
   return (
     <div className="space-y-4">
-      <Reveal><Summary late={late} month={month} stats={stats} /></Reveal>
-      <Reveal delay={0.05}>
-        <section data-testid="ip-board">
-          <div className="mb-2.5 flex items-center justify-between px-1"><h2 className={TITLE}>Open deadlines <span className="ml-1 font-normal text-slate-400" data-testid="ip-attention-count">{open.length}</span></h2><button data-testid="ip-all-deadlines" onClick={() => api.go("deadlines")} className={LINK}>See as a list<ArrowRight size={14} /></button></div>
-          <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-4">{cols.map((c) => <Column key={c.id} col={c} api={api} />)}</div>
-        </section>
-      </Reveal>
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <Reveal delay={0.1}><Portfolio marks={live} gaps={gaps} api={api} /></Reveal>
-        <Reveal delay={0.15}><Works copyrights={copyrights} api={api} /></Reveal>
-      </div>
+      <Reveal><Hero late={late} month={month} waiting={open.filter(waiting)} gaps={gaps} stats={stats} open={open} api={api} /></Reveal>
+      <Reveal delay={0.05}><Runway open={open} api={api} pick={pick} setPick={setPick} /></Reveal>
+      {view === "board" ? <>{todo}{portfolio}</> : <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.5fr_1fr]">{todo}{portfolio}</div>}
     </div>
   );
 }
