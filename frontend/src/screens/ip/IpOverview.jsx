@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, Lock, Plus } from "lucide-react";
 import { ipDate, ipDays, isLate, isClosed, officeOf } from "../../data/ip";
-import { Panel, Reveal, TITLE, META, HEAD, LINK } from "../../components/dev/ui";
-import { StatStrip } from "../../components/dev/shared";
+import { Panel, Reveal, CountUp, TITLE, META, HEAD, LINK, LABEL, NUM } from "../../components/dev/ui";
 import { MarkTile, DeadlineGroups } from "../../components/ip/bits";
 import { MonthTimeline } from "./IpExtras";
 
@@ -94,14 +93,26 @@ export default function IpOverview({ marks, copyrights, deadlines, api }) {
     { id: "tm", onClick: () => api.go("trademarks"), label: "Trademarks", value: marks.filter((m) => !isClosed(m)).length, sub: `${marks.filter((m) => m.status === "Registered").length} registered · ${marks.filter((m) => m.status !== "Registered" && !isClosed(m)).length} in progress` },
     { id: "cr", onClick: () => api.go("copyrights"), label: "Copyrights", value: copyrights.length, sub: `${copyrights.filter((c) => c.status === "Granted").length} granted` },
     { id: "due", onClick: () => api.go("deadlines", { win: "365" }), label: "Due in 12 months", value: year.length, sub: `${renewals.length} renewals · ${year.length - renewals.length} use / other` },
-    { id: "overdue", onClick: () => api.go("deadlines", { win: "overdue" }), label: "Overdue", value: late, sub: late ? "past due and not marked done" : "nothing is past due", tone: late ? "warn" : "good" },
+    { id: "overdue", onClick: () => api.go("deadlines", { win: "overdue" }), label: "Overdue", value: late, sub: late ? "past due, not done" : "nothing is past due", tone: late ? "warn" : "good" },
   ];
   const waiting = open.filter((d) => d.approval && d.approval !== "approved");
   const soon = open.filter((d) => ipDays(d.due) <= 183);
   return (
     <div className="space-y-4">
-      <StatStrip stats={stats} />
-      <Reveal><MonthTimeline deadlines={deadlines} api={api} /></Reveal>
+      <Reveal>
+        <Panel className="grid overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]" data-testid="ip-summary">
+          <div className="grid grid-cols-[repeat(2,minmax(0,1fr))]" data-testid="stat-strip">
+            {stats.map((k, i) => (
+              <button key={k.id} data-testid={`stat-${k.id}`} onClick={k.onClick} className={`group min-w-0 border-slate-100 px-5 py-4 text-left transition-colors duration-200 hover:bg-slate-50 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t" : ""}`}>
+                <div className={`flex items-center justify-between ${LABEL}`}>{k.label}<ArrowRight size={14} className="text-slate-300 opacity-0 transition-opacity duration-200 group-hover:opacity-100" /></div>
+                <div className={`mt-2 ${NUM} ${k.tone === "good" ? "text-emerald-700" : k.tone === "warn" ? "text-[#C2412D]" : "text-slate-950"}`}><CountUp value={k.value} /></div>
+                <div className={`mt-1.5 truncate ${META}`}>{k.sub}</div>
+              </button>
+            ))}
+          </div>
+          <div className="flex min-w-0 border-t border-slate-100 lg:border-l lg:border-t-0"><MonthTimeline deadlines={deadlines} api={api} /></div>
+        </Panel>
+      </Reveal>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Reveal>
           <Panel className="overflow-hidden" data-testid="ip-attention">

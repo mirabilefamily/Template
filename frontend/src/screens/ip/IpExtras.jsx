@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { IP_TODAY, isLate } from "../../data/ip";
-import { Panel, TITLE, META, HEAD } from "../../components/dev/ui";
+import { TITLE, META, HEAD } from "../../components/dev/ui";
 import { MarkTile } from "../../components/ip/bits";
 
 const monthName = (ym, opts) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-US", opts);
@@ -14,14 +14,14 @@ export function MonthTimeline({ deadlines, api }) {
   const cols = months.map((ym) => { const rows = open.filter((d) => d.due.startsWith(ym) && !isLate(d)); return { ym, n: rows.length, renewals: rows.filter((d) => d.kind === "Renewal").length }; });
   const max = Math.max(1, ...cols.map((c) => c.n));
   return (
-    <Panel className="overflow-hidden" data-testid="ip-timeline">
-      <div className={HEAD}><h2 className={TITLE}>Next 12 months</h2><div className={`flex items-center gap-4 ${META}`}><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-slate-900" />Renewal</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-slate-300" />Use / other</span></div></div>
-      <div className="ip-noscroll overflow-x-auto border-t border-slate-100 px-5 pb-4 pt-5">
-        <div className="grid min-w-[640px] grid-cols-12 gap-1.5">
+    <div className="flex min-w-0 flex-1 flex-col" data-testid="ip-timeline">
+      <div className={HEAD}><h2 className={TITLE}>Deadlines by month</h2><div className={`flex shrink-0 items-center gap-3 whitespace-nowrap ${META}`}><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-slate-900" />Renewal</span><span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-slate-300" />Use / other</span></div></div>
+      <div className="ip-noscroll flex flex-1 items-end overflow-x-auto px-5 pb-4">
+        <div className="grid w-full min-w-[560px] grid-cols-12 gap-1">
           {cols.map((c) => (
             <button key={c.ym} data-testid={`ip-month-${c.ym}`} disabled={!c.n} onClick={() => api.go("deadlines", { month: c.ym })} title={c.n ? `${c.n} due in ${monthLabel(c.ym)}` : `Nothing due in ${monthLabel(c.ym)}`} className="group flex flex-col items-center rounded-lg px-1 pb-1.5 pt-1 transition-colors duration-200 enabled:hover:bg-slate-100 disabled:cursor-default">
               <span className={`text-[13px] font-semibold tabular-nums ${c.n ? "text-slate-950" : "text-transparent"}`}>{c.n}</span>
-              <span className={`mt-1 flex h-16 w-full max-w-[44px] flex-col justify-end overflow-hidden rounded-md ${c.n ? "bg-slate-100" : "border-b-2 border-slate-100"}`}>
+              <span className={`mt-1 flex h-16 w-full max-w-[52px] flex-col justify-end overflow-hidden rounded-md ${c.n ? "bg-slate-100" : "border-b-2 border-slate-100"}`}>
                 <span className="bg-slate-300 transition-[height] duration-500" style={{ height: `${((c.n - c.renewals) / max) * 100}%` }} />
                 <span className="bg-slate-900 transition-[height] duration-500" style={{ height: `${(c.renewals / max) * 100}%` }} />
               </span>
@@ -31,7 +31,7 @@ export function MonthTimeline({ deadlines, api }) {
           ))}
         </div>
       </div>
-    </Panel>
+    </div>
   );
 }
 

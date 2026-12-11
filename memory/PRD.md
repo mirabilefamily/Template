@@ -96,6 +96,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
   - Trademarks table: table-fixed, no sideways scroll on desktop, Attorney column + filter, Current / Refused-inactive / All scope (statuses Refused, Inactive; sample tm23, tm24), class note line, overdue red edge.
   - Whole-module refine: neutral tab counts (only Deadlines alert is red), freshness line under the title, Overview "Waiting for approval" and "Where marks are filed" panels (country click filters Trademarks), needs-attention groups capped at 5 with Show more, approval badge on deadline rows, copyright side panel restyled to match trademarks with delete confirmation.
 
+- IP Tracking pass 7: Overview stats + month chart merged into one summary panel (stats 2x2 left, "Deadlines by month" right; stacked on phone). Click-to-sort column headings on Trademarks and Copyrights (Sort dropdown removed). Export (real CSV download of the filtered rows) on Trademarks, Copyrights, Deadlines. Deadlines search box. Trademarks show as cards below tablet width. Self-checked: summary panel desktop + phone, sort, deadlines search + export; copyright sort/export and trademark export not clicked.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
