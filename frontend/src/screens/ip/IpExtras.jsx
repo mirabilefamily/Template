@@ -21,7 +21,7 @@ export function MonthTimeline({ deadlines, api }) {
           {cols.map((c) => (
             <button key={c.ym} data-testid={`ip-month-${c.ym}`} disabled={!c.n} onClick={() => api.go("deadlines", { month: c.ym })} title={c.n ? `${c.n} due in ${monthLabel(c.ym)}` : `Nothing due in ${monthLabel(c.ym)}`} className="group flex flex-col items-center rounded-lg px-1 pb-1.5 pt-1 transition-colors duration-200 enabled:hover:bg-slate-100 disabled:cursor-default">
               <span className={`text-[13px] font-semibold tabular-nums ${c.n ? "text-slate-950" : "text-transparent"}`}>{c.n}</span>
-              <span className="mt-1 flex h-16 w-full max-w-[44px] flex-col justify-end overflow-hidden rounded-md bg-slate-100">
+              <span className={`mt-1 flex h-16 w-full max-w-[44px] flex-col justify-end overflow-hidden rounded-md ${c.n ? "bg-slate-100" : "border-b-2 border-slate-100"}`}>
                 <span className="bg-slate-300 transition-[height] duration-500" style={{ height: `${((c.n - c.renewals) / max) * 100}%` }} />
                 <span className="bg-slate-900 transition-[height] duration-500" style={{ height: `${(c.renewals / max) * 100}%` }} />
               </span>

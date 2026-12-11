@@ -24,11 +24,11 @@ const DOT = { "Not started": "bg-slate-300", "Sent to counsel": "bg-amber-400", 
 const COLS = [["Mark", "w-[22%]"], ["Country", "w-[10%]"], ["Classes", "w-[12%]"], ["Registration", "w-[12%]"], ["Attorney", "w-[14%]"], ["Status", "w-[9%]"], ["Next deadline", "w-[21%]"]];
 const Two = ({ top, sub, title, className = "" }) => <span className={`block min-w-0 ${className}`} title={title}><span className="block truncate text-slate-950">{top}</span>{sub && <span className={`block truncate ${META}`}>{sub}</span>}</span>;
 
-export function Trademarks({ marks, api }) {
+export function Trademarks({ marks, api, startCountry }) {
   const [q, setQ] = useState("");
   const [scope, setScope] = useState("current");
   const [status, setStatus] = useState("All");
-  const [country, setCountry] = useState("All");
+  const [country, setCountry] = useState(startCountry || "All");
   const [attorney, setAttorney] = useState("All");
   const [show, setShow] = useState("All");
   const [sort, setSort] = useState("Next deadline");

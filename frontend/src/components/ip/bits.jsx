@@ -1,4 +1,5 @@
-import { Crown, Feather, Hexagon, ImagePlus, Send } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Crown, Feather, Hexagon, ImagePlus, Send } from "lucide-react";
 import { IP_BUCKETS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate } from "../../data/ip";
 import { META } from "../dev/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -41,27 +42,35 @@ export const DeadlineRow = ({ d, api }) => (
   <div data-testid={`ip-dl-${d.id}`} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-slate-100 px-5 py-3 transition-colors duration-200 hover:bg-slate-50/70">
     <button data-testid={`ip-dl-open-${d.id}`} onClick={() => api.open(d.mark.id)} className="flex min-w-[200px] flex-1 items-center gap-3.5 text-left">
       <MarkTile mark={d.mark} />
-      <span className="min-w-0"><span className="block truncate text-sm font-medium text-slate-950">{d.mark.mark} <span className="font-light text-slate-500">· {d.mark.country}</span></span><span className={`block truncate ${META}`}>{d.kind} · {d.mark.reg}</span></span>
+      <span className="min-w-0"><span className="block truncate text-sm font-medium text-slate-950">{d.mark.mark} <span className="font-light text-slate-500">· {d.mark.country}</span></span><span className={`block truncate ${META}`}><span className="font-normal text-slate-700">{d.kind}</span> · {d.mark.reg}</span></span>
     </button>
+    {d.approval && d.approval !== "approved" && <span data-testid={`ip-dl-approval-${d.id}`} className={`rounded-md px-2 py-0.5 text-[13px] font-medium ${d.approval === "needs" ? "bg-amber-50 text-amber-800" : "bg-indigo-50 text-indigo-700"}`}>{d.approval === "needs" ? "Needs approval" : "Approval requested"}</span>}
     <ProgressPick testId={`ip-dl-progress-${d.id}`} value={d.progress} onChange={(p) => api.setProgress(d.mark.id, d.id, p)} />
     <DueText d={d} />
   </div>
 );
 
 /* Deadlines grouped under Overdue / Next 30 days / Next 6 months ... */
-export const DeadlineGroups = ({ rows, api, empty }) => {
+const Group = ({ b, mine, api, limit }) => {
+  const [all, setAll] = useState(false);
+  const fresh = mine.filter((d) => d.progress === "Not started" && (!d.approval || d.approval === "approved"));
+  const shown = limit && !all ? mine.slice(0, limit) : mine;
+  return (
+    <div data-testid={`ip-group-${b.id}`}>
+      <div className={`flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] ${b.id === "overdue" ? "text-rose-700" : "text-slate-500"}`}>{b.label}<span className="font-normal text-slate-400">{mine.length}</span>{b.id !== "later" && fresh.length > 0 && <button data-testid={`ip-bulk-${b.id}`} onClick={() => api.draft(fresh)} className="ml-auto flex items-center gap-1.5 text-[12px] font-medium normal-case tracking-normal text-slate-600 transition-colors hover:text-slate-950"><Send size={12} />Send {fresh.length} to counsel</button>}</div>
+      {shown.map((d) => <DeadlineRow key={d.id} d={d} api={api} />)}
+      {limit && mine.length > limit && <button data-testid={`ip-group-more-${b.id}`} onClick={() => setAll(!all)} className="flex w-full items-center justify-center gap-1.5 border-t border-slate-100 py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950">{all ? "Show fewer" : `Show ${mine.length - limit} more`}<ChevronDown size={13} className={`transition-transform duration-200 ${all ? "rotate-180" : ""}`} /></button>}
+    </div>
+  );
+};
+
+export const DeadlineGroups = ({ rows, api, empty, limit }) => {
   const sorted = [...rows].sort((a, b) => a.due.localeCompare(b.due));
   if (!sorted.length) return <div className={`border-t border-slate-100 px-5 py-10 text-center ${META}`} data-testid="ip-dl-empty">{empty}</div>;
   return IP_BUCKETS.map((b) => {
     const mine = sorted.filter((d) => b.test(ipDays(d.due)));
     if (!mine.length) return null;
-    const fresh = mine.filter((d) => d.progress === "Not started");
-    return (
-      <div key={b.id} data-testid={`ip-group-${b.id}`}>
-        <div className={`flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] ${b.id === "overdue" ? "text-rose-700" : "text-slate-500"}`}>{b.label}<span className="font-normal text-slate-400">{mine.length}</span>{b.id !== "later" && fresh.length > 0 && <button data-testid={`ip-bulk-${b.id}`} onClick={() => api.draft(fresh)} className="ml-auto flex items-center gap-1.5 text-[12px] font-medium normal-case tracking-normal text-slate-600 transition-colors hover:text-slate-950"><Send size={12} />Send {fresh.length} to counsel</button>}</div>
-        {mine.map((d) => <DeadlineRow key={d.id} d={d} api={api} />)}
-      </div>
-    );
+    return <Group key={b.id} b={b} mine={mine} api={api} limit={limit} />;
   });
 };
 

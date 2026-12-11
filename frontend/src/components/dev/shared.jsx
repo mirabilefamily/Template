@@ -52,13 +52,13 @@ export const TABS = [
 export const Segmented = ({ items, active, onChange, layoutId, testPrefix }) => (
   <div className="ip-noscroll -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
     <div className="inline-flex min-w-max items-center gap-1 rounded-xl bg-[#EFEFEF] p-1">
-      {items.map(({ id, label, count }) => {
+      {items.map(({ id, label, count, quiet }) => {
         const on = active === id;
         return (
           <button key={id} data-testid={`${testPrefix}-${id}`} onClick={() => onChange(id)} className={`relative flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm transition-colors duration-200 ${on ? "font-semibold text-slate-950" : "text-slate-600 hover:text-slate-950"}`}>
             {on && <motion.span layoutId={layoutId} className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.04)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
             <span className="relative">{label}</span>
-            {count != null && <span className="relative"><Badge>{count}</Badge></span>}
+            {count != null && (quiet ? <span className="relative font-normal tabular-nums text-slate-400">{count}</span> : <span className="relative"><Badge>{count}</Badge></span>)}
           </button>
         );
       })}

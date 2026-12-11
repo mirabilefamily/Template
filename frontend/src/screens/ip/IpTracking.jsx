@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, ChevronDown, Copyright, Plus, SlidersHorizontal, Stamp } from "lucide-react";
 import { toast } from "sonner";
-import { TRADEMARKS, COPYRIGHTS, IP_TODAY, ipDate, isLate } from "../../data/ip";
+import { TRADEMARKS, COPYRIGHTS, IP_TODAY, ipDate, isLate, isClosed } from "../../data/ip";
 import { ease } from "../../components/dev/ui";
 import { Segmented } from "../../components/dev/shared";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../components/ui/dropdown-menu";
@@ -14,7 +14,7 @@ import CopyrightDrawer from "./CopyrightDrawer";
 import CounselDraft from "./CounselDraft";
 import IpSettings, { IP_SETTINGS } from "./IpSettings";
 
-const NO_FILTER = { win: "all", kind: "All", progress: "All", month: null };
+const NO_FILTER = { win: "all", kind: "All", progress: "All", month: null, country: null };
 
 export default function IpTracking() {
   const [copyrights, setCopyrights] = useState(COPYRIGHTS);
@@ -86,7 +86,7 @@ export default function IpTracking() {
   const ADD_OPTIONS = [{ id: "tm", icon: Stamp, label: "Trademark", sub: "A mark in a country or office", count: marks.length }, { id: "cr", icon: Copyright, label: "Copyright", sub: "A work with its photo", count: copyrights.length }];
   const deadlines = marks.flatMap((m) => m.deadlines.map((d) => ({ ...d, mark: m })));
   const late = deadlines.filter(isLate).length;
-  const tabs = [{ id: "overview", label: "Overview" }, { id: "trademarks", label: "Trademarks", count: marks.length }, { id: "copyrights", label: "Copyrights", count: copyrights.length }, { id: "deadlines", label: "Deadlines", count: late || undefined }];
+  const tabs = [{ id: "overview", label: "Overview" }, { id: "trademarks", label: "Trademarks", count: marks.filter((m) => !isClosed(m)).length, quiet: true }, { id: "copyrights", label: "Copyrights", count: copyrights.length, quiet: true }, { id: "deadlines", label: "Deadlines", count: late || undefined }];
 
   return (
     <div data-testid="ip-tracking">
@@ -94,6 +94,7 @@ export default function IpTracking() {
         <div>
           <h1 data-testid="page-title" className="text-[28px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[32px]">IP Tracking</h1>
           <p className="mt-1 text-sm font-light text-slate-600">Trademarks and copyrights: registrations, renewal deadlines and where each renewal stands.</p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 text-[13px] font-light text-slate-500" data-testid="ip-freshness"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Filing offices checked Dec 11, 1:09 AM<span className="text-slate-300">·</span>Trademarks {settings.tm.toLowerCase()}, copyrights {settings.cr.toLowerCase()}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2 self-start">
         <button data-testid="ip-settings-btn" onClick={() => setSettingsOpen(true)} className="ip-btn-ghost"><SlidersHorizontal size={15} />Settings</button>
@@ -120,7 +121,7 @@ export default function IpTracking() {
       <div className="py-4" data-testid="ip-tabs"><Segmented items={tabs} active={tab} onChange={(t) => api.go(t)} layoutId="ip-tab-pill" testPrefix="ip-tab" /></div>
       <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid={`ip-screen-${tab}`}>
         {tab === "overview" && <IpOverview marks={marks} copyrights={copyrights} deadlines={deadlines} api={api} />}
-        {tab === "trademarks" && <Trademarks marks={marks} api={api} />}
+        {tab === "trademarks" && <Trademarks marks={marks} api={api} startCountry={filter.country} />}
         {tab === "copyrights" && <Copyrights copyrights={copyrights} api={api} />}
         {tab === "deadlines" && <Deadlines deadlines={deadlines} filter={filter} setFilter={setFilter} api={api} />}
       </motion.main>

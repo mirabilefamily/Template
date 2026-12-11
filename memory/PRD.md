@@ -92,6 +92,10 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - IP Tracking pass 5: trademark side panel redesigned for rich USPTO records (self-checked desktop by clicks; phone width glanced at only). New sample mark tm22 "GOORIN Combined Mark" (US, Allowed) carries the USPTO sample (data/ip.js USPTO_SAMPLE). Tabs: Overview (office status callout, deadlines with approval step + Show done, details, for signature), Mark and goods (drawing, detail grid, goods per class collapsed with Show all), Filing office (check, attorney with email/phone/docket, office documents with Show all, prosecution history), History. Inline delete confirmation; picture Remove. New status "Allowed", new deadline kind "Statement of use or extension".
 
+- IP Tracking pass 6 (self-checked by clicks on desktop; phone width: overview no overflow only):
+  - Trademarks table: table-fixed, no sideways scroll on desktop, Attorney column + filter, Current / Refused-inactive / All scope (statuses Refused, Inactive; sample tm23, tm24), class note line, overdue red edge.
+  - Whole-module refine: neutral tab counts (only Deadlines alert is red), freshness line under the title, Overview "Waiting for approval" and "Where marks are filed" panels (country click filters Trademarks), needs-attention groups capped at 5 with Show more, approval badge on deadline rows, copyright side panel restyled to match trademarks with delete confirmation.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

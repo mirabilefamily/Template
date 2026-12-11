@@ -91,7 +91,7 @@ export const officeOf = (m) => {
   if (m.country === "United States") return { state: "locked", text: "US trademarks need a USPTO API key before they can be checked." };
   if (!m.office) return { state: "manual", text: "No public lookup for this office; keep the status here up to date by hand." };
   const tracked = m.deadlines.some((d) => d.kind === "Renewal" && d.due === m.office.expiry);
-  return tracked ? { state: "ok", text: `${m.office.src} expiry ${ipDate(m.office.expiry)} matches the renewal here.` } : { state: "issue", text: `Office expiry ${ipDate(m.office.expiry)}, no open renewal here` };
+  return tracked ? { state: "ok", text: `${m.office.src} expiry ${ipDate(m.office.expiry)} matches the renewal here.` } : { state: "issue", text: `Office expiry ${ipDate(m.office.expiry)} · no renewal tracked` };
 };
 
 /* Sample patch photos (generated placeholders, not the registered artwork) */

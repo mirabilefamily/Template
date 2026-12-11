@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { ArrowRight, Check, Lock, Plus } from "lucide-react";
-import { ipDays, isLate, isClosed, officeOf } from "../../data/ip";
+import { ipDate, ipDays, isLate, isClosed, officeOf } from "../../data/ip";
 import { Panel, Reveal, TITLE, META, HEAD, LINK } from "../../components/dev/ui";
 import { StatStrip } from "../../components/dev/shared";
 import { MarkTile, DeadlineGroups } from "../../components/ip/bits";
@@ -22,6 +23,40 @@ const Renewals = ({ rows, api }) => {
             </button>
           ))}
         </div>
+      </div>
+    </Panel>
+  );
+};
+
+const Approvals = ({ rows, api }) => (
+  <Panel className="overflow-hidden !border-amber-200" data-testid="ip-approvals">
+    <div className={HEAD}><h2 className={TITLE}>Waiting for approval <span className="ml-1 font-normal text-slate-400">{rows.length}</span></h2><span className={META}>Before counsel files</span></div>
+    {rows.map((d) => (
+      <div key={d.id} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-slate-100 px-5 py-3">
+        <button onClick={() => api.open(d.mark.id)} data-testid={`ip-approval-open-${d.id}`} className="flex min-w-[180px] flex-1 items-center gap-3.5 text-left"><MarkTile mark={d.mark} /><span className="min-w-0"><span className="block truncate text-sm font-medium text-slate-950">{d.mark.mark} <span className="font-light text-slate-500">· {d.mark.country}</span></span><span className={`block truncate ${META}`}>{d.kind} · due {ipDate(d.due)}</span></span></button>
+        <button data-testid={`ip-approval-approve-${d.id}`} onClick={() => api.setApproval(d.mark.id, d.id, "approved")} className="ip-btn-ink !h-9 shrink-0"><Check size={14} />Approve</button>
+      </div>
+    ))}
+  </Panel>
+);
+
+const Countries = ({ marks, api }) => {
+  const [all, setAll] = useState(false);
+  const rows = Object.entries(marks.reduce((a, m) => ({ ...a, [m.country]: (a[m.country] || 0) + 1 }), {})).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const max = rows[0]?.[1] || 1;
+  return (
+    <Panel className="overflow-hidden" data-testid="ip-countries">
+      <div className={HEAD}><h2 className={TITLE}>Where marks are filed</h2><span className={META}>{rows.length} countries and offices</span></div>
+      <div className="border-t border-slate-100 px-2.5 py-2">
+        {(all ? rows : rows.slice(0, 5)).map(([c, n]) => (
+          <button key={c} data-testid={`ip-country-${c.replace(/ /g, "-")}`} onClick={() => api.go("trademarks", { country: c })} className="group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-200 hover:bg-slate-50">
+            <span className="w-32 shrink-0 truncate text-sm text-slate-900">{c}</span>
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-slate-900 transition-[width] duration-500" style={{ width: `${(n / max) * 100}%` }} /></span>
+            <span className="w-5 text-right text-sm font-medium tabular-nums text-slate-950">{n}</span>
+            <ArrowRight size={14} className="text-slate-300 transition-colors group-hover:text-slate-900" />
+          </button>
+        ))}
+        {rows.length > 5 && <button data-testid="ip-countries-more" onClick={() => setAll(!all)} className={`mx-2.5 my-1.5 ${LINK}`}>{all ? "Show fewer" : `Show all ${rows.length}`}</button>}
       </div>
     </Panel>
   );
@@ -56,11 +91,12 @@ export default function IpOverview({ marks, copyrights, deadlines, api }) {
   const renewals = year.filter((d) => d.kind === "Renewal");
   const late = open.filter(isLate).length;
   const stats = [
-    { id: "tm", onClick: () => api.go("trademarks"), label: "Trademarks", value: marks.length, sub: `${marks.filter((m) => m.status === "Registered").length} registered · ${marks.filter((m) => m.status !== "Registered" && !isClosed(m)).length} in progress` },
+    { id: "tm", onClick: () => api.go("trademarks"), label: "Trademarks", value: marks.filter((m) => !isClosed(m)).length, sub: `${marks.filter((m) => m.status === "Registered").length} registered · ${marks.filter((m) => m.status !== "Registered" && !isClosed(m)).length} in progress` },
     { id: "cr", onClick: () => api.go("copyrights"), label: "Copyrights", value: copyrights.length, sub: `${copyrights.filter((c) => c.status === "Granted").length} granted` },
     { id: "due", onClick: () => api.go("deadlines", { win: "365" }), label: "Due in 12 months", value: year.length, sub: `${renewals.length} renewals · ${year.length - renewals.length} use / other` },
     { id: "overdue", onClick: () => api.go("deadlines", { win: "overdue" }), label: "Overdue", value: late, sub: late ? "past due and not marked done" : "nothing is past due", tone: late ? "warn" : "good" },
   ];
+  const waiting = open.filter((d) => d.approval && d.approval !== "approved");
   const soon = open.filter((d) => ipDays(d.due) <= 183);
   return (
     <div className="space-y-4">
@@ -70,12 +106,14 @@ export default function IpOverview({ marks, copyrights, deadlines, api }) {
         <Reveal>
           <Panel className="overflow-hidden" data-testid="ip-attention">
             <div className={HEAD}><h2 className={TITLE}>Needs attention <span className="ml-1 font-normal text-slate-400" data-testid="ip-attention-count">{soon.length}</span></h2><div className="flex items-center gap-4"><span className={`hidden sm:inline ${META}`}>Overdue and next 6 months</span><button data-testid="ip-all-deadlines" onClick={() => api.go("deadlines")} className={LINK}>All deadlines<ArrowRight size={14} /></button></div></div>
-            <DeadlineGroups rows={soon} api={api} empty="Nothing is due in the next 6 months." />
+            <DeadlineGroups rows={soon} api={api} limit={5} empty="Nothing is due in the next 6 months." />
           </Panel>
         </Reveal>
         <div className="space-y-4">
+          {waiting.length > 0 && <Reveal><Approvals rows={waiting} api={api} /></Reveal>}
           <Reveal delay={0.05}><Renewals rows={renewals} api={api} /></Reveal>
-          <Reveal delay={0.1}><Office marks={marks} api={api} /></Reveal>
+          <Reveal delay={0.1}><Office marks={marks.filter((m) => !isClosed(m))} api={api} /></Reveal>
+          <Reveal delay={0.15}><Countries marks={marks.filter((m) => !isClosed(m))} api={api} /></Reveal>
         </div>
       </div>
     </div>
