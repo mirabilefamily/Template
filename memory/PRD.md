@@ -85,6 +85,11 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
   - Overview: "Next 12 months" month chart (screens/ip/IpExtras.jsx MonthTimeline); clicking a month filters the Deadlines tab (filter.month chip).
   - Trademarks: List / Coverage toggle; Coverage is a marks x countries grid, cells open the mark.
 
+- IP Tracking pass 4 (self-checked by clicks on desktop; phone width: no page overflow, settings panel top only):
+  - Settings button + side panel (screens/ip/IpSettings.jsx): check frequency for trademarks/copyrights, "Checks right now" counts with simulated Check all now, reminder lead times + bell/email switches, Save enabled only when changed. Kept in page state only.
+  - Send to counsel opens a review dialog with an email draft (screens/ip/CounselDraft.jsx); no email is sent.
+  - Coverage: empty cell starts Add trademark prefilled with mark + country. Copyrights: List / Gallery toggle. Overview stat cards are clickable.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

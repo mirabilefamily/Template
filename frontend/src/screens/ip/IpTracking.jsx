@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, ChevronDown, Copyright, Plus, Stamp } from "lucide-react";
+import { ArrowRight, ChevronDown, Copyright, Plus, SlidersHorizontal, Stamp } from "lucide-react";
 import { toast } from "sonner";
 import { TRADEMARKS, COPYRIGHTS, IP_TODAY, ipDate, isLate } from "../../data/ip";
 import { ease } from "../../components/dev/ui";
@@ -12,6 +12,7 @@ import MarkDrawer from "./MarkDrawer";
 import { AddMark, AddCopyright } from "./AddDialogs";
 import CopyrightDrawer from "./CopyrightDrawer";
 import CounselDraft from "./CounselDraft";
+import IpSettings, { IP_SETTINGS } from "./IpSettings";
 
 const NO_FILTER = { win: "all", kind: "All", progress: "All", month: null };
 
@@ -24,6 +25,8 @@ export default function IpTracking() {
   const [filter, setFilter] = useState(NO_FILTER);
   const [crOpen, setCrOpen] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settings, setSettings] = useState(IP_SETTINGS);
   const [preset, setPreset] = useState(null);
 
   /* Change one mark and record what happened in its history */
@@ -91,6 +94,8 @@ export default function IpTracking() {
           <h1 data-testid="page-title" className="text-[28px] font-semibold leading-tight tracking-tight text-slate-950 sm:text-[32px]">IP Tracking</h1>
           <p className="mt-1 text-sm font-light text-slate-600">Trademarks and copyrights: registrations, renewal deadlines and where each renewal stands.</p>
         </div>
+        <div className="flex shrink-0 items-center gap-2 self-start">
+        <button data-testid="ip-settings-btn" onClick={() => setSettingsOpen(true)} className="ip-btn-ghost"><SlidersHorizontal size={15} />Settings</button>
         {["trademarks", "copyrights"].includes(tab) ? (
           <button data-testid="ip-add-btn" onClick={() => setDialog(tab === "copyrights" ? "cr" : "tm")} className="ip-btn-ink shrink-0 self-start"><Plus size={15} />{tab === "copyrights" ? "Add copyright" : "Add trademark"}</button>
         ) : (
@@ -109,6 +114,7 @@ export default function IpTracking() {
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+        </div>
       </header>
       <div className="py-4" data-testid="ip-tabs"><Segmented items={tabs} active={tab} onChange={(t) => api.go(t)} layoutId="ip-tab-pill" testPrefix="ip-tab" /></div>
       <motion.main key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease }} data-testid={`ip-screen-${tab}`}>
@@ -120,6 +126,7 @@ export default function IpTracking() {
       <MarkDrawer mark={marks.find((m) => m.id === open)} onClose={() => setOpen(null)} api={api} />
       <CopyrightDrawer item={copyrights.find((c) => c.id === crOpen)} onClose={() => setCrOpen(null)} api={api} />
       <AddMark open={dialog === "tm"} preset={preset} onClose={() => { setDialog(null); setPreset(null); }} onCreate={(d) => { create(d); setPreset(null); }} />
+      <IpSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} saved={settings} onSave={setSettings} marks={marks} copyrights={copyrights} />
       <CounselDraft rows={draft} onClose={() => setDraft(null)} onConfirm={(rows) => { api.bulk(rows, "Sent to counsel"); setDraft(null); }} />
       <AddCopyright open={dialog === "cr"} onClose={() => setDialog(null)} onCreate={createCopyright} />
     </div>
