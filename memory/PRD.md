@@ -120,6 +120,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
   - Every trademark now has a sample attorney (China marks: invented placeholder "Li Wei, Sample China IP Agency").
   - Overview: runway months with deadlines are wider and empty months narrow, tiles sit side by side (up to 6); hero has a progress bar with clickable counts (not started / sent to counsel / filed).
 
+- IP Tracking pass 13, Overview redone as a board (screens/ip/IpOverview.jsx): slim summary strip (headline sentence + 4 clickable numbers); "Open deadlines" board with four columns (Needs approval, Not started, With counsel, Filed), one card per open deadline, each card's button moves it to the next step (Approve, Send to counsel via draft dialog, Mark filed, Mark done), 4 cards per column with Show more, "Send all" on Not started; below: Portfolio and Copyrights cards kept. The hero + runway + Up next design was replaced. Self-checked by clicks on desktop; phone: stacks, no overflow. No testing agent.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
