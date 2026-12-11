@@ -35,7 +35,7 @@ export function MonthTimeline({ deadlines, api }) {
   );
 }
 
-const DOT = { Registered: "bg-emerald-500", Pending: "bg-amber-400", Published: "bg-indigo-500" };
+const DOT = { Registered: "bg-emerald-500", Allowed: "bg-sky-500", Published: "bg-indigo-500", Pending: "bg-amber-400", Refused: "bg-rose-500", Inactive: "bg-slate-300" };
 
 /* Marks down the side, countries across the top: where each mark is protected and where it is not */
 export function Coverage({ marks, api }) {

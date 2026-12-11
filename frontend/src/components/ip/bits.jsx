@@ -12,7 +12,7 @@ export const MarkTile = ({ mark, size = "h-10 w-10", icon = 18 }) => {
   return <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white text-slate-900 ${size}`}>{mark.photo ? <img src={mark.photo} alt={mark.mark} className="h-full w-full object-cover" /> : mark.logo === "goorin" ? <Wordmark size={icon * 0.5} /> : Icon ? <Icon size={icon} /> : <span className="font-display font-semibold" style={{ fontSize: icon }}>{mark.mark.replace(/[^A-Za-z]/g, "")[0]}</span>}</span>;
 };
 
-const STATUS = { Registered: "bg-emerald-50 text-emerald-700", Granted: "bg-emerald-50 text-emerald-700", Pending: "bg-amber-50 text-amber-800", Allowed: "bg-sky-50 text-sky-800", Published: "bg-indigo-50 text-indigo-700" };
+const STATUS = { Registered: "bg-emerald-50 text-emerald-700", Granted: "bg-emerald-50 text-emerald-700", Pending: "bg-amber-50 text-amber-800", Allowed: "bg-sky-50 text-sky-800", Refused: "bg-rose-50 text-rose-700", Inactive: "bg-slate-100 text-slate-600", Published: "bg-indigo-50 text-indigo-700" };
 export const IpStatus = ({ status, ...rest }) => <span className={`inline-block whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] font-medium ${STATUS[status]}`} {...rest}>{status}</span>;
 
 const TONE = { "Not started": "bg-white text-slate-700", "Sent to counsel": "bg-amber-50 text-amber-800 border-amber-200", Filed: "bg-indigo-50 text-indigo-700 border-indigo-200", Done: "bg-emerald-50 text-emerald-700 border-emerald-200" };
@@ -23,7 +23,7 @@ export const ProgressPick = ({ value, onChange, testId }) => (
   </Select>
 );
 
-const STATUS_RING = { Registered: "border-emerald-200", Pending: "border-amber-200", Allowed: "border-sky-200", Published: "border-indigo-200" };
+const STATUS_RING = { Registered: "border-emerald-200", Pending: "border-amber-200", Allowed: "border-sky-200", Refused: "border-rose-200", Inactive: "border-slate-200", Published: "border-indigo-200" };
 export const StatusPick = ({ value, onChange, testId }) => (
   <Select value={value} onValueChange={onChange}>
     <SelectTrigger data-testid={testId} aria-label="Status" className={`h-8 w-auto shrink-0 gap-1.5 rounded-lg px-2.5 text-[13px] font-medium ${STATUS[value]} ${STATUS_RING[value]}`}><SelectValue /></SelectTrigger>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Search, X, List, Grid3x3, LayoutGrid } from "lucide-react";
 import { Coverage, monthLabel } from "./IpExtras";
-import { KINDS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate, officeOf } from "../../data/ip";
+import { KINDS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate, isClosed, officeOf } from "../../data/ip";
 import { Panel, META, FIELD } from "../../components/dev/ui";
 import { Seg, Pick, Empty } from "../../components/inbound/bits";
 import { MarkTile, IpStatus, DeadlineGroups, CrPhoto } from "../../components/ip/bits";
@@ -19,42 +19,57 @@ const far = "9999";
 const SORTS = { "Next deadline": (a, b) => (nextOf(a)?.due || far).localeCompare(nextOf(b)?.due || far), Mark: (a, b) => a.mark.localeCompare(b.mark) || a.country.localeCompare(b.country), Country: (a, b) => a.country.localeCompare(b.country) || a.mark.localeCompare(b.mark) };
 const SHOW = { All: () => true, "Due in 12 months": (m) => { const d = nextOf(m); return d && ipDays(d.due) <= 365; }, "No deadline": (m) => !nextOf(m), "Office mismatch": (m) => officeOf(m).state === "issue" };
 
+const SCOPE = { current: (m) => !isClosed(m), closed: isClosed, all: () => true };
+const DOT = { "Not started": "bg-slate-300", "Sent to counsel": "bg-amber-400", Filed: "bg-indigo-500", Done: "bg-emerald-500" };
+const COLS = [["Mark", "w-[22%]"], ["Country", "w-[10%]"], ["Classes", "w-[12%]"], ["Registration", "w-[12%]"], ["Attorney", "w-[14%]"], ["Status", "w-[9%]"], ["Next deadline", "w-[21%]"]];
+const Two = ({ top, sub, title, className = "" }) => <span className={`block min-w-0 ${className}`} title={title}><span className="block truncate text-slate-950">{top}</span>{sub && <span className={`block truncate ${META}`}>{sub}</span>}</span>;
+
 export function Trademarks({ marks, api }) {
   const [q, setQ] = useState("");
+  const [scope, setScope] = useState("current");
   const [status, setStatus] = useState("All");
   const [country, setCountry] = useState("All");
+  const [attorney, setAttorney] = useState("All");
   const [show, setShow] = useState("All");
   const [sort, setSort] = useState("Next deadline");
   const [view, setView] = useState("list");
-  const rows = [...marks].sort(SORTS[sort]).filter((m) => (status === "All" || m.status === status) && (country === "All" || m.country === country) && SHOW[show](m)
-    && (!q || `${m.mark} ${m.country} ${m.reg} ${m.classes} ${m.type}`.toLowerCase().includes(q.toLowerCase())));
-  const filtered = q || status !== "All" || country !== "All" || show !== "All";
-  const clear = () => { setQ(""); setStatus("All"); setCountry("All"); setShow("All"); };
+  const inScope = marks.filter(SCOPE[scope]);
+  const rows = [...inScope].sort(SORTS[sort]).filter((m) => (status === "All" || m.status === status) && (country === "All" || m.country === country) && SHOW[show](m)
+    && (attorney === "All" || (attorney === "None" ? !m.attorney : m.attorney?.name === attorney))
+    && (!q || `${m.mark} ${m.country} ${m.reg} ${m.classes} ${m.type} ${m.attorney?.name || ""} ${m.attorney?.firm || ""}`.toLowerCase().includes(q.toLowerCase())));
+  const filtered = q || status !== "All" || country !== "All" || show !== "All" || attorney !== "All";
+  const clear = () => { setQ(""); setStatus("All"); setCountry("All"); setShow("All"); setAttorney("All"); };
+  const uniq = (f) => [...new Set(inScope.map(f).filter(Boolean))].sort();
   return (
     <Panel className="overflow-hidden" data-testid="ip-trademarks">
-      <div className="flex flex-wrap items-center gap-2 p-3">
-        <SearchBox testId="ip-tm-search" value={q} onChange={setQ} placeholder="Search mark, country, number, class" />
-        <Pick testId="ip-tm-status" prefix="Status" value={status} onChange={setStatus} options={["All", ...TM_STATUS]} />
-        <Pick testId="ip-tm-country" prefix="Country" value={country} onChange={setCountry} options={["All", ...new Set(marks.map((m) => m.country).sort())]} />
-        <Pick testId="ip-tm-show" prefix="Show" value={show} onChange={setShow} options={Object.keys(SHOW)} />
-        {view === "list" && <Pick testId="ip-tm-sort" prefix="Sort" value={sort} onChange={setSort} options={Object.keys(SORTS)} />}
-        {filtered && <Clear onClick={clear} />}
-        <span className={`ml-auto ${META}`} data-testid="ip-tm-count">{rows.length} trademark{rows.length === 1 ? "" : "s"}</span>
+      <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
+        <SearchBox testId="ip-tm-search" value={q} onChange={setQ} placeholder="Search mark, country, number, attorney" />
+        <Seg testPrefix="ip-tm-scope" value={scope} onChange={(v) => { setScope(v); setStatus("All"); }} items={[["current", "Current", marks.filter(SCOPE.current).length], ["closed", "Refused / inactive", marks.filter(isClosed).length], ["all", "All", marks.length]]} />
+        <span className={`ml-auto ${META}`} data-testid="ip-tm-count">{rows.length}{rows.length !== inScope.length && ` of ${inScope.length}`} trademark{inScope.length === 1 ? "" : "s"}</span>
         <ViewToggle testPrefix="ip-tm-view" value={view} onChange={setView} items={[["list", List, "List"], ["coverage", Grid3x3, "Coverage"]]} />
+      </div>
+      <div className="flex flex-wrap items-center gap-2 p-3" data-testid="ip-tm-filters">
+        <Pick testId="ip-tm-status" prefix="Status" value={status} onChange={setStatus} options={["All", ...TM_STATUS.filter((s) => inScope.some((m) => m.status === s))]} />
+        <Pick testId="ip-tm-country" prefix="Country" value={country} onChange={setCountry} options={["All", ...uniq((m) => m.country)]} />
+        <Pick testId="ip-tm-attorney" prefix="Attorney" value={attorney} onChange={setAttorney} options={["All", ...uniq((m) => m.attorney?.name), "None"]} />
+        <Pick testId="ip-tm-show" prefix="Show" value={show} onChange={setShow} options={Object.keys(SHOW)} />
+        {filtered && <Clear onClick={clear} />}
+        {view === "list" && <span className="ml-auto"><Pick testId="ip-tm-sort" prefix="Sort" value={sort} onChange={setSort} options={Object.keys(SORTS)} /></span>}
       </div>
       {rows.length > 0 && view === "coverage" ? <Coverage marks={rows} api={api} /> : rows.length > 0 ? (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px] text-left text-sm">
-            <thead><tr className={HEADROW}>{["Mark", "Country", "Classes", "Registration", "Status", "Next deadline"].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
+          <table className="w-full min-w-[1040px] table-fixed text-left text-sm">
+            <thead><tr className={HEADROW}>{COLS.map(([h, w], i) => <th key={h} className={`${TH} ${w} ${i === 0 ? "sticky left-0 z-10 bg-slate-50" : ""} ${i === 6 ? "pr-5" : ""}`}>{h}</th>)}</tr></thead>
             <tbody>
-              {rows.map((m) => { const d = nextOf(m); return (
-                <tr key={m.id} data-testid={`ip-tm-row-${m.id}`} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && api.open(m.id)} onClick={() => api.open(m.id)} className="cursor-pointer border-b border-slate-100 transition-colors duration-200 last:border-b-0 hover:bg-slate-50/70">
-                  <td className="py-3 pl-5 pr-4"><span className="flex items-center gap-3.5"><MarkTile mark={m} /><span className="min-w-0"><span className="block max-w-[260px] truncate font-medium text-slate-950">{m.mark}</span><span className={`block ${META}`}>{m.type}</span></span></span></td>
-                  <td className="px-4 py-3"><div className="text-slate-950">{m.country}</div>{m.route !== "Local" && <div className={META}>{m.route}</div>}</td>
-                  <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-700">{m.classes}</td>
-                  <td className="whitespace-nowrap px-4 py-3"><div className="text-slate-950">{m.reg}</div><div className={META}>{ipDate(m.regDate)}</div></td>
+              {rows.map((m) => { const d = nextOf(m); const late = d && isLate(d); return (
+                <tr key={m.id} data-testid={`ip-tm-row-${m.id}`} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && api.open(m.id)} onClick={() => api.open(m.id)} className="group cursor-pointer border-b border-slate-100 transition-colors duration-200 last:border-b-0 hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none">
+                  <td className={`sticky left-0 z-10 bg-white py-3 pl-5 pr-4 transition-colors duration-200 group-hover:bg-slate-50 ${late ? "shadow-[inset_3px_0_0_#e11d48]" : ""}`}><span className={`flex items-center gap-3.5 ${isClosed(m) ? "opacity-60" : ""}`}><MarkTile mark={m} /><Two top={<span className="font-medium">{m.mark}</span>} sub={m.type} title={m.mark} /></span></td>
+                  <td className="px-4 py-3"><Two top={m.country} sub={m.route !== "Local" && m.route} /></td>
+                  <td className="px-4 py-3 tabular-nums"><Two top={m.classes} sub={m.classNote} title={m.classNote} /></td>
+                  <td className="px-4 py-3"><Two top={m.reg} sub={ipDate(m.regDate)} title={m.reg} /></td>
+                  <td className="px-4 py-3">{m.attorney ? <Two top={m.attorney.name} sub={m.attorney.firm} title={`${m.attorney.name}, ${m.attorney.firm}`} /> : <span className="text-slate-300">—</span>}</td>
                   <td className="px-4 py-3"><IpStatus status={m.status} /></td>
-                  <td className="whitespace-nowrap px-4 py-3 pr-5">{d ? <span className="flex items-center gap-4"><span><span className={`block font-medium ${isLate(d) ? "text-rose-700" : "text-slate-950"}`}>{ipDate(d.due)}</span><span className={`block ${isLate(d) ? "text-[13px] font-medium text-rose-700" : META}`}>{ipRel(d.due)}</span></span><span><span className="block text-slate-700">{d.kind}</span><span className={`block ${META}`}>{d.progress}</span></span></span> : <span className={META}>None tracked</span>}</td>
+                  <td className="px-4 py-3 pr-5">{d ? <span className="block min-w-0"><span className="block truncate"><span className={`font-medium ${late ? "text-rose-700" : "text-slate-950"}`}>{ipDate(d.due)}</span><span className={`ml-2 text-[13px] ${late ? "font-medium text-rose-700" : "font-light text-slate-500"}`}>{ipRel(d.due)}</span></span><span className={`flex items-center gap-1.5 ${META}`} title={`${d.kind} · ${d.progress}`}><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[d.progress]}`} /><span className="truncate">{d.kind} · {d.progress}</span></span></span> : <span className={META}>{isClosed(m) ? "Closed" : "None tracked"}</span>}</td>
                 </tr>
               ); })}
             </tbody>
