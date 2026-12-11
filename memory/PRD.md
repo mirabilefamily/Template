@@ -90,6 +90,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
   - Send to counsel opens a review dialog with an email draft (screens/ip/CounselDraft.jsx); no email is sent.
   - Coverage: empty cell starts Add trademark prefilled with mark + country. Copyrights: List / Gallery toggle. Overview stat cards are clickable.
 
+- IP Tracking pass 5: trademark side panel redesigned for rich USPTO records (self-checked desktop by clicks; phone width glanced at only). New sample mark tm22 "GOORIN Combined Mark" (US, Allowed) carries the USPTO sample (data/ip.js USPTO_SAMPLE). Tabs: Overview (office status callout, deadlines with approval step + Show done, details, for signature), Mark and goods (drawing, detail grid, goods per class collapsed with Show all), Filing office (check, attorney with email/phone/docket, office documents with Show all, prosecution history), History. Inline delete confirmation; picture Remove. New status "Allowed", new deadline kind "Statement of use or extension".
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

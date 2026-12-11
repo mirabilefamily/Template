@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Archive, Check, FileSignature, ImagePlus, Info, Lock, Pencil, Plus, RefreshCw, Send, Trash2, X } from "lucide-react";
+import { Archive, Check, ChevronDown, ChevronRight, ExternalLink, FileSignature, FileText, ImagePlus, Info, Lock, Mail, Pencil, Phone, Plus, RefreshCw, Send, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { KINDS, TM_TYPES, catOf, ipDate, isLate, officeOf, officeInfo } from "../../data/ip";
 import { LABEL, META, FIELD } from "../../components/dev/ui";
 import { Pick } from "../../components/inbound/bits";
-import { MarkTile, ProgressPick, StatusPick, DueText, PhotoPick } from "../../components/ip/bits";
+import { MarkTile, Wordmark, ProgressPick, StatusPick, DueText, PhotoPick } from "../../components/ip/bits";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "../../components/ui/sheet";
 
 const Fact = ({ label, children }) => <div><div className={LABEL}>{label}</div><div className="mt-0.5 text-sm font-medium text-slate-950">{children || <span className="font-light text-slate-400">Not set</span>}</div></div>;
@@ -59,12 +59,23 @@ const Timeline = ({ rows }) => (
   </ol>
 );
 
+const APPROVAL = { needs: ["Needs approval", "bg-amber-50 text-amber-800"], requested: ["Approval requested", "bg-indigo-50 text-indigo-700"], approved: ["Approved", "bg-emerald-50 text-emerald-700"] };
+
 const DeadlineCard = ({ mark, d, api }) => {
   const [editing, setEditing] = useState(false);
   const [due, setDue] = useState(d.due);
+  const ap = APPROVAL[d.approval];
   return (
-    <Card data-testid={`ip-drawer-dl-${d.id}`} className={`p-4 ${isLate(d) ? "!border-rose-200" : ""}`}>
+    <Card data-testid={`ip-drawer-dl-${d.id}`} className={`p-4 ${isLate(d) ? "!border-rose-200" : ""} ${d.progress === "Done" ? "opacity-70" : ""}`}>
       <div className="flex items-start justify-between gap-3"><div><div className="text-sm font-semibold text-slate-950">{d.kind}</div>{catOf(d.kind) !== d.kind && <div className={META}>{catOf(d.kind)}</div>}</div><DueText d={d} /></div>
+      {ap && d.progress !== "Done" && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 px-3 py-2" data-testid={`ip-drawer-dl-approval-${d.id}`}>
+          <span className={`rounded-md px-2 py-0.5 text-[13px] font-medium ${ap[1]}`}>{ap[0]}</span>
+          <span className={`min-w-0 flex-1 ${META}`}>{d.approval === "approved" ? "Counsel can be instructed." : "Sign-off is needed before counsel files."}</span>
+          {d.approval !== "approved" && <button data-testid={`ip-drawer-dl-approve-${d.id}`} onClick={() => api.setApproval(mark.id, d.id, "approved")} className="ip-btn-ink !h-8 !px-3 !text-[13px]"><Check size={13} />Approve</button>}
+          {d.approval === "needs" && <button data-testid={`ip-drawer-dl-request-${d.id}`} onClick={() => api.setApproval(mark.id, d.id, "requested")} className="ip-btn-ghost !h-8 !px-3 !text-[13px]">Request approval</button>}
+        </div>
+      )}
       {editing ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <input data-testid={`ip-drawer-dl-due-${d.id}`} type="date" aria-label="Due date" value={due} onChange={(e) => setDue(e.target.value)} className={`${FIELD} !w-auto`} />
@@ -74,7 +85,7 @@ const DeadlineCard = ({ mark, d, api }) => {
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2">
           <ProgressPick testId={`ip-drawer-progress-${d.id}`} value={d.progress} onChange={(p) => api.setProgress(mark.id, d.id, p)} />
-          {d.progress === "Not started" && <button data-testid={`ip-drawer-dl-send-${d.id}`} onClick={() => api.draft([{ ...d, mark }])} className={`ml-2 whitespace-nowrap ${LINK}`}><Send size={13} />Send to counsel</button>}
+          {d.progress === "Not started" && (!ap || d.approval === "approved") && <button data-testid={`ip-drawer-dl-send-${d.id}`} onClick={() => api.draft([{ ...d, mark }])} className={`ml-2 whitespace-nowrap ${LINK}`}><Send size={13} />Send to counsel</button>}
           <button data-testid={`ip-drawer-dl-edit-${d.id}`} aria-label="Change due date" title="Change due date" onClick={() => setEditing(true)} className={`ml-auto ${ICON_BTN}`}><Pencil size={14} /></button>
           <button data-testid={`ip-drawer-dl-remove-${d.id}`} aria-label="Remove deadline" title="Remove deadline" onClick={() => api.removeDeadline(mark.id, d.id)} className={`${ICON_BTN} hover:!text-rose-600`}><X size={15} /></button>
         </div>
@@ -83,34 +94,75 @@ const DeadlineCard = ({ mark, d, api }) => {
   );
 };
 
+/* Long office text, cut to a few lines until asked for */
+const Clamp = ({ text, testId }) => {
+  const [open, setOpen] = useState(false);
+  return <><p className={`text-[13px] font-light leading-relaxed text-slate-700 ${open ? "" : "line-clamp-4"}`}>{text}</p>{text.length > 260 && <button data-testid={testId} onClick={() => setOpen(!open)} className={`mt-2 ${LINK}`}>{open ? "Show less" : "Show all"}<ChevronDown size={13} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} /></button>}</>;
+};
+const More = ({ shown, total, open, onToggle, testId }) => total > shown && <button data-testid={testId} onClick={onToggle} className={`mt-3 ${LINK}`}>{open ? "Show fewer" : `Show all ${total}`}<ChevronDown size={13} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} /></button>;
+const From = ({ src }) => <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[12px] text-slate-600">From {src}</span>;
+
 const Details = ({ mark, api }) => {
   const [editing, setEditing] = useState(false);
-  const deadlines = [...mark.deadlines].sort((a, b) => a.due.localeCompare(b.due));
+  const [showDone, setShowDone] = useState(false);
+  const info = officeInfo(mark);
+  const all = [...mark.deadlines].sort((a, b) => a.due.localeCompare(b.due));
+  const done = all.filter((d) => d.progress === "Done");
+  const deadlines = showDone ? all : all.filter((d) => d.progress !== "Done");
   return (
     <>
+      {info?.details && <button data-testid="ip-drawer-office-status" onClick={() => api.tab("office")} className="flex w-full items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-left transition-colors duration-200 hover:border-emerald-400"><Check size={16} className="mt-0.5 shrink-0 text-emerald-700" /><span className="min-w-0 flex-1"><span className="block text-[12px] text-emerald-800/80">{info.src} status · checked {info.checked}</span><span className="block text-sm font-medium text-emerald-900">{info.status}</span></span><ChevronRight size={16} className="mt-0.5 shrink-0 text-emerald-700" /></button>}
+      <section data-testid="ip-drawer-deadlines">
+        <Head title={`Deadlines${deadlines.length ? ` · ${deadlines.length}` : ""}`}>{done.length > 0 && <button data-testid="ip-drawer-show-done" onClick={() => setShowDone(!showDone)} className={LINK}>{showDone ? "Hide done" : `Show done (${done.length})`}</button>}</Head>
+        <div className="space-y-2.5">
+          {deadlines.map((d) => <DeadlineCard key={d.id} mark={mark} d={d} api={api} />)}
+          {!deadlines.length && <p className={`rounded-xl border border-dashed border-slate-300 px-4 py-5 text-center ${META}`} data-testid="ip-drawer-dl-empty">{done.length ? "Every deadline for this mark is done." : "No deadlines tracked for this mark yet."}</p>}
+          <AddDeadline onAdd={(kind, due) => api.addDeadline(mark.id, kind, due)} />
+        </div>
+      </section>
       <section>
         <Head title="Details">{!editing && <button data-testid="ip-edit-btn" onClick={() => setEditing(true)} className={LINK}><Pencil size={13} />Edit</button>}</Head>
         {editing ? <EditForm mark={mark} onCancel={() => setEditing(false)} onSave={(d) => { api.update(mark.id, d); setEditing(false); }} /> : (
           <Card className="grid grid-cols-2 gap-x-6 gap-y-4 p-4 sm:grid-cols-3">
             <Fact label="Type">{mark.type}</Fact><Fact label="Filing route">{mark.route}</Fact><Fact label="Classes">{mark.classes}</Fact>
             <Fact label="Applied">{mark.applied && ipDate(mark.applied)}</Fact><Fact label="Registered">{mark.status === "Registered" && ipDate(mark.regDate)}</Fact><Fact label="Owner">{mark.owner}</Fact>
-            {mark.goods && <p className="col-span-full border-t border-slate-100 pt-3.5 text-[13px] font-light leading-relaxed text-slate-600">{mark.goods}</p>}
+            {mark.goods && <div className="col-span-full border-t border-slate-100 pt-3.5"><Clamp text={mark.goods} /></div>}
           </Card>
         )}
       </section>
-      <section data-testid="ip-drawer-deadlines">
-        <Head title={`Deadlines${deadlines.length ? ` · ${deadlines.length}` : ""}`} />
-        <div className="space-y-2.5">
-          {deadlines.map((d) => <DeadlineCard key={d.id} mark={mark} d={d} api={api} />)}
-          {!deadlines.length && <p className={`rounded-xl border border-dashed border-slate-300 px-4 py-5 text-center ${META}`} data-testid="ip-drawer-dl-empty">No deadlines tracked for this mark yet.</p>}
-          <AddDeadline onAdd={(kind, due) => api.addDeadline(mark.id, kind, due)} />
-        </div>
-      </section>
       <section data-testid="ip-drawer-docs">
-        <Head title="Documents"><button data-testid="ip-drawer-send-sign" onClick={() => api.sendDoc(mark.id)} className={LINK}><Send size={13} />Send for signature</button></Head>
+        <Head title="For signature"><button data-testid="ip-drawer-send-sign" onClick={() => api.sendDoc(mark.id)} className={LINK}><Send size={13} />Send for signature</button></Head>
         {mark.docs?.length ? <Card className="divide-y divide-slate-100">{mark.docs.map((doc, i) => (
           <div key={i} className="flex items-center gap-3 px-4 py-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700"><FileSignature size={16} /></span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-slate-950">{doc.name}</span><span className={`block ${META}`}>{doc.when}</span></span><span className="rounded-md bg-amber-50 px-2 py-0.5 text-[13px] font-medium text-amber-800">{doc.state}</span></div>
         ))}</Card> : <p className={`rounded-xl border border-dashed border-slate-300 px-4 py-5 text-center ${META}`} data-testid="ip-drawer-docs-empty">Nothing sent for signature from here yet.</p>}
+      </section>
+    </>
+  );
+};
+
+/* What the office holds about the mark itself: drawing, claims and the goods it covers */
+const MarkTab = ({ mark }) => {
+  const info = officeInfo(mark);
+  const short = info.details.filter((r) => !r[2]);
+  const long = info.details.filter((r) => r[2]);
+  return (
+    <>
+      <section data-testid="ip-drawer-mark-details">
+        <Head title="Mark details"><From src={info.src} /></Head>
+        <Card className="overflow-hidden">
+          <div className="flex items-center justify-center border-b border-slate-100 bg-[#FAFAFA] px-6 py-8">{mark.photo ? <img src={mark.photo} alt={mark.mark} className="max-h-24 object-contain" /> : mark.logo === "goorin" ? <Wordmark size={46} /> : <MarkTile mark={mark} size="h-20 w-20 !rounded-xl" icon={32} />}</div>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 p-4">{short.map(([k, v]) => <Fact key={k} label={k}>{v}</Fact>)}</div>
+          <div className="space-y-3.5 border-t border-slate-100 p-4">{long.map(([k, v]) => <div key={k}><div className={LABEL}>{k}</div><div className="mt-0.5 text-sm text-slate-900">{v}</div></div>)}</div>
+        </Card>
+      </section>
+      <section data-testid="ip-drawer-goods">
+        <Head title="Goods and services"><From src={info.src} /></Head>
+        <div className="space-y-2.5">{info.goods.map((g) => (
+          <Card key={g.cls} className="p-4">
+            <div className="mb-2 flex items-center gap-2"><span className="text-sm font-semibold text-slate-950">Class {g.cls}</span><span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[12px] font-medium text-emerald-700">{g.state}</span><span className={`ml-auto ${META}`}>{g.text.split(";").length} items · US classes {g.us}</span></div>
+            <Clamp text={g.text} testId={`ip-drawer-goods-more-${g.cls}`} />
+          </Card>
+        ))}</div>
       </section>
     </>
   );
@@ -120,6 +172,9 @@ const Office = ({ mark, api }) => {
   const o = officeOf(mark);
   const info = officeInfo(mark);
   const [checked, setChecked] = useState(info?.checked);
+  const [allDocs, setAllDocs] = useState(false);
+  const [allEvents, setAllEvents] = useState(false);
+  const at = info?.attorney;
   return (
     <>
       <section data-testid="ip-drawer-office">
@@ -130,67 +185,100 @@ const Office = ({ mark, api }) => {
             <span className="min-w-0 flex-1 text-sm font-medium" data-testid="ip-drawer-office-text">{o.text}</span>
             {o.state === "issue" && <button data-testid="ip-drawer-office-fix" onClick={() => api.addDeadline(mark.id, "Renewal", mark.office.expiry)} className="ip-btn-ghost !h-9 shrink-0"><Plus size={14} />Add renewal</button>}
           </div>
-          {info && <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2.5 border-t border-current/10 pt-3 text-[13px] sm:grid-cols-3">
-            <div><div className="opacity-70">{info.src} status</div><div className="font-medium">{info.status}</div></div>
-            <div><div className="opacity-70">Office expiry</div><div className="font-medium">{ipDate(mark.office.expiry)}</div></div>
+          {info && <div className="mt-3 flex flex-wrap gap-x-8 gap-y-2.5 border-t border-current/10 pt-3 text-[13px]">
+            {info.expiry && <><div><div className="opacity-70">{info.src} status</div><div className="font-medium">{info.status}</div></div><div><div className="opacity-70">Office expiry</div><div className="font-medium">{ipDate(info.expiry)}</div></div></>}
             <div><div className="opacity-70">Last checked</div><div className="font-medium" data-testid="ip-drawer-checked">{checked}</div></div>
+            <button onClick={() => toast("Opens the office record in a new tab")} className="ml-auto flex items-center gap-1.5 self-end font-medium underline-offset-2 hover:underline">Open at the office<ExternalLink size={13} /></button>
           </div>}
         </div>
       </section>
       {info && <>
         <section data-testid="ip-drawer-attorney">
-          <Head title="Attorney"><span className={META}>From {info.src}</span></Head>
-          <Card className="flex items-center gap-3.5 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[13px] font-semibold text-white">{info.attorney.name.split(" ").slice(0, 2).map((w) => w[0]).join("")}</span><span className="min-w-0"><span className="block text-sm font-medium text-slate-950">{info.attorney.name}</span><span className={`block ${META}`}>{info.attorney.firm} · {info.attorney.address}</span></span></Card>
+          <Head title="Attorney"><From src={info.src} /></Head>
+          <Card>
+            <div className="flex items-center gap-3.5 p-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[13px] font-semibold text-white">{at.name.split(" ").slice(0, 2).map((w) => w[0]).join("")}</span><span className="min-w-0"><span className="block text-sm font-medium text-slate-950">{at.name}</span><span className={`block ${META}`}>{at.firm} · {at.address}</span></span></div>
+            {(at.email || at.phone) && <div className="flex flex-wrap gap-2 border-t border-slate-100 px-4 py-3">
+              {at.email && <a href={`mailto:${at.email}`} data-testid="ip-drawer-attorney-email" className="ip-btn-ghost !h-8 !px-3 !text-[13px]"><Mail size={13} />{at.email}</a>}
+              {at.phone && <a href={`tel:${at.phone}`} className="ip-btn-ghost !h-8 !px-3 !text-[13px]"><Phone size={13} />{at.phone}</a>}
+              {at.docket && <span className={`ml-auto self-center ${META}`}>Docket {at.docket}</span>}
+            </div>}
+          </Card>
+          {at.examiner && <p className={`mt-2.5 ${META}`}>{info.src} examining attorney: {at.examiner}</p>}
         </section>
+        {info.docs && <section data-testid="ip-drawer-office-docs">
+          <Head title={`Office documents · ${info.docTotal}`}><From src={info.src} /></Head>
+          <Card className="divide-y divide-slate-100">{(allDocs ? info.docs : info.docs.slice(0, 4)).map((doc, i) => (
+            <button key={i} onClick={() => toast("Opens the document at the office")} className="group flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-200 hover:bg-slate-50"><FileText size={15} className="shrink-0 text-slate-400" /><span className="min-w-0 flex-1 truncate text-sm text-slate-900">{doc.name}</span><span className="hidden rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 sm:inline">{doc.kind}</span><span className={`shrink-0 whitespace-nowrap text-right sm:w-24 ${META}`}>{doc.when}</span><ExternalLink size={13} className="shrink-0 text-slate-300 transition-colors group-hover:text-slate-900" /></button>
+          ))}</Card>
+          <More testId="ip-drawer-docs-more" shown={4} total={info.docs.length} open={allDocs} onToggle={() => setAllDocs(!allDocs)} />
+          {allDocs && info.docTotal > info.docs.length && <p className={`mt-2 ${META}`}>{info.docTotal - info.docs.length} older documents are at the office.</p>}
+        </section>}
         <section data-testid="ip-drawer-office-history">
-          <Head title="Office history"><span className={META}>From {info.src}</span></Head>
-          <Timeline rows={info.events} />
+          <Head title={info.src === "USPTO" ? "Prosecution history" : "Office history"}><From src={info.src} /></Head>
+          <Timeline rows={allEvents ? info.events : info.events.slice(0, 4)} />
+          <More testId="ip-drawer-events-more" shown={4} total={info.events.length} open={allEvents} onToggle={() => setAllEvents(!allEvents)} />
         </section>
       </>}
     </>
   );
 };
 
-export default function MarkDrawer({ mark, onClose, api }) {
+export default function MarkDrawer({ mark, onClose, api: base }) {
   const [tab, setTab] = useState("details");
-  useEffect(() => setTab("details"), [mark?.id]);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => { setTab("details"); setConfirm(false); }, [mark?.id]);
   if (!mark) return <Sheet open={false} />;
+  const api = { ...base, tab: setTab };
   const o = officeOf(mark);
+  const info = officeInfo(mark);
   const late = mark.deadlines.filter(isLate).length;
-  const tabs = [["details", "Details", late, "bg-rose-600"], ["office", "Filing office", o.state === "issue" ? 1 : 0, "bg-amber-500"], ["history", "History", 0]];
+  const needs = mark.deadlines.some((d) => d.approval === "needs" && d.progress !== "Done");
+  const tabs = [["details", "Overview", late ? "bg-rose-600" : needs ? "bg-amber-500" : null], info?.details && ["mark", "Mark and goods"], ["office", "Filing office", o.state === "issue" ? "bg-amber-500" : null], ["history", "History"]].filter(Boolean);
   return (
     <Sheet open onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" data-testid="ip-drawer" data-lenis-prevent className="ip-root flex w-full flex-col gap-0 overflow-hidden border-slate-200 bg-[#FAFAFA] p-0 sm:max-w-[600px]">
+      <SheetContent side="right" data-testid="ip-drawer" data-lenis-prevent className="ip-root flex w-full flex-col gap-0 overflow-hidden border-slate-200 bg-[#FAFAFA] p-0 sm:max-w-[620px]">
         <div className="border-b border-slate-200 bg-white px-6 pt-5">
           <div className="flex items-start gap-4 pr-8">
-            <PhotoPick testId="ip-drawer-picture" onPick={(photo) => api.setPhoto(mark.id, photo)} className="group relative shrink-0">
-              <MarkTile mark={mark} size="h-16 w-16 !rounded-xl" icon={26} />
-              <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-slate-900/70 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100" title={mark.photo ? "Change picture" : "Add picture"}><ImagePlus size={18} /></span>
-            </PhotoPick>
+            <div className="shrink-0">
+              <PhotoPick testId="ip-drawer-picture" onPick={(photo) => api.setPhoto(mark.id, photo)} className="group relative block">
+                <MarkTile mark={mark} size="h-[72px] w-[72px] !rounded-xl" icon={26} />
+                <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-slate-900/70 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100" title={mark.photo ? "Replace picture" : "Add picture"}><ImagePlus size={18} /></span>
+              </PhotoPick>
+              {mark.photo && <button data-testid="ip-drawer-picture-remove" onClick={() => api.setPhoto(mark.id, null)} className="mt-1 block w-full text-center text-[12px] text-slate-500 hover:text-rose-600">Remove</button>}
+            </div>
             <div className="min-w-0 flex-1">
               <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">Trademark · {mark.country}</div>
               <SheetTitle className="mt-0.5 text-[22px] font-semibold leading-tight tracking-tight text-slate-950" data-testid="ip-drawer-title">{mark.mark}</SheetTitle>
-              <SheetDescription className={`mt-1 ${META}`}>Reg. {mark.reg}{mark.app && ` · App. ${mark.app}`}</SheetDescription>
+              <SheetDescription className={`mt-1 ${META}`}>{mark.reg.startsWith("App.") ? mark.reg : `Reg. ${mark.reg}`}{mark.app && ` · App. ${mark.app}`}</SheetDescription>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <StatusPick testId="ip-drawer-status" value={mark.status} onChange={(s) => api.setStatus(mark.id, s)} />
+                <span className={META}>{mark.type} · Class {mark.classes} · {mark.route}</span>
+              </div>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <StatusPick testId="ip-drawer-status" value={mark.status} onChange={(s) => api.setStatus(mark.id, s)} />
-            <span className={META}>{mark.type} · Class {mark.classes} · {mark.route}</span>
-          </div>
-          <div className="-mb-px mt-4 flex gap-5" role="tablist">
-            {tabs.map(([id, label, n, dot]) => <button key={id} role="tab" aria-selected={tab === id} data-testid={`ip-drawer-tab-${id}`} onClick={() => setTab(id)} className={`flex items-center gap-1.5 border-b-2 pb-2.5 text-sm transition-colors duration-200 ${tab === id ? "border-slate-900 font-medium text-slate-950" : "border-transparent text-slate-500 hover:text-slate-950"}`}>{label}{n > 0 && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />}</button>)}
+          <div className="ip-noscroll -mb-px mt-4 flex gap-5 overflow-x-auto" role="tablist">
+            {tabs.map(([id, label, dot]) => <button key={id} role="tab" aria-selected={tab === id} data-testid={`ip-drawer-tab-${id}`} onClick={() => setTab(id)} className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 pb-2.5 text-sm transition-colors duration-200 ${tab === id ? "border-slate-900 font-medium text-slate-950" : "border-transparent text-slate-500 hover:text-slate-950"}`}>{label}{dot && <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />}</button>)}
           </div>
         </div>
         <div key={tab} className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
           {tab === "details" && <Details key={mark.id} mark={mark} api={api} />}
+          {tab === "mark" && <MarkTab key={mark.id} mark={mark} />}
           {tab === "office" && <Office key={mark.id} mark={mark} api={api} />}
           {tab === "history" && <section data-testid="ip-drawer-history"><Head title="History" /><Timeline rows={mark.history} /></section>}
         </div>
-        <div className="flex items-center gap-2 border-t border-slate-200 bg-white px-6 py-4">
-          <button data-testid="ip-drawer-close" onClick={onClose} className="mr-auto text-sm text-slate-600 hover:text-slate-950">Close</button>
-          <button data-testid="ip-drawer-archive" onClick={() => api.remove(mark.id, "archived")} className="ip-btn-ghost"><Archive size={15} />Archive</button>
-          <button data-testid="ip-drawer-delete" onClick={() => api.remove(mark.id, "deleted")} className="inline-flex h-[38px] items-center gap-2 rounded-[10px] border border-rose-200 bg-white px-3.5 text-sm font-medium text-rose-700 transition-colors hover:border-rose-400"><Trash2 size={15} />Delete</button>
-        </div>
+        {confirm ? (
+          <div className="flex flex-wrap items-center gap-2 border-t border-rose-200 bg-rose-50 px-6 py-4" data-testid="ip-drawer-confirm">
+            <span className="min-w-[200px] flex-1 text-sm text-rose-900">Delete <span className="font-medium">{mark.mark}</span> ({mark.country}) and its {mark.deadlines.length} deadline{mark.deadlines.length === 1 ? "" : "s"}?</span>
+            <button data-testid="ip-drawer-confirm-cancel" onClick={() => setConfirm(false)} className="ip-btn-ghost">Keep it</button>
+            <button data-testid="ip-drawer-confirm-delete" onClick={() => api.remove(mark.id, "deleted")} className="inline-flex h-[38px] items-center gap-2 rounded-[10px] bg-rose-600 px-3.5 text-sm font-medium text-white transition-colors hover:bg-rose-700"><Trash2 size={15} />Delete</button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 border-t border-slate-200 bg-white px-6 py-4">
+            <button data-testid="ip-drawer-close" onClick={onClose} className="mr-auto text-sm text-slate-600 hover:text-slate-950">Close</button>
+            <button data-testid="ip-drawer-archive" onClick={() => api.remove(mark.id, "archived")} className="ip-btn-ghost"><Archive size={15} />Archive</button>
+            <button data-testid="ip-drawer-delete" onClick={() => setConfirm(true)} className="inline-flex h-[38px] items-center gap-2 rounded-[10px] border border-rose-200 bg-white px-3.5 text-sm font-medium text-rose-700 transition-colors hover:border-rose-400"><Trash2 size={15} />Delete</button>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );
