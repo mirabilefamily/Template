@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ImagePlus, Stamp, Copyright, Type, Shapes, Combine } from "lucide-react";
 import { TM_TYPES, IP_TODAY, ipDate } from "../../data/ip";
 import { FIELD, LABEL, META } from "../../components/dev/ui";
@@ -31,8 +31,9 @@ const OFFICES = ["United States", "EUIPO", "United Kingdom", "China", "Canada", 
 const CLASSES = [["18", "18 · Bags"], ["25", "25 · Headwear & clothing"], ["35", "35 · Retail"]];
 const TM_BLANK = { mark: "", country: "", classes: ["25"], type: TM_TYPES[0], route: "Local", app: "" };
 
-export const AddMark = ({ open, onClose, onCreate }) => {
+export const AddMark = ({ open, preset, onClose, onCreate }) => {
   const [d, setD] = useState(TM_BLANK);
+  useEffect(() => { if (open) setD({ ...TM_BLANK, ...preset }); }, [open, preset]);
   const set = (k) => (e) => setD((p) => ({ ...p, [k]: e?.target ? e.target.value : e }));
   const toggle = (c) => setD((p) => ({ ...p, classes: p.classes.includes(c) ? p.classes.filter((x) => x !== c) : [...p.classes, c].sort() }));
   const ok = d.mark.trim() && d.country.trim() && d.classes.length > 0;

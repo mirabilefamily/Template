@@ -56,10 +56,10 @@ export default function IpOverview({ marks, copyrights, deadlines, api }) {
   const renewals = year.filter((d) => d.kind === "Renewal");
   const late = open.filter(isLate).length;
   const stats = [
-    { id: "tm", label: "Trademarks", value: marks.length, sub: `${marks.filter((m) => m.status === "Registered").length} registered · ${marks.filter((m) => m.status !== "Registered").length} in progress` },
-    { id: "cr", label: "Copyrights", value: copyrights.length, sub: `${copyrights.filter((c) => c.status === "Granted").length} granted` },
-    { id: "due", label: "Due in 12 months", value: year.length, sub: `${renewals.length} renewals · ${year.length - renewals.length} use / other` },
-    { id: "overdue", label: "Overdue", value: late, sub: late ? "past due and not marked done" : "nothing is past due", tone: late ? "warn" : "good" },
+    { id: "tm", onClick: () => api.go("trademarks"), label: "Trademarks", value: marks.length, sub: `${marks.filter((m) => m.status === "Registered").length} registered · ${marks.filter((m) => m.status !== "Registered").length} in progress` },
+    { id: "cr", onClick: () => api.go("copyrights"), label: "Copyrights", value: copyrights.length, sub: `${copyrights.filter((c) => c.status === "Granted").length} granted` },
+    { id: "due", onClick: () => api.go("deadlines", { win: "365" }), label: "Due in 12 months", value: year.length, sub: `${renewals.length} renewals · ${year.length - renewals.length} use / other` },
+    { id: "overdue", onClick: () => api.go("deadlines", { win: "overdue" }), label: "Overdue", value: late, sub: late ? "past due and not marked done" : "nothing is past due", tone: late ? "warn" : "good" },
   ];
   const soon = open.filter((d) => ipDays(d.due) <= 183);
   return (

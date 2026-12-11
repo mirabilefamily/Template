@@ -56,7 +56,7 @@ export const DeadlineGroups = ({ rows, api, empty }) => {
     const fresh = mine.filter((d) => d.progress === "Not started");
     return (
       <div key={b.id} data-testid={`ip-group-${b.id}`}>
-        <div className={`flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] ${b.id === "overdue" ? "text-rose-700" : "text-slate-500"}`}>{b.label}<span className="font-normal text-slate-400">{mine.length}</span>{b.id !== "later" && fresh.length > 0 && <button data-testid={`ip-bulk-${b.id}`} onClick={() => api.bulk(fresh, "Sent to counsel")} className="ml-auto flex items-center gap-1.5 text-[12px] font-medium normal-case tracking-normal text-slate-600 transition-colors hover:text-slate-950"><Send size={12} />Send {fresh.length} to counsel</button>}</div>
+        <div className={`flex items-center gap-2 border-t border-slate-100 bg-slate-50 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] ${b.id === "overdue" ? "text-rose-700" : "text-slate-500"}`}>{b.label}<span className="font-normal text-slate-400">{mine.length}</span>{b.id !== "later" && fresh.length > 0 && <button data-testid={`ip-bulk-${b.id}`} onClick={() => api.draft(fresh)} className="ml-auto flex items-center gap-1.5 text-[12px] font-medium normal-case tracking-normal text-slate-600 transition-colors hover:text-slate-950"><Send size={12} />Send {fresh.length} to counsel</button>}</div>
         {mine.map((d) => <DeadlineRow key={d.id} d={d} api={api} />)}
       </div>
     );

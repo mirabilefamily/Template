@@ -74,7 +74,7 @@ const DeadlineCard = ({ mark, d, api }) => {
       ) : (
         <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-2">
           <ProgressPick testId={`ip-drawer-progress-${d.id}`} value={d.progress} onChange={(p) => api.setProgress(mark.id, d.id, p)} />
-          {d.progress === "Not started" && <button data-testid={`ip-drawer-dl-send-${d.id}`} onClick={() => api.setProgress(mark.id, d.id, "Sent to counsel")} className={`ml-2 whitespace-nowrap ${LINK}`}><Send size={13} />Send to counsel</button>}
+          {d.progress === "Not started" && <button data-testid={`ip-drawer-dl-send-${d.id}`} onClick={() => api.draft([{ ...d, mark }])} className={`ml-2 whitespace-nowrap ${LINK}`}><Send size={13} />Send to counsel</button>}
           <button data-testid={`ip-drawer-dl-edit-${d.id}`} aria-label="Change due date" title="Change due date" onClick={() => setEditing(true)} className={`ml-auto ${ICON_BTN}`}><Pencil size={14} /></button>
           <button data-testid={`ip-drawer-dl-remove-${d.id}`} aria-label="Remove deadline" title="Remove deadline" onClick={() => api.removeDeadline(mark.id, d.id)} className={`${ICON_BTN} hover:!text-rose-600`}><X size={15} /></button>
         </div>

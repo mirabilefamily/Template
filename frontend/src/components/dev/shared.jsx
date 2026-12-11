@@ -30,13 +30,13 @@ export const SeasonLead = () => (
 
 export const StatStrip = ({ stats }) => (
   <Panel className="grid grid-cols-2 lg:grid-cols-4" data-testid="stat-strip">
-    {stats.map((k, i) => (
-      <div key={k.id} data-testid={`stat-${k.id}`} className={`border-slate-100 px-5 py-4 ${i % 2 === 1 ? "border-l" : ""} ${i > 1 ? "max-lg:border-t" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+    {stats.map((k, i) => { const Tag = k.onClick ? "button" : "div"; return (
+      <Tag key={k.id} data-testid={`stat-${k.id}`} onClick={k.onClick} className={`border-slate-100 px-5 py-4 text-left ${k.onClick ? "transition-colors duration-200 hover:bg-slate-50" : ""} ${i % 2 === 1 ? "border-l" : ""} ${i > 1 ? "max-lg:border-t" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
         <div className={`truncate ${LABEL}`}>{k.label}</div>
         <div className={`mt-2 ${NUM} ${k.tone === "good" ? "text-emerald-700" : k.tone === "warn" ? "text-[#C2412D]" : "text-slate-950"}`}><CountUp value={k.value} /></div>
         {k.sub && <div className={`mt-1.5 truncate ${META}`}>{k.sub}</div>}
-      </div>
-    ))}
+      </Tag>
+    ); })}
   </Panel>
 );
 

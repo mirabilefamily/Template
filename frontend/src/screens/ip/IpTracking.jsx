@@ -11,6 +11,7 @@ import { Trademarks, Copyrights, Deadlines } from "./IpTables";
 import MarkDrawer from "./MarkDrawer";
 import { AddMark, AddCopyright } from "./AddDialogs";
 import CopyrightDrawer from "./CopyrightDrawer";
+import CounselDraft from "./CounselDraft";
 
 const NO_FILTER = { win: "all", kind: "All", progress: "All", month: null };
 
@@ -22,6 +23,8 @@ export default function IpTracking() {
   const [dialog, setDialog] = useState(null);
   const [filter, setFilter] = useState(NO_FILTER);
   const [crOpen, setCrOpen] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [preset, setPreset] = useState(null);
 
   /* Change one mark and record what happened in its history */
   const patch = (id, fn, text) => setMarks((ms) => ms.map((m) => (m.id === id ? { ...m, ...fn(m), history: [{ text, when: "Just now" }, ...m.history] } : m)));
@@ -46,6 +49,8 @@ export default function IpTracking() {
       toast.success(`${rows.length} deadline${rows.length > 1 ? "s" : ""} marked “${progress}”`, { action: { label: "Undo", onClick: () => setMarks((ms) => ms.map((m) => ({ ...m, deadlines: m.deadlines.map((d) => (ids.has(d.id) ? { ...d, progress: "Not started" } : d)) }))) } });
     },
     openCr: setCrOpen,
+    draft: setDraft,
+    addHere: (mark, country) => { setPreset({ mark: mark.mark, country, type: mark.type }); setDialog("tm"); },
     setCrPhoto: (id, photo) => { setCopyrights((cs) => cs.map((c) => (c.id === id ? { ...c, photo } : c))); toast.success("Photo updated"); },
     setCrStatus: (id, status) => setCopyrights((cs) => cs.map((c) => (c.id === id ? { ...c, status } : c))),
     removeCr: (id) => {
@@ -114,7 +119,8 @@ export default function IpTracking() {
       </motion.main>
       <MarkDrawer mark={marks.find((m) => m.id === open)} onClose={() => setOpen(null)} api={api} />
       <CopyrightDrawer item={copyrights.find((c) => c.id === crOpen)} onClose={() => setCrOpen(null)} api={api} />
-      <AddMark open={dialog === "tm"} onClose={() => setDialog(null)} onCreate={create} />
+      <AddMark open={dialog === "tm"} preset={preset} onClose={() => { setDialog(null); setPreset(null); }} onCreate={(d) => { create(d); setPreset(null); }} />
+      <CounselDraft rows={draft} onClose={() => setDraft(null)} onConfirm={(rows) => { api.bulk(rows, "Sent to counsel"); setDraft(null); }} />
       <AddCopyright open={dialog === "cr"} onClose={() => setDialog(null)} onCreate={createCopyright} />
     </div>
   );

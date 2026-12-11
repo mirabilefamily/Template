@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, X, List, Grid3x3 } from "lucide-react";
+import { Search, X, List, Grid3x3, LayoutGrid } from "lucide-react";
 import { Coverage, monthLabel } from "./IpExtras";
 import { KINDS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate, officeOf } from "../../data/ip";
 import { Panel, META, FIELD } from "../../components/dev/ui";
@@ -12,6 +12,7 @@ const SearchBox = ({ value, onChange, placeholder, testId }) => (
   <div className="relative min-w-[200px] flex-1 sm:max-w-xs"><Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" /><input data-testid={testId} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`${FIELD} pl-10`} /></div>
 );
 const Clear = ({ onClick }) => <button data-testid="ip-clear" onClick={onClick} className="flex items-center gap-1 px-2 text-[13px] font-medium text-slate-600 hover:text-slate-950"><X size={14} />Clear</button>;
+const ViewToggle = ({ items, value, onChange, testPrefix }) => <div className="inline-flex rounded-lg bg-[#EFEFEF] p-0.5" data-testid={testPrefix}>{items.map(([id, Icon, label]) => <button key={id} data-testid={`${testPrefix}-${id}`} aria-pressed={value === id} onClick={() => onChange(id)} className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${value === id ? "bg-white font-semibold text-slate-950 shadow-[0_1px_2px_rgba(0,0,0,0.12)]" : "text-slate-600 hover:text-slate-950"}`}><Icon size={14} />{label}</button>)}</div>;
 const nextOf = (m) => m.deadlines.filter((d) => d.progress !== "Done").sort((a, b) => a.due.localeCompare(b.due))[0];
 
 const far = "9999";
@@ -39,7 +40,7 @@ export function Trademarks({ marks, api }) {
         {view === "list" && <Pick testId="ip-tm-sort" prefix="Sort" value={sort} onChange={setSort} options={Object.keys(SORTS)} />}
         {filtered && <Clear onClick={clear} />}
         <span className={`ml-auto ${META}`} data-testid="ip-tm-count">{rows.length} trademark{rows.length === 1 ? "" : "s"}</span>
-        <div className="inline-flex rounded-lg bg-[#EFEFEF] p-0.5" data-testid="ip-tm-view">{[["list", List, "List"], ["coverage", Grid3x3, "Coverage"]].map(([id, Icon, label]) => <button key={id} data-testid={`ip-tm-view-${id}`} aria-pressed={view === id} onClick={() => setView(id)} className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13px] transition-colors ${view === id ? "bg-white font-semibold text-slate-950 shadow-[0_1px_2px_rgba(0,0,0,0.12)]" : "text-slate-600 hover:text-slate-950"}`}><Icon size={14} />{label}</button>)}</div>
+        <ViewToggle testPrefix="ip-tm-view" value={view} onChange={setView} items={[["list", List, "List"], ["coverage", Grid3x3, "Coverage"]]} />
       </div>
       {rows.length > 0 && view === "coverage" ? <Coverage marks={rows} api={api} /> : rows.length > 0 ? (
         <div className="overflow-x-auto">
@@ -67,15 +68,26 @@ export function Trademarks({ marks, api }) {
 export function Copyrights({ copyrights, api }) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
+  const [crView, setCrView] = useState("list");
   const rows = copyrights.filter((c) => (status === "all" || c.status === status) && (!q || `${c.title} ${c.reg}`.toLowerCase().includes(q.toLowerCase())));
   return (
     <Panel className="overflow-hidden" data-testid="ip-copyrights">
       <div className="flex flex-wrap items-center gap-2 p-3">
         <SearchBox testId="ip-cr-search" value={q} onChange={setQ} placeholder="Search title or number" />
         <Seg testPrefix="ip-cr-status" value={status} onChange={setStatus} items={[["all", "All", copyrights.length], ...["Granted", "Pending"].map((s) => [s, s, copyrights.filter((c) => c.status === s).length])]} />
-        <span className={`ml-auto pr-2 ${META}`} data-testid="ip-cr-count">{rows.length} copyright{rows.length === 1 ? "" : "s"}</span>
+        <span className={`ml-auto ${META}`} data-testid="ip-cr-count">{rows.length} copyright{rows.length === 1 ? "" : "s"}</span>
+        <ViewToggle testPrefix="ip-cr-view" value={crView} onChange={setCrView} items={[["list", List, "List"], ["gallery", LayoutGrid, "Gallery"]]} />
       </div>
-      {rows.length > 0 ? (
+      {rows.length > 0 && crView === "gallery" ? (
+        <div className="grid grid-cols-2 gap-3 border-t border-slate-100 p-3 sm:grid-cols-3 lg:grid-cols-5" data-testid="ip-cr-gallery">
+          {rows.map((c) => (
+            <button key={c.id} data-testid={`ip-cr-card-${c.id}`} onClick={() => api.openCr(c.id)} className="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-[0_12px_30px_-14px_rgba(24,24,27,0.3)]">
+              <span className="relative block"><CrPhoto item={c} className="aspect-square w-full !border-0" /><span className="absolute left-2.5 top-2.5"><IpStatus status={c.status} /></span></span>
+              <span className="block border-t border-slate-100 px-3.5 py-3"><span className="block truncate text-sm font-medium text-slate-950">{c.title}</span><span className={`block truncate ${META}`}>{c.reg} · {ipDate(c.regDate)}</span></span>
+            </button>
+          ))}
+        </div>
+      ) : rows.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead><tr className={HEADROW}>{["Work", "Type", "Registration", "Date", "Status"].map((h) => <th key={h} className={TH}>{h}</th>)}</tr></thead>
