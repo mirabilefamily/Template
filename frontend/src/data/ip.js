@@ -110,7 +110,8 @@ export const officeInfo = (m) => m.uspto ? { src: "USPTO", ...m.uspto } : m.offi
   ].filter(Boolean).sort((a, b) => new Date(b.when) - new Date(a.when)),
 };
 
-const cr = (id, title, reg, regDate, status = "Granted") => ({ id, title, reg, regDate, status, kind: "Visual art", photo: `${CR_IMG}${CR_PHOTO[id]}.jpeg` });
+const cr = (id, title, reg, regDate, status = "Granted") => ({ id, title, reg, regDate, status, kind: "Visual material", claimant: "Goorin Bros.", patch: `R${1300 + +id.slice(1) * 7}`, deadlines: [], photo: `${CR_IMG}${CR_PHOTO[id]}.jpeg`,
+  history: [{ text: status === "Granted" ? "Updated from the Copyright Office · Office status: Registered (published)" : "Updated from the Copyright Office · Claim under examination", when: "Dec 10, 2026, 7:38 PM" }, { text: "Imported from the Master IP List spreadsheet", when: "Dec 10, 2026, 4:52 PM" }] });
 export const COPYRIGHTS = [
   cr("c1", "Rooster patch artwork", "VA 2-104-551", "2018-03-12"), cr("c2", "Black Sheep patch artwork", "VA 2-104-552", "2018-03-12"),
   cr("c3", "Freedom (eagle) patch artwork", "VA 2-118-207", "2018-08-30"), cr("c4", "King (lion) patch artwork", "VA 2-118-208", "2018-08-30"),

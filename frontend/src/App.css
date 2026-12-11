@@ -49,3 +49,7 @@ body { background: #FAFAFA; }
 
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+/* Side panels: floating card with a round close button */
+.ip-sheet > button.absolute:not([aria-haspopup]) { right: 16px; top: 16px; height: 32px; width: 32px; display: flex; align-items: center; justify-content: center; border-radius: 9999px; background: #F1F1F3; color: #3F3F46; opacity: 1; transition: background-color 0.2s; }
+.ip-sheet > button.absolute:not([aria-haspopup]):hover { background: #E4E4E7; }

@@ -3,6 +3,7 @@ import { Bell, Check, Copyright, Mail, RefreshCw, Stamp } from "lucide-react";
 import { toast } from "sonner";
 import { officeOf } from "../../data/ip";
 import { META } from "../../components/dev/ui";
+import { IP_SHEET, SectionTitle } from "../../components/ip/bits";
 import { Switch } from "../../components/ui/switch";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "../../components/ui/sheet";
 
@@ -10,8 +11,8 @@ const FREQ = ["Every day", "Every week", "Every month", "Off"];
 const LEADS = ["12 months", "6 months", "3 months", "1 month", "1 week", "When overdue"];
 export const IP_SETTINGS = { tm: "Every day", cr: "Every day", leads: LEADS, bell: true, email: true };
 
-const H = ({ children, aside }) => <div className="mb-2.5 flex items-center justify-between gap-3"><h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">{children}</h3>{aside}</div>;
-const Card = ({ className = "", ...p }) => <div className={`rounded-xl border border-slate-200 bg-white ${className}`} {...p} />;
+const H = ({ children, aside }) => <SectionTitle title={children}>{aside}</SectionTitle>;
+const Card = ({ className = "", ...p }) => <div className={`rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(24,24,27,0.04)] ${className}`} {...p} />;
 const chip = (on) => `inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors duration-200 ${on ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`;
 
 const FreqRow = ({ icon: Icon, title, sub, value, onChange, id }) => (
@@ -43,13 +44,13 @@ export default function IpSettings({ open, onClose, saved, onSave, marks, copyri
   const channels = [d.bell && "bell", d.email && "email"].filter(Boolean).join(" and ");
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" data-testid="ip-settings" data-lenis-prevent className="ip-root flex w-full flex-col gap-0 overflow-hidden border-slate-200 bg-[#FAFAFA] p-0 sm:max-w-[520px]">
-        <div className="border-b border-slate-200 bg-white px-6 py-5">
+      <SheetContent side="right" data-testid="ip-settings" data-lenis-prevent className={`${IP_SHEET} sm:max-w-[540px]`}>
+        <div className="border-b border-slate-200 bg-white px-6 pb-5 pt-6">
           <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">IP Tracking</div>
-          <SheetTitle className="mt-0.5 text-[22px] font-semibold tracking-tight text-slate-950">Settings</SheetTitle>
+          <SheetTitle className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">Settings</SheetTitle>
           <SheetDescription className={`mt-1 ${META}`}>How often records are checked with the filing offices, and when reminders go out.</SheetDescription>
         </div>
-        <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+        <div className="flex-1 space-y-7 overflow-y-auto px-6 py-6">
           <section>
             <H>Filing office checks</H>
             <Card className="divide-y divide-slate-100">

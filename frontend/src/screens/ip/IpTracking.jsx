@@ -57,11 +57,12 @@ export default function IpTracking() {
     addHere: (mark, country) => { setPreset({ mark: mark.mark, country, type: mark.type }); setDialog("tm"); },
     setCrPhoto: (id, photo) => { setCopyrights((cs) => cs.map((c) => (c.id === id ? { ...c, photo } : c))); toast.success("Photo updated"); },
     setCrStatus: (id, status) => setCopyrights((cs) => cs.map((c) => (c.id === id ? { ...c, status } : c))),
-    removeCr: (id) => {
+    patchCr: (id, data, text) => { setCopyrights((cs) => cs.map((c) => (c.id === id ? { ...c, ...data, history: [{ text, when: "Just now" }, ...c.history] } : c))); toast.success(text); },
+    removeCr: (id, word = "deleted") => {
       const i = copyrights.findIndex((c) => c.id === id);
       const item = copyrights[i];
       setCopyrights((cs) => cs.filter((c) => c.id !== id)); setCrOpen(null);
-      toast(`${item.title} deleted`, { action: { label: "Undo", onClick: () => setCopyrights((cs) => [...cs.slice(0, i), item, ...cs.slice(i)]) } });
+      toast(`${item.title} ${word}`, { action: { label: "Undo", onClick: () => setCopyrights((cs) => [...cs.slice(0, i), item, ...cs.slice(i)]) } });
     },
     setStatus: (id, status) => patch(id, () => ({ status }), `Status changed to ${status}`),
     remove: (id, word) => {
@@ -79,7 +80,7 @@ export default function IpTracking() {
   };
 
   const createCopyright = (d) => {
-    setCopyrights((cs) => [{ ...d, id: `c-${Date.now()}`, reg: d.reg || "Not filed yet" }, ...cs]);
+    setCopyrights((cs) => [{ claimant: "Goorin Bros.", deadlines: [], history: [{ text: "Added by hand", when: "Just now" }], ...d, id: `c-${Date.now()}`, reg: d.reg || "Not filed yet" }, ...cs]);
     setDialog(null); setTab("copyrights");
     toast.success(`${d.title} added`);
   };

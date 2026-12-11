@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ChevronDown, Crown, Feather, Hexagon, ImagePlus, Send } from "lucide-react";
+import { ChevronDown, Crown, Feather, Hexagon, ImagePlus, MoreHorizontal, Send } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { IP_BUCKETS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate } from "../../data/ip";
 import { META } from "../dev/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -88,3 +89,14 @@ export const PhotoPick = ({ testId, onPick, children, className }) => (
     {children}
   </label>
 );
+
+/* Shared look for the side panels: a floating rounded card on desktop, full screen on a phone */
+export const IP_SHEET = "ip-root ip-sheet flex w-full flex-col gap-0 overflow-hidden border-slate-200 bg-[#F6F6F7] p-0 shadow-[0_30px_80px_-20px_rgba(24,24,27,0.4)] sm:inset-y-3 sm:right-3 sm:h-auto sm:rounded-2xl sm:border";
+export const SheetMenu = ({ testId, children }) => (
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild><button data-testid={testId} aria-label="More actions" className="absolute right-[56px] top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F1F3] text-slate-700 transition-colors duration-200 hover:bg-[#E4E4E7]"><MoreHorizontal size={16} /></button></DropdownMenuTrigger>
+    <DropdownMenuContent align="end" className="ip-root min-w-[180px] rounded-xl p-1.5">{children}</DropdownMenuContent>
+  </DropdownMenu>
+);
+export const MenuItem = ({ icon: Icon, danger, children, ...p }) => <DropdownMenuItem className={`cursor-pointer gap-2.5 rounded-lg px-2.5 py-2 text-sm ${danger ? "text-rose-700 focus:bg-rose-50 focus:text-rose-700" : ""}`} {...p}><Icon size={15} />{children}</DropdownMenuItem>;
+export const SectionTitle = ({ title, children }) => <div className="mb-2.5 flex items-center justify-between gap-3"><h3 className="text-[13px] font-semibold text-slate-950">{title}</h3>{children}</div>;

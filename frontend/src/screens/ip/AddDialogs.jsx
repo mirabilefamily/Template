@@ -73,7 +73,7 @@ export const AddMark = ({ open, preset, onClose, onCreate }) => {
   );
 };
 
-const CR_KINDS = ["Visual art", "Photograph", "Text"];
+const CR_KINDS = ["Visual material", "Photograph", "Text"];
 const CR_BLANK = { title: "", reg: "", kind: CR_KINDS[0], status: "Pending", regDate: IP_TODAY, photo: null };
 
 export const AddCopyright = ({ open, onClose, onCreate }) => {

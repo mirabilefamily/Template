@@ -98,6 +98,12 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - IP Tracking pass 7: Overview stats + month chart merged into one summary panel (stats 2x2 left, "Deadlines by month" right; stacked on phone). Click-to-sort column headings on Trademarks and Copyrights (Sort dropdown removed). Export (real CSV download of the filtered rows) on Trademarks, Copyrights, Deadlines. Deadlines search box. Trademarks show as cards below tablet width. Self-checked: summary panel desktop + phone, sort, deadlines search + export; copyright sort/export and trademark export not clicked.
 
+- IP Tracking pass 8, side panels (self-checked desktop by clicks; phone: trademark panel top viewed, then spacing tweak not rechecked):
+  - Shared floating panel shell (IP_SHEET, SheetMenu in components/ip/bits.jsx): rounded card inset from the edge, round close button, "..." menu with Copy number / Archive / Delete; footer removed, delete confirmation bar remains.
+  - Trademark panel: lifecycle stepper (Filed, Published, Allowed for US, Registered), key-facts strip (status, next deadline, class, route), pill tabs, deadline cards with date chip + countdown pill.
+  - Copyright panel rebuilt (screens/ip/CopyrightDrawer.jsx): thumbnail header, facts strip, tabs Details / Filing office / History, photo with Remove + Change, editable details (title, type, claimant, patch #, number, date), own deadlines list with Add deadline, Copyright Office record card, real history log, Archive. Copyright deadlines are NOT shown on the Deadlines tab or Overview.
+  - Settings uses the same shell.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
