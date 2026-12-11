@@ -114,6 +114,12 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
   - Overview: a KPI-cards + donut redesign was rejected by the user ("worse") and reverted to the hero + "The year ahead" runway + "Up next" + Portfolio design. Then refined: clickable note chips in the hero (waiting for approval, filing office gaps), shorter runway, Up next capped at 6 with Show more, new Copyrights thumbnail card under Portfolio (opens the copyright panel).
   - Side panels redesigned again as one record layout shared via components/ip/panel.jsx: title bar with next-deadline chip; left rail (artwork with change/remove on hover, status, vertical progress, key facts, last change); main column with underline tabs (Overview / Filing office / History, plus Mark and goods for USPTO-rich marks); every Overview tab starts with a filing office banner, then Deadlines, then Details. Word marks show the mark text as artwork. Width 900px; rail stacks on top on a phone.
 
+- IP Tracking pass 12 (self-checked by clicks on desktop; phone: overflow check on Overview and Deadlines only; no testing agent after iteration_9):
+  - One shared deadline row (DeadlineRow in components/ip/bits.jsx) used on Overview "Up next" and the Deadlines tab: date tile, mark, Approve button or progress pick, countdown pill.
+  - Toolbars aligned: count, Export and view toggle sit together on the right on Trademarks and Copyrights. Copyrights list has a sortable Patch # column, and search covers patch numbers.
+  - Every trademark now has a sample attorney (China marks: invented placeholder "Li Wei, Sample China IP Agency").
+  - Overview: runway months with deadlines are wider and empty months narrow, tiles sit side by side (up to 6); hero has a progress bar with clickable counts (not started / sent to counsel / filed).
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.

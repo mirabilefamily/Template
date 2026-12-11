@@ -2,15 +2,16 @@ import { useState } from "react";
 import { ArrowRight, Check, Plus, Send } from "lucide-react";
 import { IP_TODAY, TM_STATUS, ipDate, ipDays, ipRel, isLate, isClosed, officeOf } from "../../data/ip";
 import { Panel, Reveal, CountUp, TITLE, META, HEAD, LINK } from "../../components/dev/ui";
-import { MarkTile, ProgressPick, CrPhoto } from "../../components/ip/bits";
+import { MarkTile, DeadlineRow, CrPhoto } from "../../components/ip/bits";
 
 const mon = (ym, opts) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-US", opts);
 const fresh = (rows) => rows.filter((d) => d.progress === "Not started" && (!d.approval || d.approval === "approved"));
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 /* One sentence that says where things stand, with the one thing to do about it */
-const Hero = ({ late, month, waiting, gaps, stats, api }) => {
+const Hero = ({ late, month, waiting, gaps, stats, open, api }) => {
   const send = fresh([...late, ...month]);
+  const stand = [["Not started", "bg-slate-300"], ["Sent to counsel", "bg-amber-400"], ["Filed", "bg-indigo-500"]].map(([p, c]) => [p, c, open.filter((d) => d.progress === p).length]);
   return (
     <Panel className="grid overflow-hidden lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" data-testid="ip-hero">
       <div className="p-6 sm:p-8">
@@ -27,10 +28,14 @@ const Hero = ({ late, month, waiting, gaps, stats, api }) => {
           {send.length > 0 && <button data-testid="ip-hero-send" onClick={() => api.draft(send)} className="ip-btn-ink"><Send size={15} />Send {send.length} to counsel</button>}
           <button data-testid="ip-all-deadlines" onClick={() => api.go("deadlines")} className="ip-btn-ghost">All deadlines<ArrowRight size={15} /></button>
         </div>
+        <div className="mt-7 max-w-xl border-t border-slate-100 pt-4" data-testid="ip-hero-progress">
+          <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-slate-100">{stand.map(([p, c, n]) => n > 0 && <span key={p} className={`${c} transition-[width] duration-500`} style={{ width: `${(n / (open.length || 1)) * 100}%` }} />)}</div>
+          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1">{stand.map(([p, c, n]) => <button key={p} data-testid={`ip-renewals-${p.split(" ")[0].toLowerCase()}`} onClick={() => api.go("deadlines", { progress: p })} className="flex items-center gap-1.5 text-[13px] text-slate-600 transition-colors hover:text-slate-950"><span className={`h-2 w-2 rounded-full ${c}`} /><span className="font-medium tabular-nums text-slate-950">{n}</span>{p.toLowerCase()}</button>)}</div>
+        </div>
       </div>
-      <div className="grid grid-cols-2 border-t border-slate-100 bg-[#FAFAFA] lg:border-l lg:border-t-0" data-testid="stat-strip">
+      <div className="grid grid-cols-2 grid-rows-2 border-t border-slate-100 bg-[#FAFAFA] lg:border-l lg:border-t-0" data-testid="stat-strip">
         {stats.map((k, i) => (
-          <button key={k.id} data-testid={`stat-${k.id}`} onClick={k.go} className={`group min-w-0 border-slate-100 px-5 py-5 text-left transition-colors duration-200 hover:bg-white ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t" : ""}`}>
+          <button key={k.id} data-testid={`stat-${k.id}`} onClick={k.go} className={`group flex min-w-0 flex-col justify-center border-slate-100 px-6 py-5 text-left transition-colors duration-200 hover:bg-white ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t" : ""}`}>
             <div className="font-display text-[30px] font-semibold leading-none tracking-tight text-slate-950"><CountUp value={k.value} /></div>
             <div className="mt-2 flex items-center gap-1 text-sm text-slate-950">{k.label}<ArrowRight size={13} className="text-slate-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100" /></div>
             <div className={`truncate ${META}`}>{k.sub}</div>
@@ -51,18 +56,18 @@ const Runway = ({ open, api }) => {
     <Panel className="overflow-hidden" data-testid="ip-runway">
       <div className={HEAD}><h2 className={TITLE}>The year ahead</h2><div className={`flex shrink-0 items-center gap-3 whitespace-nowrap ${META}`}><span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-slate-900 bg-white" />Renewal</span><span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] border border-dashed border-slate-400 bg-white" />Use filing</span></div></div>
       <div className="ip-noscroll overflow-x-auto border-t border-slate-100">
-        <div className="grid min-w-[860px] grid-cols-[repeat(13,minmax(0,1fr))]">
+        <div className="grid min-w-[860px]" style={{ gridTemplateColumns: cols.map((c, i) => (i === 0 ? "minmax(0,1fr)" : c.rows.length ? "minmax(0,1.5fr)" : "minmax(0,0.6fr)")).join(" ") }}>
           {cols.map((c, i) => (
-            <div key={c.id} data-testid={`ip-run-${c.id}`} className={`flex min-h-[156px] flex-col border-slate-100 ${i ? "border-l" : ""} ${c.id === "overdue" ? "bg-rose-50/50" : i === 1 ? "bg-slate-50" : ""}`}>
-              <div className="flex flex-1 flex-col-reverse items-center gap-1.5 px-1 pb-2 pt-3">
-                {c.rows.slice(0, 3).map((d) => (
+            <div key={c.id} data-testid={`ip-run-${c.id}`} className={`flex min-h-[132px] flex-col border-slate-100 ${i ? "border-l" : ""} ${c.id === "overdue" ? "bg-rose-50/50" : i === 1 ? "bg-slate-50" : ""}`}>
+              <div className="flex flex-1 flex-wrap-reverse content-start items-end justify-center gap-1.5 px-1.5 pb-2.5 pt-3">
+                {c.rows.slice(0, 6).map((d) => (
                   <button key={d.id} data-testid={`ip-run-tile-${d.id}`} onClick={() => api.open(d.mark.id)} title={`${d.mark.mark} (${d.mark.country}) · ${d.kind} · ${ipDate(d.due)} · ${d.progress}`} className={`relative rounded-[10px] transition-transform duration-200 hover:-translate-y-0.5 ${d.kind === "Renewal" ? "ring-1 ring-slate-900" : "ring-1 ring-dashed ring-slate-300"} ${d.progress !== "Not started" ? "opacity-60" : ""}`}>
                     <MarkTile mark={d.mark} size="h-9 w-9" icon={15} />
                     {d.progress !== "Not started" && <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-600 text-white"><Check size={9} strokeWidth={3} /></span>}
                   </button>
                 ))}
-                {!c.rows.length && <span className="mb-3 h-1 w-1 rounded-full bg-slate-200" />}
-                {c.rows.length > 3 && <button onClick={() => api.go("deadlines", c.go)} className="text-[12px] font-medium text-slate-600 hover:text-slate-950">+{c.rows.length - 3}</button>}
+                {!c.rows.length && <span className="mb-3.5 h-1 w-1 rounded-full bg-slate-200" />}
+                {c.rows.length > 6 && <button onClick={() => api.go("deadlines", c.go)} className="w-full text-center text-[12px] font-medium text-slate-600 hover:text-slate-950">+{c.rows.length - 6} more</button>}
               </div>
               <button disabled={!c.rows.length} onClick={() => api.go("deadlines", c.go)} data-testid={`ip-month-${c.id}`} className={`border-t border-slate-100 px-1 py-2 text-center transition-colors enabled:hover:bg-slate-100 ${c.id === "overdue" ? "text-rose-700" : c.rows.length ? "text-slate-950" : "text-slate-400"}`}>
                 <span className="block text-[12px] font-medium">{c.label}{c.rows.length > 0 && <span className="ml-1 font-normal opacity-60">{c.rows.length}</span>}</span>
@@ -79,14 +84,7 @@ const Runway = ({ open, api }) => {
 const Agenda = ({ rows, total, api }) => { const [all, setAll] = useState(false); const shown = all ? rows : rows.slice(0, 6); return (
   <Panel className="overflow-hidden" data-testid="ip-attention">
     <div className={HEAD}><h2 className={TITLE}>Up next <span className="ml-1 font-normal text-slate-400" data-testid="ip-attention-count">{total}</span></h2><button onClick={() => api.go("deadlines")} className={LINK}>See all<ArrowRight size={14} /></button></div>
-    {shown.map((d) => { const late = isLate(d); const n = ipDays(d.due); return (
-      <div key={d.id} data-testid={`ip-dl-${d.id}`} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-slate-100 px-5 py-3 transition-colors duration-200 hover:bg-slate-50/70">
-        <span className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl ${late ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-950"}`}><span className="text-[10px] font-semibold uppercase leading-none tracking-[0.1em] opacity-70">{ipDate(d.due).split(" ")[0]}</span><span className="mt-1 font-display text-base font-semibold leading-none">{+d.due.slice(8)}</span></span>
-        <button data-testid={`ip-dl-open-${d.id}`} onClick={() => api.open(d.mark.id)} className="min-w-[180px] flex-1 text-left"><span className="block truncate text-sm font-medium text-slate-950">{d.mark.mark} <span className="font-light text-slate-500">· {d.mark.country}</span></span><span className={`block truncate ${META}`}>{d.kind} · {d.mark.reg}</span></button>
-        {d.approval && d.approval !== "approved" ? <button data-testid={`ip-approve-${d.id}`} onClick={() => api.setApproval(d.mark.id, d.id, "approved")} className="ip-btn-ink !h-8 !px-3 !text-[13px]"><Check size={13} />Approve</button> : <ProgressPick testId={`ip-dl-progress-${d.id}`} value={d.progress} onChange={(p) => api.setProgress(d.mark.id, d.id, p)} />}
-        <span className={`w-[104px] shrink-0 rounded-full px-2.5 py-1 text-center text-[12px] font-medium ${late ? "bg-rose-50 text-rose-700" : n <= 30 ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-700"}`}>{late ? `${-n} days late` : ipRel(d.due)}</span>
-      </div>
-    ); })}
+    {shown.map((d) => <DeadlineRow key={d.id} d={d} api={api} />)}
     {!rows.length && <div className={`border-t border-slate-100 px-5 py-10 text-center ${META}`}>Nothing is coming up.</div>}
     {rows.length > 6 && <button data-testid="ip-agenda-more" onClick={() => setAll(!all)} className="flex w-full items-center justify-center border-t border-slate-100 py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950">{all ? "Show fewer" : `Show ${rows.length - 6} more`}</button>}
   </Panel>
@@ -153,7 +151,7 @@ export default function IpOverview({ marks, copyrights, deadlines, api }) {
   const next = [...waiting.filter((d) => !open.slice(0, 7).includes(d)), ...open.slice(0, 7)].sort((a, b) => a.due.localeCompare(b.due));
   return (
     <div className="space-y-4">
-      <Reveal><Hero late={late} month={month} waiting={waiting} gaps={gaps} stats={stats} api={api} /></Reveal>
+      <Reveal><Hero late={late} month={month} waiting={waiting} gaps={gaps} stats={stats} open={open} api={api} /></Reveal>
       <Reveal delay={0.05}><Runway open={open} api={api} /></Reveal>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Reveal delay={0.1}><Agenda rows={next} total={open.length} api={api} /></Reveal>

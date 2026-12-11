@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, Crown, Feather, Hexagon, ImagePlus, MoreHorizontal, Send } from "lucide-react";
+import { Check, ChevronDown, Crown, Feather, Hexagon, ImagePlus, MoreHorizontal, Send } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { IP_BUCKETS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate } from "../../data/ip";
 import { META } from "../dev/ui";
@@ -39,17 +39,16 @@ export const DueText = ({ d }) => {
   return <span className="w-32 shrink-0 whitespace-nowrap text-right"><span className={`block text-sm font-medium ${tone}`}>{ipDate(d.due)}</span><span className={`block ${isLate(d) ? "text-[13px] font-medium text-rose-700" : META}`}>{d.progress === "Done" ? "done" : ipRel(d.due)}</span></span>;
 };
 
-export const DeadlineRow = ({ d, api }) => (
+/* One deadline: date tile, what and whose it is, the next action, and how far away it is */
+export const DeadlineRow = ({ d, api }) => { const late = isLate(d); const n = ipDays(d.due); const waiting = d.approval && d.approval !== "approved"; return (
   <div data-testid={`ip-dl-${d.id}`} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-slate-100 px-5 py-3 transition-colors duration-200 hover:bg-slate-50/70">
-    <button data-testid={`ip-dl-open-${d.id}`} onClick={() => api.open(d.mark.id)} className="flex min-w-[200px] flex-1 items-center gap-3.5 text-left">
-      <MarkTile mark={d.mark} />
-      <span className="min-w-0"><span className="block truncate text-sm font-medium text-slate-950">{d.mark.mark} <span className="font-light text-slate-500">· {d.mark.country}</span></span><span className={`block truncate ${META}`}><span className="font-normal text-slate-700">{d.kind}</span> · {d.mark.reg}</span></span>
-    </button>
-    {d.approval && d.approval !== "approved" && <span data-testid={`ip-dl-approval-${d.id}`} className={`rounded-md px-2 py-0.5 text-[13px] font-medium ${d.approval === "needs" ? "bg-amber-50 text-amber-800" : "bg-indigo-50 text-indigo-700"}`}>{d.approval === "needs" ? "Needs approval" : "Approval requested"}</span>}
-    <ProgressPick testId={`ip-dl-progress-${d.id}`} value={d.progress} onChange={(p) => api.setProgress(d.mark.id, d.id, p)} />
-    <DueText d={d} />
+    <span className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl ${late ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-950"}`}><span className="text-[10px] font-semibold uppercase leading-none tracking-[0.1em] opacity-70">{ipDate(d.due).split(" ")[0]}</span><span className="mt-1 font-display text-base font-semibold leading-none">{+d.due.slice(8)}</span></span>
+    <button data-testid={`ip-dl-open-${d.id}`} onClick={() => api.open(d.mark.id)} className="min-w-[180px] flex-1 text-left"><span className="block truncate text-sm font-medium text-slate-950">{d.mark.mark} <span className="font-light text-slate-500">· {d.mark.country}</span></span><span className={`block truncate ${META}`}><span className="font-normal text-slate-700">{d.kind}</span> · {d.mark.reg} · {ipDate(d.due)}</span></button>
+    {waiting && <span data-testid={`ip-dl-approval-${d.id}`} className={`hidden rounded-md px-2 py-0.5 text-[13px] font-medium sm:inline ${d.approval === "needs" ? "bg-amber-50 text-amber-800" : "bg-indigo-50 text-indigo-700"}`}>{d.approval === "needs" ? "Needs approval" : "Approval requested"}</span>}
+    {waiting ? <button data-testid={`ip-approve-${d.id}`} onClick={() => api.setApproval(d.mark.id, d.id, "approved")} className="ip-btn-ink !h-9 w-[150px] justify-center !px-3 !text-[13px]"><Check size={13} />Approve</button> : <ProgressPick testId={`ip-dl-progress-${d.id}`} value={d.progress} onChange={(p) => api.setProgress(d.mark.id, d.id, p)} />}
+    <span className={`w-[112px] shrink-0 rounded-full px-2.5 py-1 text-center text-[12px] font-medium ${d.progress === "Done" ? "bg-emerald-50 text-emerald-700" : late ? "bg-rose-50 text-rose-700" : n <= 30 ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-700"}`}>{d.progress === "Done" ? "Done" : late ? `${-n} days late` : ipRel(d.due)}</span>
   </div>
-);
+); };
 
 /* Deadlines grouped under Overdue / Next 30 days / Next 6 months ... */
 const Group = ({ b, mine, api, limit }) => {

@@ -15,6 +15,7 @@ export const KINDS = ["Renewal", "Proof of Use", "5 Year Dependency Deadline", "
 export const TM_STATUS = ["Registered", "Allowed", "Published", "Pending", "Refused", "Inactive"];
 export const isClosed = (m) => ["Refused", "Inactive"].includes(m.status);
 const MW = { name: "Margarita Wallach, Esq.", firm: "McCarter & English, LLP" };
+const CN_AGENT = { name: "Li Wei", firm: "Sample China IP Agency" };
 const BA = { name: "Britt L. Anderson", firm: "Ashurst Perkins Coie" };
 const CN = { classNote: "Severely limited goods" };
 export const TM_TYPES = ["Wordmark", "Figurative Mark", "Combined Mark"];
@@ -38,7 +39,7 @@ const tm = (id, mark, type, logo, country, route, classes, reg, regDate, status,
   id, mark, type, logo, country, route, classes, reg, regDate, status, owner: "Goorin Bros Inc.",
   goods: classes.split(", ").map((c) => GOODS[c]).join(" "),
   deadlines: deadlines.map(([kind, due, progress = "Not started", approval], i) => ({ id: `${id}-d${i}`, kind, due, progress, approval })),
-  attorney: extra.office || extra.uspto ? MW : null, history: [IMPORTED], ...extra,
+  attorney: country === "China" ? CN_AGENT : MW, history: [IMPORTED], ...extra,
 });
 /* Sample of what a USPTO lookup returns for one application */
 const G25 = "bathing drawers; bathing suits; bathing trunks; beach clothes, namely, swimsuits and coverups; beanies; berets; bodices; bodies being underclothing; boxer shorts; brassieres; camisoles; clothing belts; clothing jackets; clothing of imitations of leather, namely, jackets and pants; clothing of leather, namely, jackets and pants; coats; combinations of clothing, namely, shirt and short sets; cuffs and wristbands; driving gloves; earmuffs; embroidered clothing, namely, tops, bottoms, headwear, underwear, swimwear, sweatshirts, jackets, coats, footwear, socks, gloves, scarfs, shawls; fingerless gloves; footwear; gloves; hat frames; hats; headwear; headbands; headwear, namely, caps; headscarves; hoods; hosiery; clothing jerseys; jumpers in the nature of sweaters, dresses and coveralls; kimonos; knickers and panties; knitwear, namely, tops, bottoms, and dresses; leg warmers; leggings; leotards; money belts; neck gaiters; neck tube scarves; neckties; outer clothing, namely, jackets and coats; overalls; overcoats; pajamas; pants; parkas; pocket squares; pockets for clothing; ponchos; pullovers; rain jackets; sarongs; scarves; shawls; shirts; shorts; skirts; sleepwear; socks; suits; sweatshirts; sweaters; swim shorts; swimsuits; tights; top hats; topcoats; trousers; t-shirts; turbans; underwear; uniforms; vests; visors being headwear; waistcoats; waterproof jackets";

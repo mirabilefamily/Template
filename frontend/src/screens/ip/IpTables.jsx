@@ -64,6 +64,7 @@ export function Trademarks({ marks, api, startCountry }) {
         <SearchBox testId="ip-tm-search" value={q} onChange={setQ} placeholder="Search mark, country, number, attorney" />
         <Seg testPrefix="ip-tm-scope" value={scope} onChange={(v) => { setScope(v); setStatus("All"); }} items={[["current", "Current", marks.filter(SCOPE.current).length], ["closed", "Refused / inactive", marks.filter(isClosed).length], ["all", "All", marks.length]]} />
         <span className={`ml-auto ${META}`} data-testid="ip-tm-count">{rows.length}{rows.length !== inScope.length && ` of ${inScope.length}`} trademark{inScope.length === 1 ? "" : "s"}</span>
+        <Export testId="ip-tm-export" disabled={!rows.length} onClick={() => exportCsv("trademarks", ["Mark", "Type", "Country", "Route", "Classes", "Registration", "Registered", "Attorney", "Firm", "Status", "Next deadline", "Deadline type", "Progress"], rows.map((m) => { const d = nextOf(m); return [m.mark, m.type, m.country, m.route, m.classes, m.reg, m.regDate, m.attorney?.name, m.attorney?.firm, m.status, d?.due, d?.kind, d?.progress]; }))} />
         <ViewToggle testPrefix="ip-tm-view" value={view} onChange={setView} items={[["list", List, "List"], ["coverage", Grid3x3, "Coverage"]]} />
       </div>
       <div className="flex flex-wrap items-center gap-2 p-3" data-testid="ip-tm-filters">
@@ -72,7 +73,6 @@ export function Trademarks({ marks, api, startCountry }) {
         <Pick testId="ip-tm-attorney" prefix="Attorney" value={attorney} onChange={setAttorney} options={["All", ...uniq((m) => m.attorney?.name), "None"]} />
         <Pick testId="ip-tm-show" prefix="Show" value={show} onChange={setShow} options={Object.keys(SHOW)} />
         {filtered && <Clear onClick={clear} />}
-        <span className="ml-auto"><Export testId="ip-tm-export" disabled={!rows.length} onClick={() => exportCsv("trademarks", ["Mark", "Type", "Country", "Route", "Classes", "Registration", "Registered", "Attorney", "Firm", "Status", "Next deadline", "Deadline type", "Progress"], rows.map((m) => { const d = nextOf(m); return [m.mark, m.type, m.country, m.route, m.classes, m.reg, m.regDate, m.attorney?.name, m.attorney?.firm, m.status, d?.due, d?.kind, d?.progress]; }))} /></span>
       </div>
       {rows.length > 0 && view === "list" && (
         <div className="divide-y divide-slate-100 border-t border-slate-100 md:hidden" data-testid="ip-tm-cards">
@@ -117,15 +117,15 @@ export function Copyrights({ copyrights, api }) {
   const [status, setStatus] = useState("all");
   const [crView, setCrView] = useState("list");
   const [sort, setSort] = useState({ key: "date", dir: -1 });
-  const CK = { title: (c) => c.title.toLowerCase(), kind: (c) => c.kind, reg: (c) => c.reg, date: (c) => c.regDate, status: (c) => c.status };
-  const rows = [...copyrights].sort((a, b) => sort.dir * CK[sort.key](a).localeCompare(CK[sort.key](b)) || a.title.localeCompare(b.title)).filter((c) => (status === "all" || c.status === status) && (!q || `${c.title} ${c.reg}`.toLowerCase().includes(q.toLowerCase())));
+  const CK = { title: (c) => c.title.toLowerCase(), kind: (c) => c.kind, patch: (c) => c.patch || "~", reg: (c) => c.reg, date: (c) => c.regDate, status: (c) => c.status };
+  const rows = [...copyrights].sort((a, b) => sort.dir * CK[sort.key](a).localeCompare(CK[sort.key](b)) || a.title.localeCompare(b.title)).filter((c) => (status === "all" || c.status === status) && (!q || `${c.title} ${c.reg} ${c.patch || ""}`.toLowerCase().includes(q.toLowerCase())));
   return (
     <Panel className="overflow-hidden" data-testid="ip-copyrights">
       <div className="flex flex-wrap items-center gap-2 p-3">
-        <SearchBox testId="ip-cr-search" value={q} onChange={setQ} placeholder="Search title or number" />
+        <SearchBox testId="ip-cr-search" value={q} onChange={setQ} placeholder="Search title, number or patch" />
         <Seg testPrefix="ip-cr-status" value={status} onChange={setStatus} items={[["all", "All", copyrights.length], ...["Granted", "Pending"].map((s) => [s, s, copyrights.filter((c) => c.status === s).length])]} />
         <span className={`ml-auto ${META}`} data-testid="ip-cr-count">{rows.length} copyright{rows.length === 1 ? "" : "s"}</span>
-        <Export testId="ip-cr-export" disabled={!rows.length} onClick={() => exportCsv("copyrights", ["Title", "Type", "Number", "Date", "Status"], rows.map((c) => [c.title, c.kind, c.reg, c.regDate, c.status]))} />
+        <Export testId="ip-cr-export" disabled={!rows.length} onClick={() => exportCsv("copyrights", ["Title", "Type", "Patch #", "Number", "Date", "Status"], rows.map((c) => [c.title, c.kind, c.patch, c.reg, c.regDate, c.status]))} />
         <ViewToggle testPrefix="ip-cr-view" value={crView} onChange={setCrView} items={[["list", List, "List"], ["gallery", LayoutGrid, "Gallery"]]} />
       </div>
       {rows.length > 0 && crView === "gallery" ? (
@@ -140,10 +140,10 @@ export function Copyrights({ copyrights, api }) {
       ) : rows.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead><tr className={HEADROW}>{[["title", "Work"], ["kind", "Type"], ["reg", "Registration"], ["date", "Date"], ["status", "Status"]].map(([id, h]) => <SortTh key={id} id={id} label={h} sort={sort} setSort={setSort} testPrefix="ip-cr-sort" />)}</tr></thead>
+            <thead><tr className={HEADROW}>{[["title", "Work"], ["kind", "Type"], ["patch", "Patch #"], ["reg", "Registration"], ["date", "Date"], ["status", "Status"]].map(([id, h]) => <SortTh key={id} id={id} label={h} sort={sort} setSort={setSort} testPrefix="ip-cr-sort" />)}</tr></thead>
             <tbody>{rows.map((c) => (
               <tr key={c.id} data-testid={`ip-cr-row-${c.id}`} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && api.openCr(c.id)} onClick={() => api.openCr(c.id)} className="cursor-pointer border-b border-slate-100 transition-colors duration-200 last:border-b-0 hover:bg-slate-50/70">
-                <td className="py-2.5 pl-5 pr-4 font-medium text-slate-950"><span className="flex items-center gap-3"><CrPhoto item={c} />{c.title}</span></td><td className="px-4 py-3 text-slate-700">{c.kind}</td>
+                <td className="py-2.5 pl-5 pr-4 font-medium text-slate-950"><span className="flex items-center gap-3"><CrPhoto item={c} />{c.title}</span></td><td className="px-4 py-3 text-slate-700">{c.kind}</td><td className="px-4 py-3 tabular-nums text-slate-700">{c.patch || <span className="text-slate-300">—</span>}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-700">{c.reg}</td><td className="whitespace-nowrap px-4 py-3 text-slate-700">{ipDate(c.regDate)}</td><td className="px-4 py-3"><IpStatus status={c.status} /></td>
               </tr>
             ))}</tbody>
