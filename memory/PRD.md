@@ -124,6 +124,8 @@ Later (Dec 2026): "make a spin off of this for new development system", with scr
 
 - IP Tracking pass 14, Overview rebuilt from the user's picks (to-do list + charts and numbers + calendar; keep headline sentence, year strip, board columns; minimal-to-balanced): Hero (headline, note chips, Send to counsel, progress bar, 4 numbers), "The year ahead" strip where clicking a month (or Overdue) filters the to-do, "To do" panel with List / Board switch (list = shared DeadlineRow, board = four step columns with move-along buttons), Portfolio card. Copyright thumbnails card removed from Overview. Self-checked by clicks on desktop; phone: overflow check only. No testing agent.
 
+- IP Tracking pass 15, Overview refine: hero more compact, the four numbers each have an icon and sit in a tighter 2x2; picked month tints its column in the year strip; with a month picked the to-do footer offers "Send N to counsel" for that month; month hint hidden on phone. Self-checked desktop by clicks; phone viewed.
+
 ## Known limits / mocked
 - Everything is MOCKED sample data. Style names beyond the three in the user's screenshots, colours, dates, messages, measurements and components are invented.
 - Product images are drawn SVG placeholders tinted per colorway, not real photos.
