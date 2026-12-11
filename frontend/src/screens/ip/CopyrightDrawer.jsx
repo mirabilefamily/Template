@@ -112,6 +112,7 @@ export default function CopyrightDrawer({ item, onClose, api }) {
           chip={nextDl ? <DuePill data-testid="ip-cr-drawer-next">{nextDl.what} · {ipDate(nextDl.due)} · {ipRel(nextDl.due)}</DuePill> : <DuePill data-testid="ip-cr-drawer-next" tone="quiet">No deadlines needed</DuePill>} />
         <PanelBody rail={<Rail
           art={<ArtFrame has={!!item.photo} pickTestId="ip-cr-photo-input" removeTestId="ip-cr-photo-remove" onPick={(photo) => set({ photo }, "Photo changed")} onRemove={() => set({ photo: null }, "Photo removed")}><CrPhoto item={item} className="h-full w-full !rounded-none !border-0" /></ArtFrame>}
+          foot={`Last change · ${item.history[0]?.when}`}
           status={<Select value={item.status} onValueChange={(st) => set({ status: st }, `Status changed to ${st}`)}>
             <SelectTrigger data-testid="ip-cr-drawer-status" aria-label="Status" className={`h-8 w-auto gap-1.5 rounded-lg px-2.5 text-[13px] font-medium ${TONE[item.status]}`}><SelectValue /></SelectTrigger>
             <SelectContent>{["Granted", "Pending"].map((st) => <SelectItem key={st} value={st}>{st}</SelectItem>)}</SelectContent>

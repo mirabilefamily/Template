@@ -58,7 +58,7 @@ export const Steps = ({ steps, at, done, closed }) => {
 const RailLabel = ({ children }) => <div className="mb-2 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">{children}</div>;
 
 /* facts: [label, value, note?] */
-export const Rail = ({ art, status, steps, facts }) => (
+export const Rail = ({ art, status, steps, facts, foot }) => (
   <aside className="shrink-0 border-b border-slate-200 bg-white p-5 md:w-[272px] md:overflow-y-auto md:border-b-0 md:border-r" data-testid="ip-panel-rail">
     <div className="flex items-start gap-4 md:block">
       {art}
@@ -74,6 +74,7 @@ export const Rail = ({ art, status, steps, facts }) => (
         </div>
       ))}</dl>
     </div>
+    {foot && <p className="mt-5 border-t border-slate-100 pt-3 text-[12px] font-light text-slate-500" data-testid="ip-panel-foot">{foot}</p>}
   </aside>
 );
 

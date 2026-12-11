@@ -5,7 +5,7 @@ import { IP_BUCKETS, PROGRESS, TM_STATUS, ipDate, ipDays, ipRel, isLate } from "
 import { META } from "../dev/ui";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
-const LOGO = { castle: Crown, bird: Feather, shape: Hexagon };
+export const LOGO = { castle: Crown, bird: Feather, shape: Hexagon };
 /* Placeholder for the mark's artwork: a glyph for logos, the first letter for wordmarks */
 /* The GOORIN wordmark with its trapezoid, drawn in type so no image file is needed */
 export const Wordmark = ({ size = 9 }) => <span className="flex items-start font-black leading-none tracking-[-0.06em] text-slate-950" style={{ fontSize: size }}>GOORIN<span className="ml-[0.08em] mt-[0.12em] inline-block bg-slate-950" style={{ width: "0.6em", height: "0.3em", clipPath: "polygon(0 0, 100% 0, 78% 100%, 0 100%)" }} /></span>;

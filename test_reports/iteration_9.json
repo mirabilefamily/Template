@@ -1,0 +1,27 @@
+{
+  "summary": "Frontend-only mockup test of IP Tracking module (module-ip). Verified Overview is the restored design (hero sentence + 4 stat tiles, year-ahead runway with Overdue column, Up next list, Portfolio) and does NOT render a donut chart. All Overview actions work: Send N to counsel opens draft dialog and confirms; a runway tile opens a side panel; the 'Add N renewals' strip removes gaps; Approve button on Up next removes itself; stat buttons (tm, cr, due) switch tabs. Trademark side panel (tm22 and tm1) renders shared layout (title bar with next-deadline chip, left rail with artwork/status/progress/key facts, tabs Overview/Mark-and-goods/Filing office/History) - the 'mark' tab is correctly present only for tm22 (the one with office details) and absent for tm1. Office banner jumps to Filing office tab. Delete menu shows ConfirmBar with Keep/Delete. Archive shows Undo toast and Undo restores. Copyright side panel (c1) shares identical layout, tabs, chip, banner-jump; Edit details updates key facts in the rail; Add deadline updates the header chip to reflect the new next deadline. Regression: trademark coverage toggle, export, gallery toggle, deadlines search + count all work; Settings panel opens. No horizontal overflow at 390px; title bar on drawer uses pr-24 and fits alongside close/menu buttons without overlap. No console errors captured during the runs.",
+  "backend_issues": { "critical": [], "minor": [] },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Mobile drawer (390px)", "issues": ["Minor: default sheet close button has no explicit data-testid and relies on Radix's default aria-label 'Close'. Visual layout is fine (no overlap), but adding data-testid='ip-drawer-close' / 'ip-cr-drawer-close' would improve test stability."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "(Optional) Add data-testid='ip-drawer-close' and 'ip-cr-drawer-close' on the SheetContent close button for easier automation; current close button is reachable only via aria-label 'Close'."
+  ],
+  "critical_code_review_comments": [
+    "Shared Panel* components (PanelTitle/PanelBody/Rail/Steps/OfficeBanner/Timeline/ConfirmBar/DuePill/DateChip) are correctly reused by both MarkDrawer and CopyrightDrawer giving consistent visual structure at 1400px.",
+    "IpOverview uses two tones: the Portfolio status bar's 'Allowed' label depends on TM_STATUS containing it; no visible bug observed.",
+    "Trademark row 'ip-tm-row-*' is rendered as <tr> inside a horizontally scrollable table; at 390px the row is not Playwright-'visible' (dispatchable via JS click). Behavioral access is fine but may trip future UI tests."
+  ],
+  "updated_files": [],
+  "success_rate": { "backend": "N/A", "frontend": "~98%" },
+  "seed_data_creation": "none (frontend-only in-memory state; resets on reload)",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Use REACT_APP_BACKEND_URL for app URL. Open IP Tracking via module-ip. Key testids verified: ip-hero / ip-hero-line / ip-hero-send / ip-runway / ip-run-overdue / ip-run-tile-* / ip-attention / ip-approve-* / ip-portfolio / ip-country-China / ip-office / ip-office-fix-all / stat-tm/cr/due / ip-draft / ip-tm-row-tm22 + tm1 / ip-drawer / ip-panel-rail / ip-panel-steps / ip-panel-facts / ip-drawer-next / ip-drawer-status / ip-drawer-tab-{details,mark,office,history} / ip-drawer-office-status / ip-drawer-menu / ip-drawer-archive / ip-drawer-delete / ip-drawer-confirm / ip-cr-row-c1 / ip-cr-drawer / ip-cr-drawer-tab-{details,office,history} / ip-cr-edit-btn / ip-cr-edit-patch / ip-cr-edit-save / ip-cr-add-deadline / ip-cr-add-deadline-what / ip-cr-add-deadline-save / ip-cr-drawer-office-status / ip-cr-drawer-menu / ip-cr-drawer-delete / ip-cr-drawer-confirm / ip-tm-view-coverage / ip-tm-export / ip-cr-view-gallery / ip-dl-search / ip-dl-count / ip-settings-btn.",
+  "rca of the issue": "N/A - no functional defects found. Previous reported 'Overview is worse' is fixed: KPI/donut layout is gone and the restored hero+runway+agenda+portfolio design is in place."
+}

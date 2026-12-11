@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { KINDS, TM_TYPES, catOf, ipDate, ipDays, ipRel, isLate, officeOf, officeInfo } from "../../data/ip";
 import { LABEL, META, FIELD } from "../../components/dev/ui";
 import { Pick } from "../../components/inbound/bits";
-import { MarkTile, Wordmark, ProgressPick, StatusPick, PhotoPick, IP_SHEET, SheetMenu, MenuItem, SectionTitle } from "../../components/ip/bits";
+import { MarkTile, LOGO, Wordmark, ProgressPick, StatusPick, PhotoPick, IP_SHEET, SheetMenu, MenuItem, SectionTitle } from "../../components/ip/bits";
 import { Sheet, SheetContent } from "../../components/ui/sheet";
 import { PanelTitle, PanelBody, PanelContent, PanelTabs, Rail, ArtFrame, ConfirmBar, Steps, DateChip, DuePill, OfficeBanner, Timeline } from "../../components/ip/panel";
 
@@ -247,7 +247,8 @@ export default function MarkDrawer({ mark, onClose, api: base }) {
         <PanelTitle titleTestId="ip-drawer-title" eyebrow={`Trademark · ${mark.country}`} title={mark.mark} number={<>{number}{mark.app && ` · App. ${mark.app}`}</>}
           chip={next ? <DuePill data-testid="ip-drawer-next" tone={isLate(next) ? "late" : ipDays(next.due) <= 30 ? "soon" : ""}>{next.kind} · {ipDate(next.due)} · {ipRel(next.due)}</DuePill> : <DuePill data-testid="ip-drawer-next" tone="quiet">No open deadlines</DuePill>} />
         <PanelBody rail={<Rail
-          art={<ArtFrame has={!!mark.photo} pickTestId="ip-drawer-picture" removeTestId="ip-drawer-picture-remove" onPick={(photo) => api.setPhoto(mark.id, photo)} onRemove={() => api.setPhoto(mark.id, null)}><MarkTile mark={mark} size="h-full w-full !rounded-none !border-0 !bg-transparent" icon={56} /></ArtFrame>}
+          art={<ArtFrame has={!!mark.photo} pickTestId="ip-drawer-picture" removeTestId="ip-drawer-picture-remove" onPick={(photo) => api.setPhoto(mark.id, photo)} onRemove={() => api.setPhoto(mark.id, null)}>{mark.photo || mark.logo === "goorin" || LOGO[mark.logo] ? <MarkTile mark={mark} size="h-full w-full !rounded-none !border-0 !bg-transparent" icon={56} /> : <span className="flex h-full w-full items-center justify-center px-4 text-center font-display text-[13px] font-black uppercase leading-tight tracking-tight text-slate-950 md:text-[22px]" data-testid="ip-drawer-wordart">{mark.mark}</span>}</ArtFrame>}
+          foot={`Last change · ${mark.history[0]?.when}`}
           status={<StatusPick testId="ip-drawer-status" value={mark.status} onChange={(st) => api.setStatus(mark.id, st)} />}
           steps={<Steps {...stepsOf(mark)} />}
           facts={[["Type", mark.type.replace(" Mark", "")], [mark.classes.includes(",") ? "Classes" : "Class", mark.classes, mark.classNote], ["Filing route", mark.route], ["Owner", mark.owner], ["Attorney", mark.attorney?.name, mark.attorney?.firm]]} />}>

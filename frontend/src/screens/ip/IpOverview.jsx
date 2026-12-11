@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { ArrowRight, Check, Plus, Send } from "lucide-react";
 import { IP_TODAY, TM_STATUS, ipDate, ipDays, ipRel, isLate, isClosed, officeOf } from "../../data/ip";
 import { Panel, Reveal, CountUp, TITLE, META, HEAD, LINK } from "../../components/dev/ui";
-import { MarkTile, ProgressPick } from "../../components/ip/bits";
+import { MarkTile, ProgressPick, CrPhoto } from "../../components/ip/bits";
 
 const mon = (ym, opts) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-US", opts);
 const fresh = (rows) => rows.filter((d) => d.progress === "Not started" && (!d.approval || d.approval === "approved"));
@@ -17,7 +18,11 @@ const Hero = ({ late, month, waiting, gaps, stats, api }) => {
         <h2 className="mt-3 max-w-xl text-[26px] font-semibold leading-[1.2] tracking-tight text-slate-950 sm:text-[32px]" data-testid="ip-hero-line">
           {late.length ? <><span className="text-rose-600">{plural(late.length, "deadline")} overdue</span>{month.length ? <> and {month.length} more due in the next 30 days.</> : "."}</> : month.length ? <>{plural(month.length, "deadline")} due in the next 30 days.</> : <>Nothing is due in the next 30 days.</>}
         </h2>
-        <p className={`mt-3 ${META}`}>{[waiting.length && `${waiting.length} waiting for approval`, gaps.length && `${plural(gaps.length, "filing office gap")}`].filter(Boolean).join(" · ") || "No approvals waiting and every checked mark matches its filing office."}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2" data-testid="ip-hero-notes">
+          {waiting.length > 0 && <button data-testid="ip-hero-approval" onClick={() => api.open(waiting[0].mark.id)} className="inline-flex h-8 items-center gap-2 rounded-full bg-amber-50 px-3 text-[13px] font-medium text-amber-800 transition-colors hover:bg-amber-100"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />{waiting.length} waiting for approval</button>}
+          {gaps.length > 0 && <a href="#ip-office" data-testid="ip-hero-gaps" onClick={(e) => { e.preventDefault(); document.querySelector('[data-testid="ip-office"]')?.scrollIntoView({ behavior: "smooth", block: "center" }); }} className="inline-flex h-8 items-center gap-2 rounded-full bg-slate-100 px-3 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-200"><span className="h-1.5 w-1.5 rounded-full bg-slate-500" />{plural(gaps.length, "filing office gap")}</a>}
+          {!waiting.length && !gaps.length && <span className={META}>No approvals waiting and every checked mark matches its filing office.</span>}
+        </div>
         <div className="mt-6 flex flex-wrap gap-2">
           {send.length > 0 && <button data-testid="ip-hero-send" onClick={() => api.draft(send)} className="ip-btn-ink"><Send size={15} />Send {send.length} to counsel</button>}
           <button data-testid="ip-all-deadlines" onClick={() => api.go("deadlines")} className="ip-btn-ghost">All deadlines<ArrowRight size={15} /></button>
@@ -48,7 +53,7 @@ const Runway = ({ open, api }) => {
       <div className="ip-noscroll overflow-x-auto border-t border-slate-100">
         <div className="grid min-w-[860px] grid-cols-[repeat(13,minmax(0,1fr))]">
           {cols.map((c, i) => (
-            <div key={c.id} data-testid={`ip-run-${c.id}`} className={`flex min-h-[188px] flex-col border-slate-100 ${i ? "border-l" : ""} ${c.id === "overdue" ? "bg-rose-50/50" : i === 1 ? "bg-slate-50" : ""}`}>
+            <div key={c.id} data-testid={`ip-run-${c.id}`} className={`flex min-h-[156px] flex-col border-slate-100 ${i ? "border-l" : ""} ${c.id === "overdue" ? "bg-rose-50/50" : i === 1 ? "bg-slate-50" : ""}`}>
               <div className="flex flex-1 flex-col-reverse items-center gap-1.5 px-1 pb-2 pt-3">
                 {c.rows.slice(0, 3).map((d) => (
                   <button key={d.id} data-testid={`ip-run-tile-${d.id}`} onClick={() => api.open(d.mark.id)} title={`${d.mark.mark} (${d.mark.country}) · ${d.kind} · ${ipDate(d.due)} · ${d.progress}`} className={`relative rounded-[10px] transition-transform duration-200 hover:-translate-y-0.5 ${d.kind === "Renewal" ? "ring-1 ring-slate-900" : "ring-1 ring-dashed ring-slate-300"} ${d.progress !== "Not started" ? "opacity-60" : ""}`}>
@@ -56,6 +61,7 @@ const Runway = ({ open, api }) => {
                     {d.progress !== "Not started" && <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-600 text-white"><Check size={9} strokeWidth={3} /></span>}
                   </button>
                 ))}
+                {!c.rows.length && <span className="mb-3 h-1 w-1 rounded-full bg-slate-200" />}
                 {c.rows.length > 3 && <button onClick={() => api.go("deadlines", c.go)} className="text-[12px] font-medium text-slate-600 hover:text-slate-950">+{c.rows.length - 3}</button>}
               </div>
               <button disabled={!c.rows.length} onClick={() => api.go("deadlines", c.go)} data-testid={`ip-month-${c.id}`} className={`border-t border-slate-100 px-1 py-2 text-center transition-colors enabled:hover:bg-slate-100 ${c.id === "overdue" ? "text-rose-700" : c.rows.length ? "text-slate-950" : "text-slate-400"}`}>
@@ -70,10 +76,10 @@ const Runway = ({ open, api }) => {
   );
 };
 
-const Agenda = ({ rows, total, api }) => (
+const Agenda = ({ rows, total, api }) => { const [all, setAll] = useState(false); const shown = all ? rows : rows.slice(0, 6); return (
   <Panel className="overflow-hidden" data-testid="ip-attention">
     <div className={HEAD}><h2 className={TITLE}>Up next <span className="ml-1 font-normal text-slate-400" data-testid="ip-attention-count">{total}</span></h2><button onClick={() => api.go("deadlines")} className={LINK}>See all<ArrowRight size={14} /></button></div>
-    {rows.map((d) => { const late = isLate(d); const n = ipDays(d.due); return (
+    {shown.map((d) => { const late = isLate(d); const n = ipDays(d.due); return (
       <div key={d.id} data-testid={`ip-dl-${d.id}`} className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-t border-slate-100 px-5 py-3 transition-colors duration-200 hover:bg-slate-50/70">
         <span className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl ${late ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-950"}`}><span className="text-[10px] font-semibold uppercase leading-none tracking-[0.1em] opacity-70">{ipDate(d.due).split(" ")[0]}</span><span className="mt-1 font-display text-base font-semibold leading-none">{+d.due.slice(8)}</span></span>
         <button data-testid={`ip-dl-open-${d.id}`} onClick={() => api.open(d.mark.id)} className="min-w-[180px] flex-1 text-left"><span className="block truncate text-sm font-medium text-slate-950">{d.mark.mark} <span className="font-light text-slate-500">· {d.mark.country}</span></span><span className={`block truncate ${META}`}>{d.kind} · {d.mark.reg}</span></button>
@@ -82,8 +88,26 @@ const Agenda = ({ rows, total, api }) => (
       </div>
     ); })}
     {!rows.length && <div className={`border-t border-slate-100 px-5 py-10 text-center ${META}`}>Nothing is coming up.</div>}
+    {rows.length > 6 && <button data-testid="ip-agenda-more" onClick={() => setAll(!all)} className="flex w-full items-center justify-center border-t border-slate-100 py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950">{all ? "Show fewer" : `Show ${rows.length - 6} more`}</button>}
   </Panel>
-);
+); };
+
+const Works = ({ copyrights, api }) => {
+  const pending = copyrights.filter((c) => c.status !== "Granted").length;
+  return (
+    <Panel className="overflow-hidden" data-testid="ip-works">
+      <div className={HEAD}><h2 className={TITLE}>Copyrights</h2><button onClick={() => api.go("copyrights")} className={LINK}>{copyrights.length - pending} granted{pending > 0 && ` · ${pending} pending`}<ArrowRight size={14} /></button></div>
+      <div className="grid grid-cols-5 gap-2 border-t border-slate-100 p-4">
+        {copyrights.slice(0, 10).map((c) => (
+          <button key={c.id} data-testid={`ip-work-${c.id}`} onClick={() => api.openCr(c.id)} title={`${c.title} · ${c.status}`} className="group relative overflow-hidden rounded-xl transition-transform duration-200 hover:-translate-y-0.5">
+            <CrPhoto item={c} className="aspect-square w-full rounded-xl" />
+            {c.status !== "Granted" && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-amber-400 ring-2 ring-white" />}
+          </button>
+        ))}
+      </div>
+    </Panel>
+  );
+};
 
 const TONE = { Registered: "bg-emerald-500", Allowed: "bg-sky-500", Published: "bg-indigo-500", Pending: "bg-amber-400" };
 const Portfolio = ({ marks, gaps, api }) => {
@@ -133,7 +157,7 @@ export default function IpOverview({ marks, copyrights, deadlines, api }) {
       <Reveal delay={0.05}><Runway open={open} api={api} /></Reveal>
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Reveal delay={0.1}><Agenda rows={next} total={open.length} api={api} /></Reveal>
-        <Reveal delay={0.15}><Portfolio marks={live} gaps={gaps} api={api} /></Reveal>
+        <div className="space-y-4"><Reveal delay={0.15}><Portfolio marks={live} gaps={gaps} api={api} /></Reveal><Reveal delay={0.2}><Works copyrights={copyrights} api={api} /></Reveal></div>
       </div>
     </div>
   );
